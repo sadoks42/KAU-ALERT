@@ -1,0 +1,98 @@
+[
+  {
+    "id": "yeni_istanbul_afyon_yonu",
+    "name": "Yeni İstanbul Cad. (Afyon Yönü)",
+    "startLat": 37.962944,
+    "startLon": 32.514722,
+    "endLat": 38.004389,
+    "endLon": 32.520139,
+    "distanceKm": 4.65,
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    }
+  },
+  {
+    "id": "yeni_istanbul_adana_yonu",
+    "name": "Yeni İstanbul Cad. (Adana Yönü)",
+    "startLat": 38.004389,
+    "startLon": 32.520139,
+    "endLat": 37.962944,
+    "endLon": 32.514722,
+    "distanceKm": 4.65,
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    }
+  },
+  {
+    "id": "koridor_2_gidis",
+    "name": "EDS Koridor 2 (Gidiş Yönü)",
+    "startLat": 37.939806,
+    "startLon": 32.511583,
+    "endLat": 37.922500,
+    "endLon": 32.508250,
+    "distanceKm": 1.95,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "koridor_2_donus",
+    "name": "EDS Koridor 2 (Dönüş Yönü)",
+    "startLat": 37.922500,
+    "startLon": 32.508250,
+    "endLat": 37.939806,
+    "endLon": 32.511583,
+    "distanceKm": 1.95,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "koridor_3_gidis",
+    "name": "EDS Koridor 3 (Gidiş Yönü)",
+    "startLat": 37.915139,
+    "startLon": 32.505472,
+    "endLat": 37.906056,
+    "endLon": 32.495778,
+    "distanceKm": 1.32,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "koridor_3_donus",
+    "name": "EDS Koridor 3 (Dönüş Yönü)",
+    "startLat": 37.906056,
+    "startLon": 32.495778,
+    "endLat": 37.915139,
+    "endLon": 32.505472,
+    "distanceKm": 1.32,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  }
+]
