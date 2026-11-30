@@ -2,7 +2,7 @@ name: KAU Alert APK Derle
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, rotate-unlock ]
   workflow_dispatch:
 
 jobs:
