@@ -13,8 +13,8 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@android:mipmap/sym_def_app_icon"
-        android:label="KAU Alert"
+        android:icon="@drawable/ic_kaupilot_logo"
+        android:label="KAUpilot"
         android:supportsRtl="true"
         android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
 
