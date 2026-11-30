@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.location.Location
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -63,6 +64,15 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
 
         @Volatile
         var currentVehicleType: String = "otomobil"
+
+        @Volatile
+        var loadedCorridors: List<Corridor> = emptyList()
+
+        @Volatile
+        var currentActiveCorridorId: String? = null
+
+        @Volatile
+        var isCurrentDanger: Boolean = false
     }
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
@@ -80,6 +90,42 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     private var wasOverSpeed: Boolean = false
     private var recentlyFinishedId: String? = null
     private var recentlyFinishedMillis: Long = 0L
+
+    // Yolculuk Süre Sayaçları
+    private var trackingStartMillis: Long = 0L
+    private var movingMillis: Long = 0L
+    private var stoppedMillis: Long = 0L
+    private var lastTimerTickMillis: Long = 0L
+    private val timerHandler = Handler(Looper.getMainLooper())
+
+    private var lastStatus = "BEKLEMEDE"
+    private var lastCorridorName = "Aktif EDS Koridoru Yok"
+    private var lastLimitInfo = "Harita ve otomatik EDS taraması hazır"
+    private var lastRemDistText = "Kalan: -- km"
+    private var lastRemTimeText = "Güvenli Süre: --:--"
+    private var lastCurrentSpeed = 0
+    private var lastAvgSpeed = 0
+    private var lastTargetSpeedText = "--"
+    private var lastIsDanger = false
+
+    private val timerRunnable = object : Runnable {
+        override fun run() {
+            if (!isRunning) return
+            val now = System.currentTimeMillis()
+            val delta = (now - lastTimerTickMillis).coerceAtLeast(0L)
+            lastTimerTickMillis = now
+
+            val speedKmh = lastLocation?.let { if (it.hasSpeed()) it.speed * 3.6f else 0f } ?: 0f
+            if (speedKmh >= 3.0f) {
+                movingMillis += delta
+            } else {
+                stoppedMillis += delta
+            }
+
+            sendCurrentStateBroadcast()
+            timerHandler.postDelayed(this, 1000L)
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -112,18 +158,12 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START -> {
-                startForegroundTracking()
-            }
-            ACTION_STOP -> {
-                stopTracking()
-            }
+            ACTION_START -> startForegroundTracking()
+            ACTION_STOP -> stopTracking()
             ACTION_SET_VEHICLE -> {
                 currentVehicleType = intent.getStringExtra("vehicleType") ?: "otomobil"
             }
-            ACTION_RELOAD_CORRIDORS -> {
-                loadAllCorridors()
-            }
+            ACTION_RELOAD_CORRIDORS -> loadAllCorridors()
             ACTION_START_MANUAL -> {
                 val distKm = intent.getDoubleExtra("distanceKm", 0.0)
                 val limitKmh = intent.getIntExtra("limitKmh", 82)
@@ -158,9 +198,18 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             startForeground(NOTIFICATION_ID, notification)
         }
         isRunning = true
+        val now = System.currentTimeMillis()
+        trackingStartMillis = now
+        lastTimerTickMillis = now
+        movingMillis = 0L
+        stoppedMillis = 0L
+
+        timerHandler.removeCallbacks(timerRunnable)
+        timerHandler.postDelayed(timerRunnable, 1000L)
+
         requestLocationUpdates()
         speak("K A U Alert sürüş takibi başlatıldı.")
-        broadcastState(
+        updateStateAndBroadcast(
             status = "AKTİF TARAMA",
             corridorName = "Aktif EDS Koridoru Yok",
             limitInfo = "Otomatik tarama devrede",
@@ -168,7 +217,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             remainingTimeText = "Güvenli Süre: --:--",
             currentSpeed = 0,
             avgSpeed = 0,
-            targetSpeedText = "-- km/s",
+            targetSpeedText = "--",
             isDanger = false
         )
     }
@@ -176,17 +225,20 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     private fun stopTracking() {
         isRunning = false
         activeCorridor = null
+        currentActiveCorridorId = null
+        isCurrentDanger = false
+        timerHandler.removeCallbacks(timerRunnable)
         fusedLocationClient.removeLocationUpdates(locationCallback)
         speak("Sürüş takibi durduruldu.")
-        broadcastState(
+        updateStateAndBroadcast(
             status = "BEKLEMEDE",
             corridorName = "Aktif EDS Koridoru Yok",
-            limitInfo = "Otomatik tarama hazır veya aşağıdan manuel başlatın",
+            limitInfo = "Harita ve otomatik EDS taraması hazır",
             remainingDistText = "Kalan: -- km",
             remainingTimeText = "Güvenli Süre: --:--",
             currentSpeed = 0,
             avgSpeed = 0,
-            targetSpeedText = "-- km/s",
+            targetSpeedText = "--",
             isDanger = false
         )
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -207,19 +259,18 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
 
     private fun loadAllCorridors() {
         corridors.clear()
-        // 1. Dahili assets/corridors.json yükle
         try {
             val jsonStr = assets.open("corridors.json").bufferedReader().use { it.readText() }
             parseCorridorJson(jsonStr)
         } catch (_: Exception) {
         }
-        // 2. Kullanıcının yolda kaydettiği özel koridorları yükle
         try {
             val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val customStr = prefs.getString(KEY_CUSTOM_CORRIDORS, "[]") ?: "[]"
             parseCorridorJson(customStr)
         } catch (_: Exception) {
         }
+        loadedCorridors = corridors.toList()
     }
 
     private fun parseCorridorJson(jsonStr: String) {
@@ -248,6 +299,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
 
     private fun enterCorridor(corridor: Corridor) {
         activeCorridor = corridor
+        currentActiveCorridorId = corridor.id
         entryTimeMillis = System.currentTimeMillis()
         lastTrackLocation = lastLocation
         manualTraveledKm = 0.0
@@ -277,6 +329,8 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         recentlyFinishedId = corridor.id
         recentlyFinishedMillis = System.currentTimeMillis()
         activeCorridor = null
+        currentActiveCorridorId = null
+        isCurrentDanger = false
         wasOverSpeed = false
     }
 
@@ -303,15 +357,15 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             }
             if (activeCorridor == null) {
                 updateNotification("Tarama Aktif | Anlık: $currentSpeedKmh km/s")
-                broadcastState(
+                updateStateAndBroadcast(
                     status = "AKTİF TARAMA",
                     corridorName = "Aktif EDS Koridoru Yok",
-                    limitInfo = "Kayıtlı ${corridors.size} yön izleniyor",
+                    limitInfo = "Kayıtlı ${corridors.size} yön haritada izleniyor",
                     remainingDistText = "Kalan: -- km",
                     remainingTimeText = "Güvenli Süre: --:--",
                     currentSpeed = currentSpeedKmh,
                     avgSpeed = 0,
-                    targetSpeedText = "-- km/s",
+                    targetSpeedText = "--",
                     isDanger = false
                 )
                 return
@@ -367,6 +421,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         }
 
         val isOverSafe = avgSpeed > safeLimit || (targetSpeed < safeLimit && currentSpeedKmh > targetSpeed + 1)
+        isCurrentDanger = isOverSafe
 
         if (isOverSafe) {
             wasOverSpeed = true
@@ -384,7 +439,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         val remDistFormatted = String.format(Locale.US, "Kalan: %.2f km", remainingKm)
 
         updateNotification("${c.name} | Ort: $avgSpeed | Önerilen: $targetSpeed km/s")
-        broadcastState(
+        updateStateAndBroadcast(
             status = if (isOverSafe) "DİKKAT: HIZ YÜKSEK" else "KORİDORDA (GÜVENLİ)",
             corridorName = c.name,
             limitInfo = "Resmi Limit: $officialLimit km/s | Güvenli Hedef: $safeLimit km/s",
@@ -392,12 +447,12 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             remainingTimeText = "Güvenli Kalan: $remTimeFormatted",
             currentSpeed = currentSpeedKmh,
             avgSpeed = avgSpeed,
-            targetSpeedText = "$targetSpeed km/s",
+            targetSpeedText = "$targetSpeed",
             isDanger = isOverSafe
         )
     }
 
-    private fun broadcastState(
+    private fun updateStateAndBroadcast(
         status: String,
         corridorName: String,
         limitInfo: String,
@@ -408,19 +463,48 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         targetSpeedText: String,
         isDanger: Boolean
     ) {
+        lastStatus = status
+        lastCorridorName = corridorName
+        lastLimitInfo = limitInfo
+        lastRemDistText = remainingDistText
+        lastRemTimeText = remainingTimeText
+        lastCurrentSpeed = currentSpeed
+        lastAvgSpeed = avgSpeed
+        lastTargetSpeedText = targetSpeedText
+        lastIsDanger = isDanger
+        sendCurrentStateBroadcast()
+    }
+
+    private fun sendCurrentStateBroadcast() {
+        val totalMs = if (isRunning && trackingStartMillis > 0L) {
+            (System.currentTimeMillis() - trackingStartMillis).coerceAtLeast(0L)
+        } else {
+            0L
+        }
         val intent = Intent(ACTION_UI_UPDATE).apply {
             setPackage(packageName)
-            putExtra("status", status)
-            putExtra("corridorName", corridorName)
-            putExtra("limitInfo", limitInfo)
-            putExtra("remainingDistText", remainingDistText)
-            putExtra("remainingTimeText", remainingTimeText)
-            putExtra("currentSpeed", currentSpeed)
-            putExtra("avgSpeed", avgSpeed)
-            putExtra("targetSpeedText", targetSpeedText)
-            putExtra("isDanger", isDanger)
+            putExtra("status", lastStatus)
+            putExtra("corridorName", lastCorridorName)
+            putExtra("limitInfo", lastLimitInfo)
+            putExtra("remainingDistText", lastRemDistText)
+            putExtra("remainingTimeText", lastRemTimeText)
+            putExtra("currentSpeed", lastCurrentSpeed)
+            putExtra("avgSpeed", lastAvgSpeed)
+            putExtra("targetSpeedText", lastTargetSpeedText)
+            putExtra("isDanger", lastIsDanger)
+            putExtra("totalTimeText", formatDuration(totalMs))
+            putExtra("movingTimeText", formatDuration(if (isRunning) movingMillis else 0L))
+            putExtra("stoppedTimeText", formatDuration(if (isRunning) stoppedMillis else 0L))
         }
         sendBroadcast(intent)
+    }
+
+    private fun formatDuration(millis: Long): String {
+        val totalSec = millis / 1000L
+        val h = totalSec / 3600L
+        val m = (totalSec % 3600L) / 60L
+        val s = totalSec % 60L
+        return String.format(Locale.US, "%02d:%02d:%02d", h, m, s)
     }
 
     private fun createNotificationChannel() {
@@ -461,6 +545,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         isRunning = false
+        timerHandler.removeCallbacks(timerRunnable)
         fusedLocationClient.removeLocationUpdates(locationCallback)
         tts?.stop()
         tts?.shutdown()
