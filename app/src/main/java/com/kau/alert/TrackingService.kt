@@ -11,7 +11,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.location.Location
+import android.media.AudioAttributes
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -171,6 +173,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     private lateinit var locationCallback: LocationCallback
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var pendingSpeechText: String? = null
 
     private val corridors = mutableListOf<Corridor>()
     private var activeCorridor: Corridor? = null
@@ -183,7 +186,6 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     private var recentlyFinishedId: String? = null
     private var recentlyFinishedMillis: Long = 0L
 
-    // Yolculuk İstatistikleri
     private var trackingStartMillis: Long = 0L
     private var movingMillis: Long = 0L
     private var stoppedMillis: Long = 0L
@@ -254,8 +256,24 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val res = tts?.setLanguage(Locale("tr", "TR"))
+            tts?.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+            )
+            var res = tts?.setLanguage(Locale("tr", "TR"))
+            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                res = tts?.setLanguage(Locale.getDefault())
+            }
             ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+            if (ttsReady) {
+                val queued = pendingSpeechText
+                pendingSpeechText = null
+                if (!queued.isNullOrBlank()) {
+                    speak(queued)
+                }
+            }
         }
     }
 
@@ -271,9 +289,15 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun speak(text: String) {
-        if (ttsReady && isVoiceEnabled()) {
-            tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kau_tts_${System.currentTimeMillis()}")
+        if (!isVoiceEnabled()) return
+        if (!ttsReady || tts == null) {
+            pendingSpeechText = text
+            return
         }
+        val params = Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+        }
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, "kau_tts_${System.currentTimeMillis()}")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -366,7 +390,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         timerHandler.postDelayed(timerRunnable, 1000L)
 
         requestLocationUpdates()
-        speak("K A U Alert sürüş takibi başlatıldı.")
+        speak("K A U pilot sürüş takibi başlatıldı.")
         updateStateAndBroadcast(
             status = "AKTİF",
             corridorName = "Koridor dışı",
@@ -478,7 +502,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         val distSpeech = String.format(Locale.US, "%.2f", corridor.distanceKm).replace(".", " nokta ")
         val min = (safeRequiredSec.toInt()) / 60
         val sec = (safeRequiredSec.toInt()) % 60
-        speak("Dikkat, ${corridor.name} E-D-S koridoruna girildi. Mesafe $distSpeech kilometre, güvenli geçiş süresi $min dakika $sec saniye.")
+        speak("EDS hız koridoruna girdin gardaşım. ${corridor.name}, mesafe $distSpeech kilometre, güvenli geçiş süresi $min dakika $sec saniye.")
     }
 
     private fun finishCorridor(corridor: Corridor, elapsedSec: Double) {
@@ -486,10 +510,10 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         val officialMinSec = (corridor.distanceKm / officialLimit) * 3600.0
 
         if (elapsedSec >= officialMinSec) {
-            speak("E-D-S koridoru tamamlandı, geçiş süresi güvenli.")
+            speak("EDS hız koridoru bitti gardaşım, geçiş süresi güvenli.")
         } else {
             violationCount++
-            speak("E-D-S koridoru tamamlandı, ortalama hız yasal sınırın üzerinde kaldı.")
+            speak("EDS hız koridoru bitti gardaşım, ortalama hız yasal sınırın üzerinde kaldı.")
         }
 
         recentlyFinishedId = corridor.id
@@ -516,7 +540,6 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             maxSpeedKmh = currentSpeedKmh
         }
 
-        // Toplam, Şehir İçi ve Şehir Dışı Mesafe Hesabı
         lastTripLocation?.let { prev ->
             val stepMeters = prev.distanceTo(location)
             if (stepMeters in 1.5f..250f) {
@@ -643,7 +666,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             wasOverSpeed = true
             if (now - lastWarningMillis >= 15_000L) {
                 lastWarningMillis = now
-                speak("Dikkat! Biraz daha böyle devam edersen ceza yersin. Cezasız çıkış için hızını $targetSpeed kilometreye düşür.")
+                speak("Dikkat gardaşım! Biraz daha böyle devam edersen ceza yersin. Cezasız çıkış için hızını $targetSpeed kilometreye düşür.")
             }
         } else if (wasOverSpeed && corridorAvgSpeed <= safeLimit && currentSpeedKmh <= targetSpeed) {
             wasOverSpeed = false
@@ -751,7 +774,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "KAU Alert EDS Takip Servisi",
+                "KAUpilot EDS Takip Servisi",
                 NotificationManager.IMPORTANCE_LOW
             )
             val manager = getSystemService(NotificationManager::class.java)
@@ -768,7 +791,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("KAU Alert Aktif")
+            .setContentTitle("KAUpilot Aktif")
             .setContentText(contentText)
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setContentIntent(pendingIntent)
