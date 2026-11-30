@@ -67,6 +67,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sqrt
 
 class MainActivity : AppCompatActivity() {
 
@@ -185,16 +188,32 @@ class MainActivity : AppCompatActivity() {
     private var lastGaugeRenderKey = ""
     private var currentVehicleLocation: Location? = null
 
-    // Aktif Navigasyon ve Ara Durak Durumu
+    // Akıcı Kamera, Yön ve Dinamik Zoom Durumu
+    private var smoothedBearing = 0f
+    private var hasInitialBearing = false
+    private var lastAppliedMapOrientation = 0f
+    private var lastDynamicZoomMillis = 0L
+    private var lastMapLocationTime = 0L
+
+    // Aktif Navigasyon, Rota Takibi ve Ara Durak Durumu
     private var isNavigatingActive = false
     private var activeDestinationPoint: GeoPoint? = null
     private var activeDestinationTitle: String = ""
     private var activeWaypointPoint: GeoPoint? = null
     private var activeWaypointTitle: String = ""
+    private var activeRoutePoints: List<GeoPoint> = emptyList()
     private var navSteps: List<NavStep> = emptyList()
     private var currentStepIndex = 0
-    private var spokenStep200mIndex = -1
-    private var spokenStep50mIndex = -1
+    private var minDistToCurrentStep = Float.MAX_VALUE
+    private var spokenStep400mIndex = -1
+    private var spokenStep300mIndex = -1
+    private var spokenStepNowIndex = -1
+
+    // Rotadan Çıkma ve Otomatik Yeniden Hesaplama Koruması
+    private var offRouteStrikeCount = 0
+    private var lastRerouteMillis = 0L
+    @Volatile
+    private var isRecalculatingRoute = false
 
     // Yolda EDS Kayıt Durumu
     private var recordStartLocation: Location? = null
@@ -337,9 +356,17 @@ class MainActivity : AppCompatActivity() {
             tvSideTripTime.text = totalTimeText
             tvSideStopTime.text = "Mola: ${stoppedTimeText.takeLast(5)}"
 
+            // Harita ve navigasyonu sadece yeni GPS verisi geldiğinde güncelle (gereksiz kasmayı önler)
             TrackingService.lastLocation?.let { loc ->
-                updateVehicleOnMap(loc)
-                updateActiveNavigationProgress(loc)
+                if (loc.time != lastMapLocationTime) {
+                    lastMapLocationTime = loc.time
+                    if (viewMapCockpit.visibility == View.VISIBLE) {
+                        updateVehicleOnMap(loc)
+                    } else {
+                        currentVehicleLocation = loc
+                    }
+                    updateActiveNavigationProgress(loc)
+                }
             }
             refreshCorridorOverlaysIfNeeded()
             syncActionButtonsUI()
@@ -360,7 +387,7 @@ class MainActivity : AppCompatActivity() {
         if (!osmTiles.exists()) osmTiles.mkdirs()
         osmConfig.osmdroidBasePath = osmBase
         osmConfig.osmdroidTileCache = osmTiles
-        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/5.2"
+        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/5.3"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -492,6 +519,7 @@ class MainActivity : AppCompatActivity() {
         viewMapCockpit.visibility = if (target == viewMapCockpit) View.VISIBLE else View.GONE
         if (target == viewMapCockpit) {
             mapView.onResume()
+            (TrackingService.lastLocation ?: currentVehicleLocation)?.let { updateVehicleOnMap(it) }
             mapView.invalidate()
         }
     }
@@ -553,7 +581,7 @@ class MainActivity : AppCompatActivity() {
         mapView.setTileSource(TileSourceFactory.MAPNIK)
         mapView.setUseDataConnection(true)
         mapView.setMultiTouchControls(true)
-        mapView.controller.setZoom(16.0)
+        mapView.controller.setZoom(16.5)
         mapView.controller.setCenter(GeoPoint(37.962944, 32.514722))
         applyMapThemeFilter()
 
@@ -779,6 +807,19 @@ class MainActivity : AppCompatActivity() {
         return BitmapDrawable(resources, bitmap)
     }
 
+    private fun smoothBearing(current: Float, target: Float, alpha: Float = 0.35f): Float {
+        var diff = (target - current) % 360f
+        if (diff > 180f) diff -= 360f
+        if (diff < -180f) diff += 360f
+        return (current + diff * alpha + 360f) % 360f
+    }
+
+    private fun angleDifference(a: Float, b: Float): Float {
+        var diff = abs((a - b) % 360f)
+        if (diff > 180f) diff = 360f - diff
+        return diff
+    }
+
     private fun updateVehicleOnMap(location: Location) {
         currentVehicleLocation = location
         val point = GeoPoint(location.latitude, location.longitude)
@@ -786,6 +827,7 @@ class MainActivity : AppCompatActivity() {
         if (vehicleMarker == null) {
             vehicleMarker = Marker(mapView).apply {
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                isFlat = false
                 icon = createNavigationArrowDrawable()
                 title = "Aracım"
             }
@@ -793,17 +835,60 @@ class MainActivity : AppCompatActivity() {
         }
 
         vehicleMarker?.position = point
-        if (location.hasBearing() && location.speed > 1.0f) {
-            vehicleMarker?.rotation = -location.bearing
-            if (autoFollowCamera) {
-                mapView.mapOrientation = -location.bearing
+
+        val speedKmh = if (location.hasSpeed()) location.speed * 3.6f else 0f
+
+        // 8 km/s üzerinde gerçek gidiş açısını yumuşatarak güncelle (dururken titremeyi önler)
+        if (location.hasBearing() && speedKmh >= 8.0f) {
+            smoothedBearing = if (!hasInitialBearing) {
+                location.bearing
+            } else {
+                smoothBearing(smoothedBearing, location.bearing, 0.35f)
             }
+            hasInitialBearing = true
         }
 
         if (autoFollowCamera) {
-            mapView.controller.animateTo(point)
+            // Google / Yandex tarzı: Harita gidiş yönüne döner, araç oku her zaman tam yukarı (0°) bakar
+            vehicleMarker?.rotation = 0f
+
+            if (hasInitialBearing) {
+                val targetOrientation = -smoothedBearing
+                if (angleDifference(targetOrientation, lastAppliedMapOrientation) >= 2.0f) {
+                    lastAppliedMapOrientation = targetOrientation
+                    mapView.mapOrientation = targetOrientation
+                }
+            }
+
+            // Hıza göre kademeli dinamik zoom (yavaşken yaklaş, hızlıyken uzaklaş)
+            val now = System.currentTimeMillis()
+            if (now - lastDynamicZoomMillis >= 1500L) {
+                val targetZoom = when {
+                    speedKmh < 25f -> 18.2
+                    speedKmh < 50f -> 17.4
+                    speedKmh < 80f -> 16.6
+                    speedKmh < 110f -> 15.8
+                    else -> 15.0
+                }
+                val currentZoom = mapView.zoomLevelDouble
+                if (abs(targetZoom - currentZoom) >= 0.2) {
+                    val stepZoom = currentZoom + (targetZoom - currentZoom) * 0.45
+                    mapView.controller.setZoom(stepZoom)
+                    lastDynamicZoomMillis = now
+                }
+            }
+
+            // animateTo yerine setCenter kullanarak her saniye animasyon kasılmasını önle
+            mapView.controller.setCenter(point)
+        } else {
+            // Harita elle kaydırıldığında ok haritanın güncel açısına göre doğru yöne baksın
+            vehicleMarker?.rotation = if (hasInitialBearing) {
+                -(smoothedBearing + mapView.mapOrientation)
+            } else {
+                0f
+            }
+            mapView.invalidate()
         }
-        mapView.invalidate()
     }
 
     private fun getAllCorridorsForMap(): List<TrackingService.Corridor> {
@@ -934,7 +1019,12 @@ class MainActivity : AppCompatActivity() {
                     val spd = if (loc.hasSpeed()) (loc.speed * 3.6f).toInt() else 0
                     tvDashCurrentSpeed.text = spd.toString()
                     tvSideCurrentSpeed.text = spd.toString()
-                    updateVehicleOnMap(loc)
+                    if (viewMapCockpit.visibility == View.VISIBLE) {
+                        updateVehicleOnMap(loc)
+                    } else {
+                        currentVehicleLocation = loc
+                    }
+                    updateActiveNavigationProgress(loc)
                 }
             }
         }
@@ -1312,7 +1402,6 @@ class MainActivity : AppCompatActivity() {
         Thread {
             val rawList = mutableListOf<FuelStation>()
 
-            // 1. Aşama: Hızlı Overpass Sorgusu (Sadece node ve way - relation hariç)
             val overpassUrls = listOf(
                 "https://overpass-api.de/api/interpreter",
                 "https://overpass.private.coffee/api/interpreter"
@@ -1327,7 +1416,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val encoded = URLEncoder.encode(overpassQuery, "UTF-8")
                     val conn = (URL("$serverUrl?data=$encoded").openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.2")
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.3")
                         connectTimeout = 8000
                         readTimeout = 8000
                     }
@@ -1378,7 +1467,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            // 2. Aşama Yedek: Overpass yoğunluktan boş dönerse Nominatim ile çevredeki istasyonları çek
             if (rawList.isEmpty()) {
                 try {
                     val delta = 0.08
@@ -1388,7 +1476,7 @@ class MainActivity : AppCompatActivity() {
                         lon - delta, lat + delta, lon + delta, lat - delta
                     )
                     val conn = (URL(nomUrl).openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.2")
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.3")
                         connectTimeout = 8000
                         readTimeout = 8000
                     }
@@ -1511,7 +1599,7 @@ class MainActivity : AppCompatActivity() {
         btnSkipWaypoint.visibility = View.VISIBLE
 
         speakBoth("${station.name} istasyonu ara durak olarak rotaya eklendi.")
-        recalculateRouteWithOptionalWaypoint(wpPoint, mainDest)
+        recalculateRouteWithOptionalWaypoint(wpPoint, mainDest, isReroute = false)
     }
 
     private fun clearFuelWaypointOnly() {
@@ -1523,7 +1611,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // =========================================================================
-    // ADRES ARAMA, ROTA ÇİZİMİ VE ADIM ADIM SESLİ NAVİGASYON
+    // ADRES ARAMA, ROTA ÇİZİMİ, SAPMA KONTROLÜ VE ADIM ADIM SESLİ NAVİGASYON
     // =========================================================================
 
     @Suppress("DEPRECATION")
@@ -1554,7 +1642,7 @@ class MainActivity : AppCompatActivity() {
                 val encoded = URLEncoder.encode(query, "UTF-8")
                 val url = URL("https://photon.komoot.io/api/?q=$encoded&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.2")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.3")
                     connectTimeout = 7000
                     readTimeout = 7000
                 }
@@ -1618,19 +1706,23 @@ class MainActivity : AppCompatActivity() {
         }
         mapView.overlays.add(destinationMarker)
 
-        recalculateRouteWithOptionalWaypoint(activeWaypointPoint, destPoint)
+        recalculateRouteWithOptionalWaypoint(activeWaypointPoint, destPoint, isReroute = false)
     }
 
-    private fun recalculateRouteWithOptionalWaypoint(waypoint: GeoPoint?, destPoint: GeoPoint) {
+    private fun recalculateRouteWithOptionalWaypoint(
+        waypoint: GeoPoint?,
+        destPoint: GeoPoint,
+        isReroute: Boolean
+    ) {
+        if (isRecalculatingRoute) return
+        isRecalculatingRoute = true
+
         val originLoc = TrackingService.lastLocation ?: currentVehicleLocation
         val startLat = originLoc?.latitude ?: mapView.mapCenter.latitude
         val startLon = originLoc?.longitude ?: mapView.mapCenter.longitude
         val startPt = GeoPoint(startLat, startLon)
 
-        navSteps = emptyList()
-        currentStepIndex = 0
-        spokenStep200mIndex = -1
-        spokenStep50mIndex = -1
+        offRouteStrikeCount = 0
 
         layoutNavBanner.visibility = View.VISIBLE
         btnClearRoute.visibility = View.VISIBLE
@@ -1643,18 +1735,24 @@ class MainActivity : AppCompatActivity() {
         } else {
             activeDestinationTitle
         }
-        tvNavInstruction.text = "Rota hesaplanıyor: $routeHeaderTitle"
+        tvNavInstruction.text = if (isReroute) {
+            "Rota yeniden hesaplanıyor..."
+        } else {
+            "Rota hesaplanıyor: $routeHeaderTitle"
+        }
         tvNavSummary.text = "Yol tarifi alınıyor..."
 
-        routePolyline?.let { mapView.overlays.remove(it) }
-        val previewPts = if (waypoint != null) listOf(startPt, waypoint, destPoint) else listOf(startPt, destPoint)
-        routePolyline = Polyline(mapView).apply {
-            setPoints(previewPts)
-            outlinePaint.color = Color.argb(150, 250, 204, 21)
-            outlinePaint.strokeWidth = 10f
+        if (!isReroute) {
+            routePolyline?.let { mapView.overlays.remove(it) }
+            val previewPts = if (waypoint != null) listOf(startPt, waypoint, destPoint) else listOf(startPt, destPoint)
+            routePolyline = Polyline(mapView).apply {
+                setPoints(previewPts)
+                outlinePaint.color = Color.argb(150, 250, 204, 21)
+                outlinePaint.strokeWidth = 10f
+            }
+            mapView.overlays.add(0, routePolyline)
+            mapView.invalidate()
         }
-        mapView.overlays.add(0, routePolyline)
-        mapView.invalidate()
 
         Thread {
             val baseUrls = listOf(
@@ -1685,7 +1783,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     val urlStr = "$baseUrl/$coordPath?overview=full&geometries=geojson&steps=true"
                     val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.2")
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.3")
                         connectTimeout = 8000
                         readTimeout = 8000
                     }
@@ -1721,12 +1819,19 @@ class MainActivity : AppCompatActivity() {
                                 val locArr = maneuver.optJSONArray("location") ?: continue
                                 val mType = maneuver.optString("type", "")
                                 val modifier = maneuver.optString("modifier", "")
+                                // İlk "depart" başlangıç noktasını atla, gerçek dönüş adımlarını al
+                                if (mType == "depart" && steps.length() > 1) continue
+
                                 val roadName = stepObj.optString("name", "").ifEmpty { routeHeaderTitle }
                                 val turnTr = when {
                                     mType == "arrive" && l < legs.length() - 1 -> "Yakıt durağına ulaştınız"
                                     mType == "arrive" -> "Hedefe ulaştınız"
                                     mType == "roundabout" || mType == "rotary" -> "Kavşaktan çıkın"
+                                    modifier.contains("sharp left") -> "Keskin sola dönün"
+                                    modifier.contains("slight left") -> "Hafif sola yönelin"
                                     modifier.contains("left") -> "Sola dönün"
+                                    modifier.contains("sharp right") -> "Keskin sağa dönün"
+                                    modifier.contains("slight right") -> "Hafif sağa yönelin"
                                     modifier.contains("right") -> "Sağa dönün"
                                     modifier.contains("uturn") -> "U dönüşü yapın"
                                     else -> "Düz devam edin"
@@ -1744,8 +1849,14 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     runOnUiThread {
+                        activeRoutePoints = points
                         navSteps = parsedSteps
-                        currentStepIndex = if (parsedSteps.size > 1) 1 else 0
+                        currentStepIndex = 0
+                        minDistToCurrentStep = Float.MAX_VALUE
+                        spokenStep400mIndex = -1
+                        spokenStep300mIndex = -1
+                        spokenStepNowIndex = -1
+                        offRouteStrikeCount = 0
 
                         routePolyline?.let { mapView.overlays.remove(it) }
                         routePolyline = Polyline(mapView).apply {
@@ -1756,7 +1867,7 @@ class MainActivity : AppCompatActivity() {
                         mapView.overlays.add(0, routePolyline)
 
                         tvNavInstruction.text = if (isNavigatingActive) {
-                            parsedSteps.getOrNull(currentStepIndex)?.let { "${it.instructionTr} (${it.roadName})" }
+                            parsedSteps.firstOrNull()?.let { "${it.instructionTr} (${it.roadName})" }
                                 ?: "Rota Güncellendi: $routeHeaderTitle"
                         } else {
                             "Rota Hazır: $routeHeaderTitle"
@@ -1771,6 +1882,7 @@ class MainActivity : AppCompatActivity() {
                         if (!isNavigatingActive) {
                             btnStartNavigation.visibility = View.VISIBLE
                             autoFollowCamera = false
+                            lastAppliedMapOrientation = 0f
                             mapView.mapOrientation = 0f
                             mapView.post {
                                 try {
@@ -1781,8 +1893,13 @@ class MainActivity : AppCompatActivity() {
                             }
                         } else {
                             autoFollowCamera = true
+                            val latestLoc = TrackingService.lastLocation ?: currentVehicleLocation
+                            if (latestLoc != null) {
+                                updateActiveNavigationProgress(latestLoc)
+                            }
                         }
                         mapView.invalidate()
+                        isRecalculatingRoute = false
                     }
                     success = true
                     break
@@ -1793,10 +1910,13 @@ class MainActivity : AppCompatActivity() {
 
             if (!success) {
                 runOnUiThread {
-                    tvNavInstruction.text = "Yol tarifi alınamadı ($lastErrorMsg)"
-                    tvNavSummary.text = "Kuş uçuşu hedef işaretlendi"
-                    if (!isNavigatingActive) {
-                        btnStartNavigation.visibility = View.VISIBLE
+                    isRecalculatingRoute = false
+                    if (!isReroute) {
+                        tvNavInstruction.text = "Yol tarifi alınamadı ($lastErrorMsg)"
+                        tvNavSummary.text = "Kuş uçuşu hedef işaretlendi"
+                        if (!isNavigatingActive) {
+                            btnStartNavigation.visibility = View.VISIBLE
+                        }
                     }
                 }
             }
@@ -1808,6 +1928,11 @@ class MainActivity : AppCompatActivity() {
         isNavigatingActive = true
         autoFollowCamera = true
         btnStartNavigation.visibility = View.GONE
+        offRouteStrikeCount = 0
+        minDistToCurrentStep = Float.MAX_VALUE
+        spokenStep400mIndex = -1
+        spokenStep300mIndex = -1
+        spokenStepNowIndex = -1
 
         if (!TrackingService.isRunning) {
             checkPermissionsAndStart()
@@ -1815,11 +1940,11 @@ class MainActivity : AppCompatActivity() {
 
         val loc = TrackingService.lastLocation ?: currentVehicleLocation
         if (loc != null) {
-            mapView.controller.setZoom(17.5)
+            mapView.controller.setZoom(17.6)
             updateVehicleOnMap(loc)
             updateActiveNavigationProgress(loc)
         } else {
-            mapView.controller.setZoom(17.5)
+            mapView.controller.setZoom(17.6)
         }
 
         val targetName = if (activeWaypointPoint != null) {
@@ -1837,29 +1962,72 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, "Navigasyon başlatıldı!", Toast.LENGTH_SHORT).show()
     }
 
+    private fun distanceToSegmentMeters(
+        pLat: Double, pLon: Double,
+        aLat: Double, aLon: Double,
+        bLat: Double, bLon: Double
+    ): Float {
+        val latRad = Math.toRadians(pLat)
+        val mPerDegLat = 111132.92
+        val mPerDegLon = 111412.84 * cos(latRad)
+
+        val ax = (aLon - pLon) * mPerDegLon
+        val ay = (aLat - pLat) * mPerDegLat
+        val bx = (bLon - pLon) * mPerDegLon
+        val by = (bLat - pLat) * mPerDegLat
+
+        val dx = bx - ax
+        val dy = by - ay
+        val lenSq = dx * dx + dy * dy
+        val t = if (lenSq == 0.0) 0.0 else ((-ax * dx - ay * dy) / lenSq).coerceIn(0.0, 1.0)
+        val projX = ax + t * dx
+        val projY = ay + t * dy
+        return sqrt(projX * projX + projY * projY).toFloat()
+    }
+
+    private fun distanceToRouteMeters(loc: Location, route: List<GeoPoint>): Float {
+        if (route.size < 2) return 0f
+        var minDist = Float.MAX_VALUE
+        for (i in 0 until route.size - 1) {
+            val a = route[i]
+            val b = route[i + 1]
+            val d = distanceToSegmentMeters(
+                loc.latitude, loc.longitude,
+                a.latitude, a.longitude,
+                b.latitude, b.longitude
+            )
+            if (d < minDist) {
+                minDist = d
+                if (minDist < 18f) return minDist
+            }
+        }
+        return minDist
+    }
+
     private fun updateActiveNavigationProgress(loc: Location) {
         if (!isNavigatingActive) return
         val dest = activeDestinationPoint ?: return
 
+        // 1. Aktif yakıt ara durağı kontrolü
         val wp = activeWaypointPoint
         if (wp != null) {
             val wpArr = FloatArray(1)
             Location.distanceBetween(loc.latitude, loc.longitude, wp.latitude, wp.longitude, wpArr)
-            val distToWp = wpArr[0]
-            if (distToWp <= 50f) {
+            if (wpArr[0] <= 55f) {
                 val reachedName = activeWaypointTitle
                 clearFuelWaypointOnly()
                 speakBoth("$reachedName durağına ulaştınız. Ana hedefiniz $activeDestinationTitle rotasına devam ediliyor.")
-                recalculateRouteWithOptionalWaypoint(null, dest)
+                recalculateRouteWithOptionalWaypoint(null, dest, isReroute = false)
                 return
             }
         }
 
+        // 2. Ana hedefe varış kontrolü
         val results = FloatArray(1)
         Location.distanceBetween(loc.latitude, loc.longitude, dest.latitude, dest.longitude, results)
         val remainingMetersToDest = results[0]
 
-        if (wp == null && remainingMetersToDest <= 45f) {
+        if (wp == null && remainingMetersToDest <= 50f) {
             tvNavInstruction.text = "Hedefe Ulaştınız: $activeDestinationTitle"
             tvNavSummary.text = "Varış tamamlandı"
             speakBoth("Hedefinize ulaştınız gardaşım. Geçmiş olsun.")
@@ -1867,23 +2035,80 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        if (navSteps.isNotEmpty() && currentStepIndex < navSteps.size) {
-            val step = navSteps[currentStepIndex]
-            val stepDistArr = FloatArray(1)
-            Location.distanceBetween(loc.latitude, loc.longitude, step.lat, step.lon, stepDistArr)
-            val distToStep = stepDistArr[0].toInt()
-
-            if (distToStep <= 28 && currentStepIndex < navSteps.size - 1) {
-                currentStepIndex++
-            } else {
-                tvNavInstruction.text = "$distToStep m sonra: ${step.instructionTr} (${step.roadName})"
-                if (distToStep in 150..230 && spokenStep200mIndex != currentStepIndex) {
-                    spokenStep200mIndex = currentStepIndex
-                    speakBoth("200 metre sonra ${step.instructionTr}.")
-                } else if (distToStep in 35..75 && spokenStep50mIndex != currentStepIndex) {
-                    spokenStep50mIndex = currentStepIndex
-                    speakBoth("Şimdi ${step.instructionTr}.")
+        // 3. Rotadan çıkma (sapma) algılama ve otomatik yeniden hesaplama
+        if (activeRoutePoints.size >= 2 && !isRecalculatingRoute) {
+            val distFromRoute = distanceToRouteMeters(loc, activeRoutePoints)
+            if (distFromRoute > 45f) {
+                offRouteStrikeCount++
+                val now = System.currentTimeMillis()
+                if (offRouteStrikeCount >= 2 && now - lastRerouteMillis >= 10_000L && isNetworkAvailable()) {
+                    lastRerouteMillis = now
+                    offRouteStrikeCount = 0
+                    speakBoth("Rotadan çıkıldı, rota yeniden hesaplanıyor.")
+                    recalculateRouteWithOptionalWaypoint(activeWaypointPoint, dest, isReroute = true)
+                    return
                 }
+            } else {
+                offRouteStrikeCount = 0
+            }
+        }
+
+        // 4. Akıllı dönüş adımı ilerletme, canlı kalan metre ve 400m / 300m / dönüş sesli uyarıları
+        if (navSteps.isNotEmpty() && currentStepIndex < navSteps.size) {
+            val stepDistArr = FloatArray(1)
+            var step = navSteps[currentStepIndex]
+            Location.distanceBetween(loc.latitude, loc.longitude, step.lat, step.lon, stepDistArr)
+            var distToStep = stepDistArr[0]
+
+            if (distToStep < minDistToCurrentStep) {
+                minDistToCurrentStep = distToStep
+            }
+
+            // Kavşağı geçtiyse veya bir sonraki adım daha yakınsa otomatik sonraki adıma geç
+            val passedCurrentStep = distToStep <= 35f ||
+                (minDistToCurrentStep < 65f && distToStep > minDistToCurrentStep + 22f)
+
+            var nextIsCloser = false
+            if (currentStepIndex + 1 < navSteps.size) {
+                val nextStep = navSteps[currentStepIndex + 1]
+                val nextArr = FloatArray(1)
+                Location.distanceBetween(loc.latitude, loc.longitude, nextStep.lat, nextStep.lon, nextArr)
+                if (nextArr[0] < distToStep && distToStep > minDistToCurrentStep + 15f) {
+                    nextIsCloser = true
+                }
+            }
+
+            if ((passedCurrentStep || nextIsCloser) && currentStepIndex < navSteps.size - 1) {
+                currentStepIndex++
+                minDistToCurrentStep = Float.MAX_VALUE
+                step = navSteps[currentStepIndex]
+                Location.distanceBetween(loc.latitude, loc.longitude, step.lat, step.lon, stepDistArr)
+                distToStep = stepDistArr[0]
+                minDistToCurrentStep = distToStep
+            }
+
+            val distMetersInt = distToStep.toInt().coerceAtLeast(0)
+            val distDisplay = if (distMetersInt >= 1000) {
+                String.format(Locale.US, "%.1f km", distMetersInt / 1000.0)
+            } else {
+                "$distMetersInt m"
+            }
+            tvNavInstruction.text = "$distDisplay sonra: ${step.instructionTr} (${step.roadName})"
+
+            // 400 metre kala sesli uyarı
+            if (distMetersInt in 345..450 && spokenStep400mIndex != currentStepIndex) {
+                spokenStep400mIndex = currentStepIndex
+                speakBoth("400 metre sonra ${step.instructionTr}.")
+            }
+            // 300 metre kala sesli uyarı
+            else if (distMetersInt in 230..340 && spokenStep300mIndex != currentStepIndex) {
+                spokenStep300mIndex = currentStepIndex
+                speakBoth("300 metre sonra ${step.instructionTr}.")
+            }
+            // Dönüş noktasına gelince sesli uyarı
+            else if (distMetersInt <= 70 && spokenStepNowIndex != currentStepIndex) {
+                spokenStepNowIndex = currentStepIndex
+                speakBoth("Şimdi ${step.instructionTr}.")
             }
         }
 
@@ -1918,10 +2143,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun clearNavigationRoute() {
         isNavigatingActive = false
+        isRecalculatingRoute = false
         activeDestinationPoint = null
         activeDestinationTitle = ""
+        activeRoutePoints = emptyList()
         clearFuelWaypointOnly()
         navSteps = emptyList()
+        currentStepIndex = 0
+        minDistToCurrentStep = Float.MAX_VALUE
+        offRouteStrikeCount = 0
         routePolyline?.let { mapView.overlays.remove(it) }
         routePolyline = null
         destinationMarker?.let { mapView.overlays.remove(it) }
@@ -1932,6 +2162,7 @@ class MainActivity : AppCompatActivity() {
         btnStartNavigation.visibility = View.GONE
         btnClearRoute.visibility = View.GONE
         etSearchDestination.setText("")
+        lastAppliedMapOrientation = 0f
         mapView.mapOrientation = 0f
         mapView.invalidate()
     }
@@ -2004,7 +2235,7 @@ class MainActivity : AppCompatActivity() {
             }
             val loc = TrackingService.lastLocation ?: currentVehicleLocation
             if (loc != null) {
-                mapView.controller.setZoom(16.5)
+                mapView.controller.setZoom(17.0)
                 updateVehicleOnMap(loc)
             }
         }
@@ -2047,7 +2278,7 @@ class MainActivity : AppCompatActivity() {
             autoFollowCamera = true
             val loc = TrackingService.lastLocation ?: currentVehicleLocation
             if (loc != null) {
-                mapView.controller.setZoom(if (isNavigatingActive) 17.5 else 16.5)
+                mapView.controller.setZoom(if (isNavigatingActive) 17.6 else 16.8)
                 updateVehicleOnMap(loc)
             } else {
                 Toast.makeText(this, "GPS konumu bekleniyor...", Toast.LENGTH_SHORT).show()
@@ -2062,7 +2293,7 @@ class MainActivity : AppCompatActivity() {
             val dest = activeDestinationPoint ?: return@setOnClickListener
             clearFuelWaypointOnly()
             speakBoth("Yakıt durağı atlandı, ana hedefiniz $activeDestinationTitle rotasına devam ediliyor.")
-            recalculateRouteWithOptionalWaypoint(null, dest)
+            recalculateRouteWithOptionalWaypoint(null, dest, isReroute = false)
         }
 
         btnSearchRoute.setOnClickListener {
