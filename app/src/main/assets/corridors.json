@@ -1,0 +1,142 @@
+[
+  {
+    "id": "yeni_istanbul_afyon_yonu",
+    "name": "Yeni İstanbul Cad. (Afyon Yönü)",
+    "startLat": 37.962944,
+    "startLon": 32.514722,
+    "endLat": 38.004389,
+    "endLon": 32.520139,
+    "distanceKm": 4.65,
+    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
+  },
+  {
+    "id": "yeni_istanbul_adana_yonu",
+    "name": "Yeni İstanbul Cad. (Adana Yönü)",
+    "startLat": 38.004389,
+    "startLon": 32.520139,
+    "endLat": 37.962944,
+    "endLon": 32.514722,
+    "distanceKm": 4.65,
+    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
+  },
+  {
+    "id": "koridor_2_gidis",
+    "name": "EDS Koridor 2 (Gidiş Yönü)",
+    "startLat": 37.939806,
+    "startLon": 32.511583,
+    "endLat": 37.922500,
+    "endLon": 32.508250,
+    "distanceKm": 1.95,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+  },
+  {
+    "id": "koridor_2_donus",
+    "name": "EDS Koridor 2 (Dönüş Yönü)",
+    "startLat": 37.922500,
+    "startLon": 32.508250,
+    "endLat": 37.939806,
+    "endLon": 32.511583,
+    "distanceKm": 1.95,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+  },
+  {
+    "id": "koridor_3_gidis",
+    "name": "EDS Koridor 3 (Gidiş Yönü)",
+    "startLat": 37.915139,
+    "startLon": 32.505472,
+    "endLat": 37.906056,
+    "endLon": 32.495778,
+    "distanceKm": 1.32,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+  },
+  {
+    "id": "koridor_3_donus",
+    "name": "EDS Koridor 3 (Dönüş Yönü)",
+    "startLat": 37.906056,
+    "startLon": 32.495778,
+    "endLat": 37.915139,
+    "endLon": 32.505472,
+    "distanceKm": 1.32,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+  },
+  {
+    "id": "ilgin_yolu_1_afyon",
+    "name": "Ilgın Yolu 1. Etap (Afyon Yönü)",
+    "startLat": 38.050528,
+    "startLon": 32.516667,
+    "endLat": 38.231389,
+    "endLon": 32.252583,
+    "distanceKm": 31.20,
+    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  },
+  {
+    "id": "ilgin_yolu_1_konya",
+    "name": "Ilgın Yolu 1. Etap (Konya Yönü)",
+    "startLat": 38.231250,
+    "startLon": 32.252472,
+    "endLat": 38.050528,
+    "endLon": 32.516667,
+    "distanceKm": 31.20,
+    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  },
+  {
+    "id": "ilgin_yolu_2_afyon",
+    "name": "Ilgın Yolu 2. Etap (Afyon Yönü)",
+    "startLat": 38.243778,
+    "startLon": 32.184028,
+    "endLat": 38.284000,
+    "endLon": 31.955444,
+    "distanceKm": 20.80,
+    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  },
+  {
+    "id": "ilgin_yolu_2_konya",
+    "name": "Ilgın Yolu 2. Etap (Konya Yönü)",
+    "startLat": 38.283889,
+    "startLon": 31.955500,
+    "endLat": 38.243778,
+    "endLon": 32.184028,
+    "distanceKm": 20.80,
+    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  },
+  {
+    "id": "konya_sultanhani_aksaray",
+    "name": "Konya - Sultanhanı Yolu (Sultanhanı Yönü)",
+    "startLat": 37.965639,
+    "startLon": 32.657694,
+    "endLat": 38.249611,
+    "endLon": 33.524722,
+    "distanceKm": 83.40,
+    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  },
+  {
+    "id": "konya_sultanhani_konya",
+    "name": "Konya - Sultanhanı Yolu (Konya Yönü)",
+    "startLat": 38.249833,
+    "startLon": 33.524722,
+    "endLat": 37.965639,
+    "endLon": 32.657694,
+    "distanceKm": 83.40,
+    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  },
+  {
+    "id": "sultanhani_aksaray_aksaray",
+    "name": "Sultanhanı - Aksaray Yolu (Aksaray Yönü)",
+    "startLat": 38.252194,
+    "startLon": 33.566917,
+    "endLat": 38.341417,
+    "endLon": 33.947083,
+    "distanceKm": 35.10,
+    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  },
+  {
+    "id": "sultanhani_aksaray_sultanhani",
+    "name": "Sultanhanı - Aksaray Yolu (Sultanhanı Yönü)",
+    "startLat": 38.341500,
+    "startLon": 33.946944,
+    "endLat": 38.252333,
+    "endLon": 33.566917,
+    "distanceKm": 35.10,
+    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  }
+]
