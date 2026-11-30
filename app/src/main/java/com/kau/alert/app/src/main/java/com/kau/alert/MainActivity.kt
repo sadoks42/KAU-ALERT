@@ -166,7 +166,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var previewLocationCallback: LocationCallback? = null
 
-    // Doğrudan Arayüz Ses Motoru (Servis kapalıyken de anında konuşur)
+    // Doğrudan Arayüz Ses Motoru
     private var localTts: TextToSpeech? = null
     private var localTtsReady = false
     private var localTtsLangMissing = false
@@ -360,7 +360,7 @@ class MainActivity : AppCompatActivity() {
         if (!osmTiles.exists()) osmTiles.mkdirs()
         osmConfig.osmdroidBasePath = osmBase
         osmConfig.osmdroidTileCache = osmTiles
-        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/5.1"
+        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/5.2"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -412,15 +412,6 @@ class MainActivity : AppCompatActivity() {
         } else {
             TextToSpeech(this, listener)
         }
-    }
-
-    private fun buildHttpsUrl(hostAndPath: String): String {
-        val clean = hostAndPath
-            .substringAfter("](")
-            .removeSuffix(")")
-            .removePrefix("https://")
-            .removePrefix("http://")
-        return "https://$clean"
     }
 
     private fun bindViews() {
@@ -1319,27 +1310,31 @@ class MainActivity : AppCompatActivity() {
         btnMapFuelPopup.text = "⛽ Taranıyor..."
 
         Thread {
-            val hosts = listOf(
-                "overpass-api.de/api/interpreter",
-                "overpass.kumi.systems/api/interpreter"
-            )
-            var foundStations: List<FuelStation> = emptyList()
+            val rawList = mutableListOf<FuelStation>()
 
-            for (host in hosts) {
+            // 1. Aşama: Hızlı Overpass Sorgusu (Sadece node ve way - relation hariç)
+            val overpassUrls = listOf(
+                "https://overpass-api.de/api/interpreter",
+                "https://overpass.private.coffee/api/interpreter"
+            )
+            val overpassQuery = String.format(
+                Locale.US,
+                "[out:json][timeout:15];(node[\"amenity\"=\"fuel\"](around:8000,%.6f,%.6f);way[\"amenity\"=\"fuel\"](around:8000,%.6f,%.6f););out center;",
+                lat, lon, lat, lon
+            )
+
+            for (serverUrl in overpassUrls) {
                 try {
-                    val query = "[out:json][timeout:12];nwr(around:7000,$lat,$lon)[amenity=fuel];out center 25;"
-                    val encoded = URLEncoder.encode(query, "UTF-8")
-                    val url = URL("${buildHttpsUrl(host)}?data=$encoded")
-                    val conn = (url.openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.1")
-                        connectTimeout = 9000
-                        readTimeout = 9000
+                    val encoded = URLEncoder.encode(overpassQuery, "UTF-8")
+                    val conn = (URL("$serverUrl?data=$encoded").openConnection() as HttpURLConnection).apply {
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.2")
+                        connectTimeout = 8000
+                        readTimeout = 8000
                     }
                     if (conn.responseCode != 200) continue
                     val body = conn.inputStream.bufferedReader().use { it.readText() }
-                    val elements = JSONObject(body).getJSONArray("elements")
+                    val elements = JSONObject(body).optJSONArray("elements") ?: continue
 
-                    val rawList = mutableListOf<FuelStation>()
                     for (i in 0 until elements.length()) {
                         val el = elements.getJSONObject(i)
                         val sLat: Double
@@ -1378,21 +1373,66 @@ class MainActivity : AppCompatActivity() {
                             rawList.add(FuelStation(displayName, sLat, sLon, distKm, hasLpg))
                         }
                     }
+                    if (rawList.isNotEmpty()) break
+                } catch (_: Exception) {
+                }
+            }
 
-                    if (rawList.isNotEmpty()) {
-                        foundStations = rawList.sortedBy { it.distanceKm }.take(12)
-                        break
+            // 2. Aşama Yedek: Overpass yoğunluktan boş dönerse Nominatim ile çevredeki istasyonları çek
+            if (rawList.isEmpty()) {
+                try {
+                    val delta = 0.08
+                    val nomUrl = String.format(
+                        Locale.US,
+                        "https://nominatim.openstreetmap.org/search?format=jsonv2&amenity=fuel&viewbox=%.6f,%.6f,%.6f,%.6f&bounded=1&limit=25",
+                        lon - delta, lat + delta, lon + delta, lat - delta
+                    )
+                    val conn = (URL(nomUrl).openConnection() as HttpURLConnection).apply {
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.2")
+                        connectTimeout = 8000
+                        readTimeout = 8000
+                    }
+                    if (conn.responseCode == 200) {
+                        val body = conn.inputStream.bufferedReader().use { it.readText() }
+                        val arr = JSONArray(body)
+                        for (i in 0 until arr.length()) {
+                            val obj = arr.getJSONObject(i)
+                            val sLat = obj.optString("lat", "").toDoubleOrNull() ?: continue
+                            val sLon = obj.optString("lon", "").toDoubleOrNull() ?: continue
+                            val namePart = obj.optString("name", "").trim()
+                            val fullDisplay = obj.optString("display_name", "")
+                            val displayName = namePart.ifEmpty {
+                                fullDisplay.substringBefore(",").trim().ifEmpty { "Akaryakıt İstasyonu" }
+                            }
+                            val lowerText = "$displayName $fullDisplay".lowercase(Locale.ROOT)
+                            val hasLpg = lowerText.contains("lpg") || lowerText.contains("otogaz")
+
+                            val distArr = FloatArray(1)
+                            Location.distanceBetween(lat, lon, sLat, sLon, distArr)
+                            val distKm = distArr[0] / 1000.0
+
+                            val isDuplicate = rawList.any { existing ->
+                                val dupArr = FloatArray(1)
+                                Location.distanceBetween(existing.lat, existing.lon, sLat, sLon, dupArr)
+                                dupArr[0] < 70f
+                            }
+                            if (!isDuplicate) {
+                                rawList.add(FuelStation(displayName, sLat, sLon, distKm, hasLpg))
+                            }
+                        }
                     }
                 } catch (_: Exception) {
                 }
             }
+
+            val foundStations = rawList.sortedBy { it.distanceKm }.take(15)
 
             runOnUiThread {
                 btnMapFuelPopup.isEnabled = true
                 btnMapFuelPopup.text = "⛽ Yakıt"
 
                 if (foundStations.isEmpty()) {
-                    Toast.makeText(this, "7 km çevrede kayıtlı istasyon bulunamadı.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "8 km çevrede kayıtlı istasyon bulunamadı.", Toast.LENGTH_LONG).show()
                     return@runOnUiThread
                 }
 
@@ -1409,6 +1449,16 @@ class MainActivity : AppCompatActivity() {
                         icon = stationIcon
                         title = "⛽ ${st.name}"
                         snippet = String.format(Locale.US, "%.1f km%s", st.distanceKm, lpgTag)
+                        setOnMarkerClickListener { marker, _ ->
+                            marker.showInfoWindow()
+                            if (activeDestinationPoint != null) {
+                                addFuelWaypointToRoute(st)
+                            } else {
+                                clearFuelWaypointOnly()
+                                startNavigationToPoint(pt, st.name)
+                            }
+                            true
+                        }
                     }
                     mapView.overlays.add(m)
                     stationMarkers.add(m)
@@ -1502,9 +1552,9 @@ class MainActivity : AppCompatActivity() {
 
             try {
                 val encoded = URLEncoder.encode(query, "UTF-8")
-                val url = URL("${buildHttpsUrl("photon.komoot.io/api/")}?q=$encoded&limit=1")
+                val url = URL("https://photon.komoot.io/api/?q=$encoded&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.1")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.2")
                     connectTimeout = 7000
                     readTimeout = 7000
                 }
@@ -1607,9 +1657,9 @@ class MainActivity : AppCompatActivity() {
         mapView.invalidate()
 
         Thread {
-            val hosts = listOf(
-                "router.project-osrm.org/route/v1/driving",
-                "routing.openstreetmap.de/routed-car/route/v1/driving"
+            val baseUrls = listOf(
+                "https://router.project-osrm.org/route/v1/driving",
+                "https://routing.openstreetmap.de/routed-car/route/v1/driving"
             )
             var lastErrorMsg = "Rota sunucusu yanıt vermedi"
             var success = false
@@ -1631,12 +1681,11 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            for (host in hosts) {
+            for (baseUrl in baseUrls) {
                 try {
-                    val baseUrl = buildHttpsUrl(host)
                     val urlStr = "$baseUrl/$coordPath?overview=full&geometries=geojson&steps=true"
                     val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.1")
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.2")
                         connectTimeout = 8000
                         readTimeout = 8000
                     }
