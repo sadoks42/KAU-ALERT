@@ -33,7 +33,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -72,8 +71,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sqrt
 
 class MainActivity : AppCompatActivity() {
 
@@ -96,7 +93,6 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_SAVED_PLANS = "saved_route_plans"
     }
 
-    // 3 Ana Ekran Katmanı + Açılış Katmanı
     private lateinit var viewDashboard: ScrollView
     private lateinit var viewExpertMenu: ScrollView
     private lateinit var viewMapCockpit: LinearLayout
@@ -104,7 +100,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var pbSplashProgress: ProgressBar
     private lateinit var tvSplashPercent: TextView
 
-    // 1. Dashboard Bileşenleri
     private lateinit var ivAppBadge: ImageView
     private lateinit var tvDashTitle: TextView
     private lateinit var tvDashSubtitle: TextView
@@ -132,7 +127,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnDashToggleTracking: Button
     private lateinit var btnDashPause: Button
 
-    // 2. Kokpit Menü Bileşenleri
     private lateinit var btnExpertBack: TextView
     private lateinit var cardPlanRoute: LinearLayout
     private lateinit var cardFindStation: LinearLayout
@@ -147,7 +141,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var itemBackupRestore: LinearLayout
     private lateinit var itemPreferences: LinearLayout
 
-    // 3. Harita & Sağ Dikey Telemetri Bileşenleri
     private lateinit var mapView: MapView
     private lateinit var etSearchDestination: EditText
     private lateinit var btnSearchHistory: TextView
@@ -202,14 +195,12 @@ class MainActivity : AppCompatActivity() {
     private var lastGaugeRenderKey = ""
     private var currentVehicleLocation: Location? = null
 
-    // Akıcı Kamera, Yön ve Dinamik Zoom Durumu
     private var smoothedBearing = 0f
     private var hasInitialBearing = false
     private var lastAppliedMapOrientation = 0f
     private var lastDynamicZoomMillis = 0L
     private var lastMapLocationTime = 0L
 
-    // Aktif Navigasyon, Rota Takibi ve Ara Durak Durumu
     private var isNavigatingActive = false
     private var activeDestinationPoint: GeoPoint? = null
     private var activeDestinationTitle: String = ""
@@ -223,17 +214,10 @@ class MainActivity : AppCompatActivity() {
     private var spokenStep300mIndex = -1
     private var spokenStepNowIndex = -1
 
-    // Rotadan Çıkma Koruması
     private var offRouteStrikeCount = 0
     private var lastRerouteMillis = 0L
     @Volatile
     private var isRecalculatingRoute = false
-
-    // Yolda EDS Kayıt Durumu
-    private var recordStartLocation: Location? = null
-    private var recordLastLocation: Location? = null
-    private var recordAccumulatedMeters: Float = 0f
-    private var recordCallback: LocationCallback? = null
 
     private val splashHandler = Handler(Looper.getMainLooper())
 
@@ -252,7 +236,6 @@ class MainActivity : AppCompatActivity() {
         "motosiklet"
     )
 
-    // Yerel Yedek Dışa Aktar (JSON Dosyası Oluştur)
     private val exportBackupLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
@@ -268,7 +251,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Yerel Yedek İçe Aktar (JSON Dosyası Seç)
     private val importBackupLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -361,7 +343,6 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        // 1. Dashboard Güncelleme
         btnDashStatusPill.text = status
         when {
             paused -> {
@@ -405,7 +386,6 @@ class MainActivity : AppCompatActivity() {
         tvDashHighwayDist.text = String.format(Locale.US, "%.1f km", highwayDistKm)
         tvDashMovingStopped.text = "Aktif Sürüş: $movingTimeText  •  Duraklama: $stoppedTimeText"
 
-        // 2. Harita Sağ Dikey Telemetri Sütunu Güncelleme
         tvRoadLimitBadge.text = "EDS $officialLimit"
         if (insideCorridor) {
             tvSideCorridorStatus.text = if (isDanger) "LİMİT AŞILDI" else "KORİDORDA"
@@ -1195,10 +1175,6 @@ class MainActivity : AppCompatActivity() {
         previewLocationCallback = null
     }
 
-    // =========================================================================
-    // SÜRÜŞ GEÇMİŞİ (KAYIT ONAYI, LİSTE, DETAY VE HARİTADA İZ GÖSTERME)
-    // =========================================================================
-
     private fun formatTripDurationReadable(ms: Long): String {
         val totalSec = ms / 1000L
         val h = totalSec / 3600L
@@ -1294,7 +1270,8 @@ class MainActivity : AppCompatActivity() {
                 .show()
             return
         }
-val labels = Array(arr.length()) { i ->
+
+        val labels = Array(arr.length()) { i ->
             val o = arr.getJSONObject(i)
             val title = o.optString("title", "Sürüş")
             val km = o.optDouble("distanceKm", 0.0)
@@ -1424,10 +1401,6 @@ val labels = Array(arr.length()) { i ->
         mapView.invalidate()
     }
 
-    // =========================================================================
-    // TIKLAMA OLAYLARI VE KOKPİT MENÜLERİ
-    // =========================================================================
-
     private fun setupClickListeners() {
         rowVehicleSelector.setOnClickListener {
             val currentIdx = vehicleKeys.indexOf(TrackingService.currentVehicleType).coerceAtLeast(0)
@@ -1497,7 +1470,7 @@ val labels = Array(arr.length()) { i ->
             if (!TrackingService.isRunning) {
                 ensureLocationAndStartTracking()
             } else {
-                sendServiceCommand("ACTION_TOGGLE_PAUSE")
+                sendServiceCommand(TrackingService.ACTION_TOGGLE_PAUSE)
             }
         }
         btnDashPause.setOnClickListener(togglePauseAction)
@@ -1537,6 +1510,7 @@ val labels = Array(arr.length()) { i ->
                 return@setOnClickListener
             }
             hideKeyboard()
+            saveSearchHistoryQuery(query)
             searchAddressAndRoute(query)
         }
 
@@ -1549,7 +1523,7 @@ val labels = Array(arr.length()) { i ->
             }
         }
 
-        btnSearchHistory.setOnClickListener { showSavedPlansDialog() }
+        btnSearchHistory.setOnClickListener { showSearchHistoryDialog() }
 
         btnClearRoute.setOnClickListener {
             clearNavigationRoute()
@@ -1561,15 +1535,17 @@ val labels = Array(arr.length()) { i ->
             isNavigatingActive = !isNavigatingActive
             if (isNavigatingActive) {
                 autoFollowCamera = true
-                btnStartNavigation.text = "DURDUR"
-                btnStartNavigation.setBackgroundColor(Color.parseColor("#DC2626"))
+                btnStartNavigation.text = "NAVİGASYONU DURDUR"
+                btnStartNavigation.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#DC2626"))
+                btnStartNavigation.setTextColor(Color.WHITE)
                 speakTurkish("Navigasyon başlatıldı. ${tvNavInstruction.text}")
                 if (!TrackingService.isRunning) {
                     ensureLocationAndStartTracking()
                 }
             } else {
-                btnStartNavigation.text = "BAŞLAT"
-                btnStartNavigation.setBackgroundColor(Color.parseColor("#10B981"))
+                btnStartNavigation.text = "NAVİGASYONU BAŞLAT"
+                btnStartNavigation.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FACC15"))
+                btnStartNavigation.setTextColor(Color.parseColor("#080D1A"))
             }
         }
 
@@ -1587,9 +1563,14 @@ val labels = Array(arr.length()) { i ->
             updateVoiceIconUI()
             Toast.makeText(
                 this,
-                if (!current) "Sesli uyarılar açıldı" else "Sesli uyarılar kapatıldı",
+                if (!current) "Sesli uyarılar açıldı (Uzun basarak test edebilirsiniz)" else "Sesli uyarılar kapatıldı",
                 Toast.LENGTH_SHORT
             ).show()
+        }
+
+        btnMapVoiceToggle.setOnLongClickListener {
+            runVoiceTest()
+            true
         }
 
         btnMapRecenter.setOnClickListener {
@@ -1609,9 +1590,51 @@ val labels = Array(arr.length()) { i ->
         imm?.hideSoftInputFromWindow(view.windowToken, 0)
     }
 
-    // =========================================================================
-    // NAVİGASYON, ADRES ARAMA VE YAKIT İSTASYONU BULUCU
-    // =========================================================================
+    private fun saveSearchHistoryQuery(query: String) {
+        val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+        val arr = try {
+            JSONArray(prefs.getString(TrackingService.KEY_SEARCH_HISTORY, "[]") ?: "[]")
+        } catch (_: Exception) {
+            JSONArray()
+        }
+        val updated = JSONArray()
+        updated.put(query)
+        for (i in 0 until arr.length()) {
+            val item = arr.optString(i, "")
+            if (item.isNotBlank() && !item.equals(query, ignoreCase = true) && updated.length() < 15) {
+                updated.put(item)
+            }
+        }
+        prefs.edit().putString(TrackingService.KEY_SEARCH_HISTORY, updated.toString()).apply()
+    }
+
+    private fun showSearchHistoryDialog() {
+        val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+        val arr = try {
+            JSONArray(prefs.getString(TrackingService.KEY_SEARCH_HISTORY, "[]") ?: "[]")
+        } catch (_: Exception) {
+            JSONArray()
+        }
+        if (arr.length() == 0) {
+            Toast.makeText(this, "Henüz arama geçmişi yok.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val items = Array(arr.length()) { i -> "🕒 ${arr.getString(i)}" }
+        AlertDialog.Builder(this)
+            .setTitle("Son Aramalar")
+            .setItems(items) { _, which ->
+                val q = arr.getString(which)
+                etSearchDestination.setText(q)
+                hideKeyboard()
+                searchAddressAndRoute(q)
+            }
+            .setNeutralButton("Temizle") { _, _ ->
+                prefs.edit().putString(TrackingService.KEY_SEARCH_HISTORY, "[]").apply()
+                Toast.makeText(this, "Arama geçmişi temizlendi.", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Kapat", null)
+            .show()
+    }
 
     private fun searchAddressAndRoute(query: String) {
         if (!isNetworkAvailable()) {
@@ -1620,35 +1643,49 @@ val labels = Array(arr.length()) { i ->
         }
         Toast.makeText(this, "Rota aranıyor: $query...", Toast.LENGTH_SHORT).show()
         Thread {
+            var foundPoint: GeoPoint? = null
+            var foundTitle = query
+
             try {
                 val encoded = URLEncoder.encode("$query, Türkiye", "UTF-8")
                 val url = URL("https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.0")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.0 (Android)")
+                    setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9")
                     connectTimeout = 8000
                     readTimeout = 8000
                 }
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 val arr = JSONArray(body)
-                if (arr.length() == 0) {
-                    runOnUiThread {
-                        Toast.makeText(this, "Konum bulunamadı: $query", Toast.LENGTH_LONG).show()
-                    }
-                    return@Thread
+                if (arr.length() > 0) {
+                    val item = arr.getJSONObject(0)
+                    foundPoint = GeoPoint(item.getDouble("lat"), item.getDouble("lon"))
+                    foundTitle = item.optString("display_name", query).substringBefore(",")
                 }
-                val item = arr.getJSONObject(0)
-                val lat = item.getDouble("lat")
-                val lon = item.getDouble("lon")
-                val displayName = item.optString("display_name", query).substringBefore(",")
-                runOnUiThread {
+            } catch (_: Exception) {
+            }
+
+            if (foundPoint == null) {
+                try {
+                    @Suppress("DEPRECATION")
+                    val results = Geocoder(this, Locale("tr", "TR")).getFromLocationName("$query, Türkiye", 1)
+                    if (!results.isNullOrEmpty()) {
+                        foundPoint = GeoPoint(results[0].latitude, results[0].longitude)
+                        foundTitle = results[0].featureName ?: query
+                    }
+                } catch (_: Exception) {
+                }
+            }
+
+            runOnUiThread {
+                val pt = foundPoint
+                if (pt == null) {
+                    Toast.makeText(this, "Konum bulunamadı: $query", Toast.LENGTH_LONG).show()
+                } else {
                     clearHistoryOverlayOnly()
                     clearFuelWaypointOnly()
-                    startNavigationToPoint(GeoPoint(lat, lon), displayName)
-                }
-            } catch (e: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this, "Arama hatası: ${e.message}", Toast.LENGTH_SHORT).show()
+                    startNavigationToPoint(pt, foundTitle)
                 }
             }
         }.start()
@@ -1772,10 +1809,11 @@ val labels = Array(arr.length()) { i ->
 
                     layoutNavBanner.visibility = View.VISIBLE
                     btnClearRoute.visibility = View.VISIBLE
+                    btnStartNavigation.visibility = View.VISIBLE
                     btnSkipWaypoint.visibility = if (waypoint != null) View.VISIBLE else View.GONE
                     tvNavInstruction.text = firstInstruction
                     tvNavSummary.text = String.format(Locale.US, "%.1f km • ~%d dk • Hedef: %s", km, mins, destTitle)
-                    btnStartNavigation.text = if (isNavigatingActive) "DURDUR" else "BAŞLAT"
+                    btnStartNavigation.text = if (isNavigatingActive) "NAVİGASYONU DURDUR" else "NAVİGASYONU BAŞLAT"
 
                     if (!isNavigatingActive && points.size >= 2) {
                         autoFollowCamera = false
@@ -1807,6 +1845,7 @@ val labels = Array(arr.length()) { i ->
         mapView.overlays.add(0, routePolyline)
         layoutNavBanner.visibility = View.VISIBLE
         btnClearRoute.visibility = View.VISIBLE
+        btnStartNavigation.visibility = View.VISIBLE
         tvNavInstruction.text = "$title yönüne ilerleyin"
         tvNavSummary.text = "Hedef: $title"
         mapView.invalidate()
@@ -1862,7 +1901,6 @@ val labels = Array(arr.length()) { i ->
             }
         }
 
-        // Rotadan sapma kontrolü
         if (activeRoutePoints.size >= 2 && !isRecalculatingRoute) {
             var minRouteDist = Float.MAX_VALUE
             val tmp = FloatArray(1)
@@ -1904,8 +1942,10 @@ val labels = Array(arr.length()) { i ->
         destinationMarker = null
         layoutNavBanner.visibility = View.GONE
         btnClearRoute.visibility = View.GONE
-        btnStartNavigation.text = "BAŞLAT"
-        btnStartNavigation.setBackgroundColor(Color.parseColor("#10B981"))
+        btnStartNavigation.visibility = View.GONE
+        btnStartNavigation.text = "NAVİGASYONU BAŞLAT"
+        btnStartNavigation.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FACC15"))
+        btnStartNavigation.setTextColor(Color.parseColor("#080D1A"))
         mapView.invalidate()
     }
 
@@ -2007,16 +2047,19 @@ val labels = Array(arr.length()) { i ->
         }.start()
     }
 
-    private fun speakTurkish(text: String) {
+    private fun speakTurkish(text: String, forceTest: Boolean = false) {
         val enabled = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(TrackingService.KEY_VOICE_ENABLED, true)
-        if (!enabled || !localTtsReady) return
-        localTts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kaupilot_nav_${System.currentTimeMillis()}")
+        if (!forceTest && !enabled) return
+        if (!localTtsReady) {
+            Toast.makeText(this, "Ses motoru hazırlanıyor, birkaç saniye sonra tekrar deneyin.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val params = Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+        }
+        localTts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, "kaupilot_nav_${System.currentTimeMillis()}")
     }
-
-    // =========================================================================
-    // LPG TAKİBİ, EDS KORİDOR YÖNETİMİ, YEDEKLEME VE AYARLAR
-    // =========================================================================
 
     private fun showLpgTrackerDialog() {
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
@@ -2042,14 +2085,22 @@ val labels = Array(arr.length()) { i ->
             .setView(container)
             .setPositiveButton("Kaydet") { _, _ ->
                 val newVal = etLiters.text.toString().replace(",", ".").toFloatOrNull() ?: currentL.toFloat()
-                prefs.edit().putFloat(TrackingService.KEY_LPG_REMAINING_LITERS, newVal.coerceAtLeast(0f)).apply()
+                prefs.edit()
+                    .putFloat(TrackingService.KEY_LPG_REMAINING_LITERS, newVal.coerceAtLeast(0f))
+                    .putBoolean(TrackingService.KEY_LPG_LOW_WARNED, false)
+                    .apply()
+                sendServiceCommand(TrackingService.ACTION_RELOAD_LPG)
                 updateLpgSubtitleUI()
                 Toast.makeText(this, "LPG miktarı güncellendi.", Toast.LENGTH_SHORT).show()
             }
-            .setNeutralButton("Depoyu Fulledim (35 Lt)") { _, _ ->
-                prefs.edit().putFloat(TrackingService.KEY_LPG_REMAINING_LITERS, 35.0f).apply()
+            .setNeutralButton("Depoyu Fulledim (26 Lt)") { _, _ ->
+                prefs.edit()
+                    .putFloat(TrackingService.KEY_LPG_REMAINING_LITERS, 26.0f)
+                    .putBoolean(TrackingService.KEY_LPG_LOW_WARNED, false)
+                    .apply()
+                sendServiceCommand(TrackingService.ACTION_RELOAD_LPG)
                 updateLpgSubtitleUI()
-                Toast.makeText(this, "Depo 35.0 Lt olarak ayarlandı.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Depo 26.0 Lt olarak ayarlandı.", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("İptal", null)
             .show()
@@ -2157,21 +2208,63 @@ val labels = Array(arr.length()) { i ->
     private fun showPreferencesDialog() {
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         val voiceOn = prefs.getBoolean(TrackingService.KEY_VOICE_ENABLED, true)
+        val margin = prefs.getInt(TrackingService.KEY_SAFETY_MARGIN, 4)
+
         val options = arrayOf(
+            "🗣️ Sesi Test Et (Türkçe Sesli Uyarı)",
             if (voiceOn) "🔊 Sesli Uyarılar: AÇIK" else "🔇 Sesli Uyarılar: KAPALI",
+            "🛡 Emniyet Payı: -$margin km/s (Değiştir)",
             if (TrackingService.autoStartEnabled) "🚀 Otomatik Başlatma: AÇIK" else "⏸ Otomatik Başlatma: KAPALI",
             if (isNightMapMode) "🌙 Harita Teması: GECE" else "☀ Harita Teması: GÜNDÜZ"
         )
         AlertDialog.Builder(this)
-            .setTitle("Kokpit Tercihleri")
+            .setTitle("Tercihler & Ses Testi")
             .setItems(options) { _, which ->
                 when (which) {
-                    0 -> btnMapVoiceToggle.performClick()
-                    1 -> btnAutoStartToggle.performClick()
-                    2 -> btnThemeToggle.performClick()
+                    0 -> runVoiceTest()
+                    1 -> btnMapVoiceToggle.performClick()
+                    2 -> showSafetyMarginDialog()
+                    3 -> btnAutoStartToggle.performClick()
+                    4 -> btnThemeToggle.performClick()
                 }
             }
             .setNegativeButton("Kapat", null)
+            .show()
+    }
+
+    private fun runVoiceTest() {
+        val testMsg = "K A U pilot ses testi başarılı gardaşım. E D S hız koridoru ve navigasyon uyarıları aktif."
+        speakTurkish(testMsg, forceTest = true)
+        if (TrackingService.isRunning) {
+            val intent = Intent(this, TrackingService::class.java).apply {
+                action = TrackingService.ACTION_SPEAK
+                putExtra("text", testMsg)
+            }
+            ContextCompat.startForegroundService(this, intent)
+        }
+        val statusNote = if (localTtsLangMissing) {
+            "Ses çalındı (Cihazda Türkçe ses paketi eksikse varsayılan dil okur)."
+        } else {
+            "Ses testi gönderildi! Telefonun medya sesinin açık olduğundan emin olun."
+        }
+        Toast.makeText(this, statusNote, Toast.LENGTH_LONG).show()
+    }
+
+    private fun showSafetyMarginDialog() {
+        val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+        val current = prefs.getInt(TrackingService.KEY_SAFETY_MARGIN, 4)
+        val choices = arrayOf("0 km/s (Tam limit)", "2 km/s", "4 km/s (Önerilen)", "6 km/s", "8 km/s")
+        val values = intArrayOf(0, 2, 4, 6, 8)
+        val checked = values.indexOf(current).let { if (it >= 0) it else 2 }
+
+        AlertDialog.Builder(this)
+            .setTitle("EDS Emniyet Payı Seçin")
+            .setSingleChoiceItems(choices, checked) { dialog, which ->
+                prefs.edit().putInt(TrackingService.KEY_SAFETY_MARGIN, values[which]).apply()
+                Toast.makeText(this, "Emniyet payı -${values[which]} km/s olarak ayarlandı.", Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
+            }
+            .setNegativeButton("İptal", null)
             .show()
     }
 
@@ -2182,6 +2275,7 @@ val labels = Array(arr.length()) { i ->
             put("nightMode", isNightMapMode)
             put("autoStart", TrackingService.autoStartEnabled)
             put("voiceEnabled", prefs.getBoolean(TrackingService.KEY_VOICE_ENABLED, true))
+            put("safetyMargin", prefs.getInt(TrackingService.KEY_SAFETY_MARGIN, 4))
             put("lpgRemaining", prefs.getFloat(TrackingService.KEY_LPG_REMAINING_LITERS, 26.0f).toDouble())
             put("tripHistory", prefs.getString(TrackingService.KEY_TRIP_HISTORY, "[]"))
             put("customCorridors", prefs.getString(TrackingService.KEY_CUSTOM_CORRIDORS, "[]"))
@@ -2208,6 +2302,9 @@ val labels = Array(arr.length()) { i ->
         if (obj.has("voiceEnabled")) {
             editor.putBoolean(TrackingService.KEY_VOICE_ENABLED, obj.getBoolean("voiceEnabled"))
         }
+        if (obj.has("safetyMargin")) {
+            editor.putInt(TrackingService.KEY_SAFETY_MARGIN, obj.getInt("safetyMargin"))
+        }
         if (obj.has("lpgRemaining")) {
             editor.putFloat(TrackingService.KEY_LPG_REMAINING_LITERS, obj.getDouble("lpgRemaining").toFloat())
         }
@@ -2230,10 +2327,6 @@ val labels = Array(arr.length()) { i ->
         updateTripHistorySubtitleUI()
         drawCorridorsOnMap()
     }
-
-    // =========================================================================
-    // İZİNLER, SERVİS KONTROLÜ VE YAŞAM DÖNGÜSÜ
-    // =========================================================================
 
     private fun hasFineLocation(): Boolean {
         return ContextCompat.checkSelfPermission(
@@ -2296,12 +2389,14 @@ val labels = Array(arr.length()) { i ->
         val running = TrackingService.isRunning
         if (running) {
             btnDashToggleTracking.text = "SÜRÜŞÜ BİTİR"
-            btnDashToggleTracking.setBackgroundColor(Color.parseColor("#DC2626"))
+            btnDashToggleTracking.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#DC2626"))
+            btnDashToggleTracking.setTextColor(Color.WHITE)
             btnDashPause.visibility = View.VISIBLE
             btnSideStop.text = "BİTİR"
         } else {
             btnDashToggleTracking.text = "SÜRÜŞÜ BAŞLAT"
-            btnDashToggleTracking.setBackgroundColor(Color.parseColor("#10B981"))
+            btnDashToggleTracking.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FACC15"))
+            btnDashToggleTracking.setTextColor(Color.parseColor("#080D1A"))
             btnDashPause.visibility = View.GONE
             btnSideStop.text = "MENÜ"
         }
