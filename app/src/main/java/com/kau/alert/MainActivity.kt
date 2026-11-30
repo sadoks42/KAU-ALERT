@@ -75,6 +75,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 class MainActivity : AppCompatActivity() {
 
@@ -451,7 +454,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Beklenmedik çökme olursa sebebini kaydet (uygulama açılışta gösterir)
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
@@ -468,8 +470,6 @@ class MainActivity : AppCompatActivity() {
 
         super.onCreate(savedInstanceState)
 
-        // Google Maps gibi uygulama ekrandayken telefonun uyku moduna geçmesini engelle
-        // (Kullanıcı güç tuşuna basarsa ekran kapanır, arka plan servisi çalışmaya devam eder)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val osmConfig = Configuration.getInstance()
@@ -483,7 +483,7 @@ class MainActivity : AppCompatActivity() {
         if (!osmTiles.exists()) osmTiles.mkdirs()
         osmConfig.osmdroidBasePath = osmBase
         osmConfig.osmdroidTileCache = osmTiles
-        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/6.5"
+        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/6.6"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -522,7 +522,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // 1.65 MB'lık logo dosyasını hafıza dostu boyuta ölçekleyerek yükle (RAM taşmasını önler)
     private fun applySafeScaledLogos() {
         try {
             val opts = BitmapFactory.Options().apply {
@@ -538,7 +537,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // XML'e dokunmadan yüzen arama çubuğu ve kontrol butonlarının arkadaki haritaya tıklamasını engelle
     private fun lockOverlayTouchPassThrough() {
         val blocker = View.OnTouchListener { _, _ -> true }
         (etSearchDestination.parent as? View)?.setOnTouchListener(blocker)
@@ -1103,7 +1101,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // =========================================================================
-    // EDS KORİDORLARI: GERÇEK ASFALT YOL ÜZERİNDEN ÇİZİM VE ÖNBELLEKLEME
+    // EDS KORİDORLARI: GERÇEK ASFALT YOL + AYNI DİREKTE YAN YANA GİRİŞ/ÇIKIŞ
     // =========================================================================
 
     private fun loadCorridorRoadCache() {
@@ -1164,7 +1162,7 @@ class MainActivity : AppCompatActivity() {
                         val url = URL("https://router.project-osrm.org/route/v1/driving/$coords?overview=full&geometries=geojson")
                         val conn = (url.openConnection() as HttpURLConnection).apply {
                             requestMethod = "GET"
-                            setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.5")
+                            setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.6")
                             connectTimeout = 8000
                             readTimeout = 8000
                         }
@@ -1248,6 +1246,24 @@ class MainActivity : AppCompatActivity() {
         return list
     }
 
+    // Aynı direkteki Giriş ve Çıkış ikonları birbirinin üstünü örtmesin diye
+    // yol eksenine dik yönde ~22 metre sağa/sola görsel kaydırma uygular
+    private fun offsetLateralFromCorridor(
+        base: GeoPoint,
+        otherEnd: GeoPoint,
+        sideSign: Double
+    ): GeoPoint {
+        val dLat = otherEnd.latitude - base.latitude
+        val dLon = otherEnd.longitude - base.longitude
+        val roadAngle = atan2(dLat, dLon)
+        val perpAngle = roadAngle + (Math.PI / 2.0) * sideSign
+        val offsetDeg = 0.00022 // ~22 metre yan şerit kaydırması
+        return GeoPoint(
+            base.latitude + sin(perpAngle) * offsetDeg,
+            base.longitude + cos(perpAngle) * offsetDeg
+        )
+    }
+
     private fun refreshCorridorOverlaysIfNeeded() {
         val key = "${TrackingService.currentActiveCorridorId}_${TrackingService.isCurrentDanger}_${TrackingService.loadedCorridors.size}_${corridorRoadCache.size}"
         if (key != lastRenderedCorridorStateKey) {
@@ -1296,8 +1312,13 @@ class MainActivity : AppCompatActivity() {
 
             val limitKmh = c.limits[TrackingService.currentVehicleType] ?: 82
 
+            // Gidiş yönü sağ şeritte (+1.0), dönüş yönü karşı şeritte (-1.0) durduğu için
+            // aynı direkteki kırmızı Giriş ve yeşil Çıkış ikonları yan yana görünür
+            val visualStartPt = offsetLateralFromCorridor(startPt, endPt, 1.0)
+            val visualEndPt = offsetLateralFromCorridor(endPt, startPt, -1.0)
+
             val startMarker = Marker(mapView).apply {
-                position = startPt
+                position = visualStartPt
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 icon = entryIcon
                 title = "EDS GİRİŞ: ${c.name}"
@@ -1307,7 +1328,7 @@ class MainActivity : AppCompatActivity() {
             corridorMarkers.add(startMarker)
 
             val endMarker = Marker(mapView).apply {
-                position = endPt
+                position = visualEndPt
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 icon = exitIcon
                 title = "EDS ÇIKIŞ: ${c.name}"
@@ -1838,7 +1859,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.5 (Android)")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.6 (Android)")
                     setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9")
                     connectTimeout = 8000
                     readTimeout = 8000
@@ -1922,7 +1943,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://router.project-osrm.org/route/v1/driving/$coords?overview=full&geometries=geojson&steps=true")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.5")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.6")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
@@ -2154,7 +2175,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://overpass-api.de/api/interpreter?data=" + URLEncoder.encode(q, "UTF-8"))
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.5")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.6")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
