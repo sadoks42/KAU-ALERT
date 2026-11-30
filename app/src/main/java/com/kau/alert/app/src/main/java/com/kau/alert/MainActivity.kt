@@ -15,7 +15,6 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.location.Geocoder
 import android.location.Location
@@ -112,7 +111,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnDashToggleTracking: Button
     private lateinit var btnDashPause: Button
 
-    // 2. Expert Menü Bileşenleri
+    // 2. Kokpit Menü Bileşenleri
     private lateinit var btnExpertBack: TextView
     private lateinit var cardPlanRoute: LinearLayout
     private lateinit var cardFindStation: LinearLayout
@@ -242,20 +241,20 @@ class MainActivity : AppCompatActivity() {
             btnDashStatusPill.text = status
             when {
                 paused -> {
-                    btnDashStatusPill.setTextColor(Color.parseColor("#F59E0B"))
-                    btnDashStatusPill.setBackgroundColor(Color.parseColor("#2A2217"))
+                    btnDashStatusPill.setTextColor(Color.parseColor("#FACC15"))
+                    btnDashStatusPill.setBackgroundColor(Color.parseColor("#2A220A"))
                 }
                 isDanger -> {
                     btnDashStatusPill.setTextColor(Color.parseColor("#EF4444"))
-                    btnDashStatusPill.setBackgroundColor(Color.parseColor("#2B181B"))
+                    btnDashStatusPill.setBackgroundColor(Color.parseColor("#2B1218"))
                 }
                 running -> {
                     btnDashStatusPill.setTextColor(Color.parseColor("#10B981"))
-                    btnDashStatusPill.setBackgroundColor(Color.parseColor("#132A22"))
+                    btnDashStatusPill.setBackgroundColor(Color.parseColor("#0D2822"))
                 }
                 else -> {
-                    btnDashStatusPill.setTextColor(Color.parseColor("#F59E0B"))
-                    btnDashStatusPill.setBackgroundColor(Color.parseColor("#261E14"))
+                    btnDashStatusPill.setTextColor(Color.parseColor("#FACC15"))
+                    btnDashStatusPill.setBackgroundColor(Color.parseColor("#261E0A"))
                 }
             }
 
@@ -300,8 +299,8 @@ class MainActivity : AppCompatActivity() {
                 tvSideTargetHint.setTextColor(if (isDanger) Color.parseColor("#EF4444") else Color.parseColor("#10B981"))
             } else {
                 tvSideCorridorStatus.text = if (paused) "Molada" else "Koridor dışı"
-                tvSideCorridorStatus.setBackgroundColor(Color.parseColor("#222730"))
-                tvSideCorridorStatus.setTextColor(Color.parseColor("#E2E8F0"))
+                tvSideCorridorStatus.setBackgroundColor(Color.parseColor("#16223B"))
+                tvSideCorridorStatus.setTextColor(Color.parseColor("#FACC15"))
                 tvSideCorridorHeader.text = "YAKINDAKİ KORİDOR"
                 tvSideCorridorName.text = nearestName
                 tvSideCorridorDist.text = String.format(Locale.US, "%.1f km", nearestDistKm)
@@ -340,7 +339,7 @@ class MainActivity : AppCompatActivity() {
         if (!osmTiles.exists()) osmTiles.mkdirs()
         osmConfig.osmdroidBasePath = osmBase
         osmConfig.osmdroidTileCache = osmTiles
-        osmConfig.userAgentValue = "KAUAlert-Turkey-Nav/3.0"
+        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/4.0"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -350,7 +349,6 @@ class MainActivity : AppCompatActivity() {
         TrackingService.autoStartEnabled = prefs.getBoolean(TrackingService.KEY_AUTO_START, true)
 
         bindViews()
-        drawAppBadgeIcon()
         renderSpeedGauge(0, 82, isDanger = false, isPaused = false)
         setupMap()
         setupClickListeners()
@@ -461,33 +459,6 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    private fun drawAppBadgeIcon() {
-        val size = 120
-        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bmp)
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            style = Paint.Style.FILL
-        }
-        canvas.drawRoundRect(RectF(4f, 4f, size - 4f, size - 4f), 28f, 28f, bgPaint)
-
-        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#EF4444")
-            style = Paint.Style.STROKE
-            strokeWidth = 9f
-        }
-        canvas.drawCircle(size / 2f, size / 2f, 34f, ringPaint)
-
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#111827")
-            textSize = 24f
-            typeface = Typeface.DEFAULT_BOLD
-            textAlign = Paint.Align.CENTER
-        }
-        canvas.drawText("KAU", size / 2f, size / 2f + 9f, textPaint)
-        ivAppBadge.setImageBitmap(bmp)
-    }
-
     private fun renderSpeedGauge(speed: Int, limit: Int, isDanger: Boolean, isPaused: Boolean) {
         val key = "${speed}_${limit}_${isDanger}_${isPaused}"
         if (key == lastGaugeRenderKey) return
@@ -501,7 +472,7 @@ class MainActivity : AppCompatActivity() {
         val rect = RectF(pad, pad, size - pad, size - pad)
 
         val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#1D222B")
+            color = Color.parseColor("#16223B")
             style = Paint.Style.STROKE
             strokeWidth = stroke
             strokeCap = Paint.Cap.ROUND
@@ -511,7 +482,7 @@ class MainActivity : AppCompatActivity() {
         val activeColor = when {
             isPaused -> Color.parseColor("#F59E0B")
             isDanger -> Color.parseColor("#EF4444")
-            else -> Color.parseColor("#10B981")
+            else -> Color.parseColor("#FACC15")
         }
         val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = activeColor
@@ -559,12 +530,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyMapThemeFilter() {
         if (isNightMapMode) {
-            // Açık OpenStreetMap karolarını koyu lacivert gece kokpit haritasına dönüştürür
+            // Yüksek kontrastlı koyu lacivert-antrasit gece harita filtresi (yolları ve beyaz yazıları net çıkarır)
             val nightMatrix = ColorMatrix(
                 floatArrayOf(
-                    -0.75f, 0f, 0f, 0f, 215f,
-                    0f, -0.72f, 0f, 0f, 222f,
-                    0f, 0f, -0.55f, 0f, 235f,
+                    -1.15f, 0f, 0f, 0f, 305f,
+                    0f, -1.15f, 0f, 0f, 312f,
+                    0f, 0f, -1.15f, 0f, 328f,
                     0f, 0f, 0f, 1f, 0f
                 )
             )
@@ -591,10 +562,10 @@ class MainActivity : AppCompatActivity() {
     private fun updateAutoStartUI() {
         if (TrackingService.autoStartEnabled) {
             tvAutoStartLabel.text = "Oto.Açık"
-            tvAutoStartLabel.setTextColor(Color.parseColor("#10B981"))
+            tvAutoStartLabel.setTextColor(Color.parseColor("#FACC15"))
         } else {
             tvAutoStartLabel.text = "Oto.Kapalı"
-            tvAutoStartLabel.setTextColor(Color.parseColor("#8E95A2"))
+            tvAutoStartLabel.setTextColor(Color.parseColor("#94A3B8"))
         }
     }
 
@@ -607,7 +578,7 @@ class MainActivity : AppCompatActivity() {
         val enabled = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(TrackingService.KEY_VOICE_ENABLED, true)
         btnMapVoiceToggle.text = if (enabled) "🔊" else "🔇"
-        btnMapVoiceToggle.setTextColor(if (enabled) Color.parseColor("#10B981") else Color.parseColor("#EF4444"))
+        btnMapVoiceToggle.setTextColor(if (enabled) Color.parseColor("#FACC15") else Color.parseColor("#EF4444"))
     }
 
     private fun isNetworkAvailable(): Boolean {
@@ -624,20 +595,18 @@ class MainActivity : AppCompatActivity() {
         val cx = size / 2f
         val cy = size / 2f
 
-        // Dış mavi disk (IMG_0362 / IMG_0363 tarzı)
         val diskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#2563EB")
+            color = Color.parseColor("#1D4ED8")
             style = Paint.Style.FILL
         }
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(140, 147, 197, 253)
+            color = Color.parseColor("#FACC15")
             style = Paint.Style.STROKE
             strokeWidth = 6f
         }
         canvas.drawCircle(cx, cy, 42f, diskPaint)
         canvas.drawCircle(cx, cy, 42f, borderPaint)
 
-        // Merkez beyaz navigasyon oku
         val arrowPath = Path().apply {
             moveTo(cx, cy - 26f)
             lineTo(cx + 22f, cy + 20f)
@@ -646,10 +615,96 @@ class MainActivity : AppCompatActivity() {
             close()
         }
         val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
+            color = Color.parseColor("#FACC15")
             style = Paint.Style.FILL
         }
         canvas.drawPath(arrowPath, arrowPaint)
+        return BitmapDrawable(resources, bitmap)
+    }
+
+    /**
+     * Yönlü EDS Kamera Üçgen İkonu:
+     * isEntry = true -> Kırmızı çerçeveli radar giriş uyarı üçgeni
+     * isEntry = false -> Yeşil çerçeveli koridor çıkış üçgeni
+     */
+    private fun createEdsTriangleDrawable(isEntry: Boolean): BitmapDrawable {
+        val size = 116
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val cx = size / 2f
+
+        val topY = 14f
+        val bottomY = size - 16f
+        val leftX = 14f
+        val rightX = size - 14f
+
+        val triPath = Path().apply {
+            moveTo(cx, topY)
+            lineTo(rightX, bottomY)
+            lineTo(leftX, bottomY)
+            close()
+        }
+
+        // Dış beyaz hale (gece haritasında keskin ayrım için)
+        val outerHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 15f
+            strokeJoin = Paint.Join.ROUND
+        }
+        canvas.drawPath(triPath, outerHaloPaint)
+
+        // İç beyaz dolgu
+        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+        canvas.drawPath(triPath, fillPaint)
+
+        // Kırmızı (Giriş) veya Yeşil (Çıkış) üçgen çerçeve
+        val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = if (isEntry) Color.parseColor("#DC2626") else Color.parseColor("#10B981")
+            style = Paint.Style.STROKE
+            strokeWidth = 10f
+            strokeJoin = Paint.Join.ROUND
+        }
+        canvas.drawPath(triPath, framePaint)
+
+        // Merkez kamera gövdesi ve radar dalgaları
+        val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#0F172A")
+            style = Paint.Style.FILL
+        }
+
+        if (isEntry) {
+            // Kamera gövdesi + mercek + radar yayları
+            canvas.drawRoundRect(RectF(cx - 16f, 58f, cx + 6f, 74f), 3f, 3f, iconPaint)
+            canvas.drawCircle(cx + 9f, 66f, 5f, iconPaint)
+            canvas.drawRect(cx - 8f, 74f, cx - 3f, 84f, iconPaint)
+
+            val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.parseColor("#DC2626")
+                style = Paint.Style.STROKE
+                strokeWidth = 3.2f
+            }
+            canvas.drawArc(RectF(cx + 8f, 56f, cx + 22f, 76f), -50f, 100f, false, wavePaint)
+            canvas.drawArc(RectF(cx + 12f, 52f, cx + 28f, 80f), -50f, 100f, false, wavePaint)
+        } else {
+            // Çıkış işareti: Ok + bitiş çizgisi
+            val exitArrow = Path().apply {
+                moveTo(cx, 50f)
+                lineTo(cx + 12f, 64f)
+                lineTo(cx + 4f, 64f)
+                lineTo(cx + 4f, 82f)
+                lineTo(cx - 4f, 82f)
+                lineTo(cx - 4f, 64f)
+                lineTo(cx - 12f, 64f)
+                close()
+            }
+            iconPaint.color = Color.parseColor("#065F46")
+            canvas.drawPath(exitArrow, iconPaint)
+        }
+
         return BitmapDrawable(resources, bitmap)
     }
 
@@ -741,6 +796,9 @@ class MainActivity : AppCompatActivity() {
 
         tvRoutinesSub.text = "Kayıtlı ${corridors.size} yön • Yolda yeni çift yönlü EDS kaydet"
 
+        val entryIcon = createEdsTriangleDrawable(isEntry = true)
+        val exitIcon = createEdsTriangleDrawable(isEntry = false)
+
         for (c in corridors) {
             if (c.isManual) continue
             val startPt = GeoPoint(c.startLat, c.startLon)
@@ -750,7 +808,7 @@ class MainActivity : AppCompatActivity() {
             val lineColor = when {
                 isThisActive && isDanger -> Color.parseColor("#EF4444")
                 isThisActive -> Color.parseColor("#10B981")
-                else -> Color.argb(215, 245, 158, 11)
+                else -> Color.argb(230, 250, 204, 21)
             }
 
             val line = Polyline(mapView).apply {
@@ -762,14 +820,29 @@ class MainActivity : AppCompatActivity() {
             mapView.overlays.add(0, line)
             corridorOverlays.add(line)
 
-            val marker = Marker(mapView).apply {
+            val limitKmh = c.limits[TrackingService.currentVehicleType] ?: 82
+
+            // Giriş Noktası: Kırmızı Üçgen Radar İkonu
+            val startMarker = Marker(mapView).apply {
                 position = startPt
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                title = "EDS: ${c.name}"
-                snippet = "Limit: ${c.limits[TrackingService.currentVehicleType] ?: 82} km/s • ${c.distanceKm} km"
+                icon = entryIcon
+                title = "EDS GİRİŞ: ${c.name}"
+                snippet = "Limit: $limitKmh km/s • Mesafe: ${c.distanceKm} km"
             }
-            mapView.overlays.add(marker)
-            corridorMarkers.add(marker)
+            mapView.overlays.add(startMarker)
+            corridorMarkers.add(startMarker)
+
+            // Çıkış Noktası: Yeşil Üçgen Çıkış İkonu
+            val endMarker = Marker(mapView).apply {
+                position = endPt
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                icon = exitIcon
+                title = "EDS ÇIKIŞ: ${c.name}"
+                snippet = "Koridor Bitiş Noktası (${c.distanceKm} km)"
+            }
+            mapView.overlays.add(endMarker)
+            corridorMarkers.add(endMarker)
         }
         mapView.invalidate()
     }
@@ -1077,7 +1150,7 @@ class MainActivity : AppCompatActivity() {
             isChecked = TrackingService.autoStartEnabled
         }
         val cbNight = CheckBox(this).apply {
-            text = "Koyu Gece Harita Modu"
+            text = "Koyu Lacivert Gece Harita Modu"
             isChecked = isNightMapMode
         }
 
@@ -1088,7 +1161,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(cbNight)
 
         AlertDialog.Builder(this)
-            .setTitle("Kokpit Tercihleri")
+            .setTitle("KAUpilot Tercihleri")
             .setView(container)
             .setPositiveButton("KAYDET") { _, _ ->
                 val newMargin = etMargin.text.toString().toIntOrNull()?.coerceIn(0, 15) ?: 4
@@ -1140,7 +1213,7 @@ class MainActivity : AppCompatActivity() {
                 val encoded = URLEncoder.encode(query, "UTF-8")
                 val url = URL("https://overpass-api.de/api/interpreter?data=$encoded")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUAlert-Turkey-Nav/3.0")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/4.0")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
@@ -1233,7 +1306,7 @@ class MainActivity : AppCompatActivity() {
                 val encoded = URLEncoder.encode(query, "UTF-8")
                 val url = URL("https://photon.komoot.io/api/?q=$encoded&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUAlert-Turkey-Nav/3.0")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/4.0")
                     connectTimeout = 7000
                     readTimeout = 7000
                 }
@@ -1314,7 +1387,7 @@ class MainActivity : AppCompatActivity() {
         routePolyline?.let { mapView.overlays.remove(it) }
         routePolyline = Polyline(mapView).apply {
             setPoints(listOf(startPt, destPoint))
-            outlinePaint.color = Color.argb(140, 41, 121, 255)
+            outlinePaint.color = Color.argb(150, 250, 204, 21)
             outlinePaint.strokeWidth = 10f
         }
         mapView.overlays.add(0, routePolyline)
@@ -1340,7 +1413,7 @@ class MainActivity : AppCompatActivity() {
                         destPoint.latitude
                     )
                     val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUAlert-Turkey-Nav/3.0")
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/4.0")
                         connectTimeout = 7000
                         readTimeout = 7000
                     }
@@ -1404,7 +1477,7 @@ class MainActivity : AppCompatActivity() {
                         routePolyline?.let { mapView.overlays.remove(it) }
                         routePolyline = Polyline(mapView).apply {
                             setPoints(points)
-                            outlinePaint.color = Color.parseColor("#2979FF")
+                            outlinePaint.color = Color.parseColor("#38BDF8")
                             outlinePaint.strokeWidth = 14f
                         }
                         mapView.overlays.add(0, routePolyline)
@@ -1553,7 +1626,6 @@ class MainActivity : AppCompatActivity() {
     // =========================================================================
 
     private fun setupClickListeners() {
-        // 1. Dashboard Kontrolleri
         rowVehicleSelector.setOnClickListener { showVehiclePickerDialog() }
 
         btnThemeToggle.setOnClickListener {
@@ -1593,7 +1665,6 @@ class MainActivity : AppCompatActivity() {
             startService(intent)
         }
 
-        // 2. Expert Menü Kontrolleri
         btnExpertBack.setOnClickListener {
             switchScreen(viewDashboard)
         }
@@ -1635,7 +1706,6 @@ class MainActivity : AppCompatActivity() {
             showPreferencesDialog()
         }
 
-        // 3. Harita & Sağ Dikey Sütun Kontrolleri
         btnMapBack.setOnClickListener {
             switchScreen(viewExpertMenu)
         }
@@ -1723,8 +1793,8 @@ class MainActivity : AppCompatActivity() {
             btnDashToggleTracking.setTextColor(Color.WHITE)
 
             btnSideStop.text = "Bitir"
-            btnSideStop.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2B181B"))
-            btnSideStop.setTextColor(Color.parseColor("#F87171"))
+            btnSideStop.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#7F1D1D"))
+            btnSideStop.setTextColor(Color.WHITE)
 
             if (TrackingService.isPaused) {
                 btnDashPause.text = "▶  Devam et"
@@ -1735,12 +1805,12 @@ class MainActivity : AppCompatActivity() {
             }
         } else {
             btnDashToggleTracking.text = "SÜRÜŞÜ BAŞLAT"
-            btnDashToggleTracking.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#10B981"))
-            btnDashToggleTracking.setTextColor(Color.BLACK)
+            btnDashToggleTracking.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FACC15"))
+            btnDashToggleTracking.setTextColor(Color.parseColor("#080D1A"))
 
             btnSideStop.text = "Başlat"
-            btnSideStop.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#132A22"))
-            btnSideStop.setTextColor(Color.parseColor("#10B981"))
+            btnSideStop.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FACC15"))
+            btnSideStop.setTextColor(Color.parseColor("#080D1A"))
 
             btnDashPause.text = "⏸  Mola ver"
             btnSidePause.text = "Mola"
