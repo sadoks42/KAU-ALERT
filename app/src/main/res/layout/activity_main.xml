@@ -1,23 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F1115"
-    android:fillViewport="true">
+    android:background="#0F1115">
 
+    <!-- Tam Ekran Canlı OpenStreetMap Haritası -->
+    <org.osmdroid.views.MapView
+        android:id="@+id/mapView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Üst Yüzen Kokpit Bilgi ve Navigasyon Alanı -->
     <LinearLayout
+        android:id="@+id/topFloatingContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="10dp">
 
-        <!-- Üst Başlık ve Durum -->
+        <!-- Başlık, Durum ve Harita Merkezleme -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="#E612161F"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingBottom="12dp">
+            android:paddingLeft="12dp"
+            android:paddingTop="8dp"
+            android:paddingRight="8dp"
+            android:paddingBottom="8dp">
 
             <TextView
                 android:layout_width="0dp"
@@ -25,32 +37,131 @@
                 android:layout_weight="1"
                 android:text="KAU ALERT"
                 android:textColor="#00E676"
-                android:textSize="24sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginRight="6dp"
                 android:background="#1E232D"
-                android:paddingLeft="12dp"
-                android:paddingTop="6dp"
-                android:paddingRight="12dp"
-                android:paddingBottom="6dp"
+                android:paddingLeft="8dp"
+                android:paddingTop="4dp"
+                android:paddingRight="8dp"
+                android:paddingBottom="4dp"
                 android:text="BEKLEMEDE"
                 android:textColor="#FFC107"
-                android:textSize="12sp"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnRecenter"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:backgroundTint="#0284C7"
+                android:minWidth="0dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:text="ODAKLA"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Aktif Koridor Bilgi Kartı -->
+        <!-- Şehir Dışı Navigasyon Arama Çubuğu -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="#181C24"
+            android:layout_marginTop="6dp"
+            android:background="#E6181C24"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="6dp">
+
+            <EditText
+                android:id="@+id/etSearchDestination"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="#252B36"
+                android:hint="Hedef ara veya haritaya dokun..."
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#94A3B8"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnSearchRoute"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginLeft="6dp"
+                android:backgroundTint="#00C853"
+                android:minWidth="0dp"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:text="ROTA"
+                android:textColor="#000000"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnClearRoute"
+                android:layout_width="38dp"
+                android:layout_height="40dp"
+                android:layout_marginLeft="4dp"
+                android:backgroundTint="#7F1D1D"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="X"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Navigasyon Yönlendirme Bandı (Rota Çizilince Açılır) -->
+        <LinearLayout
+            android:id="@+id/layoutNavBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#F00369A1"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="10dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvNavInstruction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Rota hesaplanıyor..."
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvNavSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Kalan: -- km • Süre: -- dk"
+                android:textColor="#E0F2FE"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Aktif EDS Koridor Bilgi Bandı -->
+        <LinearLayout
+            android:id="@+id/layoutCorridorBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#EB181C24"
+            android:orientation="vertical"
+            android:padding="10dp">
 
             <TextView
                 android:id="@+id/tvCorridorName"
@@ -58,22 +169,22 @@
                 android:layout_height="wrap_content"
                 android:text="Aktif EDS Koridoru Yok"
                 android:textColor="#FFFFFF"
-                android:textSize="17sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvLimitInfo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Otomatik tarama hazır veya aşağıdan manuel başlatın"
+                android:layout_marginTop="2dp"
+                android:text="Harita ve otomatik EDS taraması hazır"
                 android:textColor="#9AA4B2"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="4dp"
                 android:orientation="horizontal">
 
                 <TextView
@@ -83,7 +194,7 @@
                     android:layout_weight="1"
                     android:text="Kalan: -- km"
                     android:textColor="#E2E8F0"
-                    android:textSize="14sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvRemainingTime"
@@ -91,42 +202,135 @@
                     android:layout_height="wrap_content"
                     android:text="Güvenli Süre: --:--"
                     android:textColor="#E2E8F0"
-                    android:textSize="14sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
+    </LinearLayout>
 
-        <!-- Hız Göstergeleri (Anlık ve Ortalama) -->
+    <!-- Alt Kokpit Gösterge Paneli -->
+    <LinearLayout
+        android:id="@+id/bottomDashboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="#F512161F"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <!-- Yolculuk Süre Sayaçları (Toplam / Aktif Sürüş / Duraklama) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="8dp"
+            android:background="#1A202C"
+            android:orientation="horizontal"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TOPLAM SÜRE"
+                    android:textColor="#94A3B8"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvTotalTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="00:00:00"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AKTİF SÜRÜŞ"
+                    android:textColor="#94A3B8"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvMovingTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="00:00:00"
+                    android:textColor="#00E676"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DURAKLAMA"
+                    android:textColor="#94A3B8"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvStoppedTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="00:00:00"
+                    android:textColor="#FFC107"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Hız Göstergeleri (Anlık / Ortalama / Önerilen Max) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginRight="6dp"
+                android:layout_marginRight="4dp"
                 android:layout_weight="1"
                 android:background="#181C24"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="8dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="GPS ANLIK HIZ"
+                    android:text="ANLIK HIZ"
                     android:textColor="#9AA4B2"
-                    android:textSize="11sp" />
+                    android:textSize="10sp" />
 
                 <TextView
                     android:id="@+id/tvCurrentSpeed"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
                     android:text="0"
                     android:textColor="#FFFFFF"
-                    android:textSize="38sp"
+                    android:textSize="28sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -134,34 +338,34 @@
                     android:layout_height="wrap_content"
                     android:text="km/s"
                     android:textColor="#9AA4B2"
-                    android:textSize="12sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="6dp"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
                 android:layout_weight="1"
                 android:background="#181C24"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="8dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ORTALAMA HIZ"
+                    android:text="ORTALAMA"
                     android:textColor="#9AA4B2"
-                    android:textSize="11sp" />
+                    android:textSize="10sp" />
 
                 <TextView
                     android:id="@+id/tvAverageSpeed"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
                     android:text="0"
                     android:textColor="#00E676"
-                    android:textSize="38sp"
+                    android:textSize="28sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -169,229 +373,246 @@
                     android:layout_height="wrap_content"
                     android:text="km/s"
                     android:textColor="#9AA4B2"
-                    android:textSize="12sp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Önerilen Hedef Hız Kutusu -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="#1E293B"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="CEZA YEMEMEK İÇİN ÖNERİLEN MAX HIZ"
-                android:textColor="#93C5FD"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvTargetSpeed"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="-- km/s"
-                android:textColor="#FFFFFF"
-                android:textSize="28sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Araç Sınıfı Seçimi -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="#181C24"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Araç Sınıfı (Otomatik Limit Uyarlaması)"
-                android:textColor="#9AA4B2"
-                android:textSize="12sp" />
-
-            <Spinner
-                android:id="@+id/spinnerVehicle"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="4dp"
-                android:background="#252B36" />
-        </LinearLayout>
-
-        <!-- Yolda Yeni EDS Noktası Ekleme Kartı -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="#181C24"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="YOLDA YENİ EDS KORİDORU KAYDET (ÇİFT YÖNLÜ)"
-                android:textColor="#00E676"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvRecordInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Koridor girişinde 1. butona basın, çıkışta kaydedin."
-                android:textColor="#9AA4B2"
-                android:textSize="12sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <EditText
-                    android:id="@+id/etRecordName"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_marginRight="6dp"
-                    android:layout_weight="1.4"
-                    android:background="#252B36"
-                    android:hint="Koridor Adı (örn: Çevre Yolu)"
-                    android:inputType="text"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#64748B"
-                    android:textSize="13sp" />
-
-                <EditText
-                    android:id="@+id/etRecordLimit"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_marginLeft="6dp"
-                    android:layout_weight="1"
-                    android:background="#252B36"
-                    android:hint="Limit (örn: 82)"
-                    android:inputType="number"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#64748B"
-                    android:textSize="13sp" />
+                    android:textSize="10sp" />
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:layout_marginLeft="4dp"
+                android:layout_weight="1.1"
+                android:background="#1E293B"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="8dp">
 
-                <Button
-                    android:id="@+id/btnRecordPoint"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="#0284C7"
-                    android:text="1. GİRİŞ NOKTASI KOY"
-                    android:textColor="#FFFFFF"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ÖNERİLEN MAX"
+                    android:textColor="#93C5FD"
+                    android:textSize="10sp"
                     android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btnCancelRecord"
+                <TextView
+                    android:id="@+id/tvTargetSpeed"
                     android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginLeft="8dp"
-                    android:backgroundTint="#7F1D1D"
-                    android:text="İPTAL"
+                    android:layout_height="wrap_content"
+                    android:text="--"
                     android:textColor="#FFFFFF"
-                    android:visibility="gone" />
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="cezasız sınır"
+                    android:textColor="#93C5FD"
+                    android:textSize="10sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Manuel Koridor Başlatma Kartı -->
+        <!-- Ana Sürüş Başlat ve Araçlar Çekmecesi Butonları -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:background="#181C24"
-            android:orientation="vertical"
-            android:padding="14dp">
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="MANUEL KORİDOR / GİŞE HESABI"
-                android:textColor="#FFC107"
-                android:textSize="12sp"
+            <Button
+                android:id="@+id/btnToggleService"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_marginRight="6dp"
+                android:layout_weight="1.5"
+                android:backgroundTint="#00C853"
+                android:text="SÜRÜŞÜ BAŞLAT"
+                android:textColor="#000000"
+                android:textSize="14sp"
                 android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnToggleDrawer"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:backgroundTint="#334155"
+                android:text="ARAÇLAR ▲"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Açılır Kontrol Çekmecesi (EDS Ekleme, Araç Sınıfı, Manuel Hesap) -->
+        <ScrollView
+            android:id="@+id/layoutDrawer"
+            android:layout_width="match_parent"
+            android:layout_height="240dp"
+            android:layout_marginTop="8dp"
+            android:background="#181C24"
+            android:padding="10dp"
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
-                <EditText
-                    android:id="@+id/etManualDistance"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_marginRight="6dp"
-                    android:layout_weight="1"
-                    android:background="#252B36"
-                    android:hint="Mesafe (km) örn: 12"
-                    android:inputType="numberDecimal"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp"
-                    android:textColor="#FFFFFF"
-                    android:textColorHint="#64748B"
-                    android:textSize="13sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Araç Sınıfı"
+                    android:textColor="#9AA4B2"
+                    android:textSize="11sp" />
 
-                <EditText
-                    android:id="@+id/etManualLimit"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_marginLeft="6dp"
-                    android:layout_weight="1"
-                    android:background="#252B36"
-                    android:hint="Limit (km/s) örn: 110"
-                    android:inputType="number"
-                    android:paddingLeft="10dp"
-                    android:paddingRight="10dp"
+                <Spinner
+                    android:id="@+id/spinnerVehicle"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="#252B36" />
+
+                <!-- Yolda Yeni EDS Noktası Ekleme -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="YOLDA YENİ EDS KORİDORU KAYDET (ÇİFT YÖNLÜ)"
+                    android:textColor="#00E676"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvRecordInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Koridor girişinde 1. butona basın, çıkışta kaydedin."
+                    android:textColor="#9AA4B2"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etRecordName"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="6dp"
+                        android:layout_weight="1.4"
+                        android:background="#252B36"
+                        android:hint="Koridor Adı"
+                        android:inputType="text"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#64748B"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/etRecordLimit"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:background="#252B36"
+                        android:hint="Limit (82)"
+                        android:inputType="number"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#64748B"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnRecordPoint"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#0284C7"
+                        android:text="1. GİRİŞ NOKTASI KOY"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnCancelRecord"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:layout_marginLeft="6dp"
+                        android:backgroundTint="#7F1D1D"
+                        android:text="İPTAL"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- Manuel Koridor Başlatma -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="MANUEL KORİDOR / GİŞE HESABI"
+                    android:textColor="#FFC107"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etManualDistance"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginRight="6dp"
+                        android:layout_weight="1"
+                        android:background="#252B36"
+                        android:hint="Mesafe (km)"
+                        android:inputType="numberDecimal"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#64748B"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/etManualLimit"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:background="#252B36"
+                        android:hint="Limit (km/s)"
+                        android:inputType="number"
+                        android:paddingLeft="8dp"
+                        android:paddingRight="8dp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#64748B"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnManualStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="6dp"
+                    android:backgroundTint="#334155"
+                    android:text="MANUEL KORİDORU BAŞLAT"
                     android:textColor="#FFFFFF"
-                    android:textColorHint="#64748B"
-                    android:textSize="13sp" />
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
-
-            <Button
-                android:id="@+id/btnManualStart"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="10dp"
-                android:backgroundTint="#334155"
-                android:text="MANUEL KORİDORU BAŞLAT"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Ana Sürüş Başlat / Durdur Butonu -->
-        <Button
-            android:id="@+id/btnToggleService"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:backgroundTint="#00C853"
-            android:text="SÜRÜŞ TAKİBİNİ BAŞLAT"
-            android:textColor="#000000"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
+        </ScrollView>
     </LinearLayout>
-</ScrollView>
+
+</RelativeLayout>
