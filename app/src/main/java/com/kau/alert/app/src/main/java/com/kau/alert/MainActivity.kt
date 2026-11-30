@@ -19,11 +19,13 @@ import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.location.Geocoder
 import android.location.Location
+import android.media.AudioAttributes
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
+import android.speech.tts.TextToSpeech
 import android.text.InputType
 import android.view.MotionEvent
 import android.view.View
@@ -163,6 +165,11 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var previewLocationCallback: LocationCallback? = null
+
+    // Doğrudan Arayüz Ses Motoru (Servis kapalıyken de anında konuşur)
+    private var localTts: TextToSpeech? = null
+    private var localTtsReady = false
+    private var localTtsLangMissing = false
 
     private var vehicleMarker: Marker? = null
     private var destinationMarker: Marker? = null
@@ -353,10 +360,11 @@ class MainActivity : AppCompatActivity() {
         if (!osmTiles.exists()) osmTiles.mkdirs()
         osmConfig.osmdroidBasePath = osmBase
         osmConfig.osmdroidTileCache = osmTiles
-        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/5.0"
+        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/5.1"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        initLocalTts(tryGoogleFirst = true)
 
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         isNightMapMode = prefs.getBoolean(TrackingService.KEY_NIGHT_MODE, true)
@@ -376,6 +384,43 @@ class MainActivity : AppCompatActivity() {
         if (hasFineLocation()) {
             startPreviewLocationUpdates()
         }
+    }
+
+    private fun initLocalTts(tryGoogleFirst: Boolean) {
+        val listener = TextToSpeech.OnInitListener { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                localTts?.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                val res = localTts?.setLanguage(Locale("tr", "TR"))
+                if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    localTtsLangMissing = true
+                    localTts?.setLanguage(Locale.getDefault())
+                } else {
+                    localTtsLangMissing = false
+                }
+                localTtsReady = true
+            } else if (tryGoogleFirst) {
+                initLocalTts(tryGoogleFirst = false)
+            }
+        }
+        localTts = if (tryGoogleFirst) {
+            TextToSpeech(this, listener, "com.google.android.tts")
+        } else {
+            TextToSpeech(this, listener)
+        }
+    }
+
+    private fun buildHttpsUrl(hostAndPath: String): String {
+        val clean = hostAndPath
+            .substringAfter("](")
+            .removeSuffix(")")
+            .removePrefix("https://")
+            .removePrefix("http://")
+        return "https://$clean"
     }
 
     private fun bindViews() {
@@ -1223,11 +1268,36 @@ class MainActivity : AppCompatActivity() {
             .setNeutralButton("🔊 Sesi Test Et") { _, _ ->
                 prefs.edit().putBoolean(TrackingService.KEY_VOICE_ENABLED, true).apply()
                 updateVoiceIconUI()
-                sendSpeakToService("EDS hız koridoruna girdin gardaşım. Sesli uyarı sistemi sorunsuz çalışıyor.")
-                Toast.makeText(this, "Test anonsu gönderildi...", Toast.LENGTH_SHORT).show()
+                testVoiceImmediately()
             }
             .setNegativeButton("İptal", null)
             .show()
+    }
+
+    private fun testVoiceImmediately() {
+        val sampleText = "EDS hız koridoruna girdin gardaşım. Sesli uyarı sistemi sorunsuz çalışıyor."
+        if (!localTtsReady || localTts == null) {
+            Toast.makeText(this, "Ses motoru başlatılıyor, 2 saniye sonra tekrar basın...", Toast.LENGTH_LONG).show()
+            initLocalTts(tryGoogleFirst = true)
+            return
+        }
+        if (localTtsLangMissing) {
+            Toast.makeText(
+                this,
+                "Telefonunuzda Türkçe ses paketi eksik. Ayarlar > Metin Okuma bölümünden Türkçe indirin.",
+                Toast.LENGTH_LONG
+            ).show()
+            try {
+                startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
+            } catch (_: Exception) {
+            }
+            return
+        }
+        val params = Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+        }
+        localTts?.speak(sampleText, TextToSpeech.QUEUE_FLUSH, params, "kau_local_test")
+        Toast.makeText(this, "Ses testi okunuyor (Medya sesini açık tutun)...", Toast.LENGTH_SHORT).show()
     }
 
     // =========================================================================
@@ -1249,19 +1319,19 @@ class MainActivity : AppCompatActivity() {
         btnMapFuelPopup.text = "⛽ Taranıyor..."
 
         Thread {
-            val servers = listOf(
-                "[https://overpass-api.de/api/interpreter](https://overpass-api.de/api/interpreter)",
-                "[https://overpass.kumi.systems/api/interpreter](https://overpass.kumi.systems/api/interpreter)"
+            val hosts = listOf(
+                "overpass-api.de/api/interpreter",
+                "overpass.kumi.systems/api/interpreter"
             )
             var foundStations: List<FuelStation> = emptyList()
 
-            for (serverUrl in servers) {
+            for (host in hosts) {
                 try {
                     val query = "[out:json][timeout:12];nwr(around:7000,$lat,$lon)[amenity=fuel];out center 25;"
                     val encoded = URLEncoder.encode(query, "UTF-8")
-                    val url = URL("$serverUrl?data=$encoded")
+                    val url = URL("${buildHttpsUrl(host)}?data=$encoded")
                     val conn = (url.openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.0")
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.1")
                         connectTimeout = 9000
                         readTimeout = 9000
                     }
@@ -1299,7 +1369,6 @@ class MainActivity : AppCompatActivity() {
                         Location.distanceBetween(lat, lon, sLat, sLon, distArr)
                         val distKm = distArr[0] / 1000.0
 
-                        // Aynı istasyonun hem nokta hem bina kaydı varsa tekrarını engelle
                         val isDuplicate = rawList.any { existing ->
                             val dupArr = FloatArray(1)
                             Location.distanceBetween(existing.lat, existing.lon, sLat, sLon, dupArr)
@@ -1327,7 +1396,6 @@ class MainActivity : AppCompatActivity() {
                     return@runOnUiThread
                 }
 
-                // Haritaya istasyon ikonlarını yerleştir
                 stationMarkers.forEach { mapView.overlays.remove(it) }
                 stationMarkers.clear()
                 val stationIcon = createFuelStationDrawable()
@@ -1347,7 +1415,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 mapView.invalidate()
 
-                // Pop-up seçim penceresini aç
                 val items = foundStations.map { st ->
                     val lpgText = if (st.hasLpg) " — LPG Mevcut" else ""
                     String.format(Locale.US, "⛽  %.1f km  •  %s%s", st.distanceKm, st.name, lpgText)
@@ -1393,7 +1460,7 @@ class MainActivity : AppCompatActivity() {
         mapView.overlays.add(waypointMarker)
         btnSkipWaypoint.visibility = View.VISIBLE
 
-        sendSpeakToService("${station.name} istasyonu ara durak olarak rotaya eklendi.")
+        speakBoth("${station.name} istasyonu ara durak olarak rotaya eklendi.")
         recalculateRouteWithOptionalWaypoint(wpPoint, mainDest)
     }
 
@@ -1435,9 +1502,9 @@ class MainActivity : AppCompatActivity() {
 
             try {
                 val encoded = URLEncoder.encode(query, "UTF-8")
-                val url = URL("[https://photon.komoot.io/api/?q=$encoded&limit=1](https://photon.komoot.io/api/?q=$encoded&limit=1)")
+                val url = URL("${buildHttpsUrl("photon.komoot.io/api/")}?q=$encoded&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.0")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.1")
                     connectTimeout = 7000
                     readTimeout = 7000
                 }
@@ -1540,9 +1607,9 @@ class MainActivity : AppCompatActivity() {
         mapView.invalidate()
 
         Thread {
-            val servers = listOf(
-                "[https://router.project-osrm.org/route/v1/driving](https://router.project-osrm.org/route/v1/driving)",
-                "[https://routing.openstreetmap.de/routed-car/route/v1/driving](https://routing.openstreetmap.de/routed-car/route/v1/driving)"
+            val hosts = listOf(
+                "router.project-osrm.org/route/v1/driving",
+                "routing.openstreetmap.de/routed-car/route/v1/driving"
             )
             var lastErrorMsg = "Rota sunucusu yanıt vermedi"
             var success = false
@@ -1564,13 +1631,14 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            for (baseUrl in servers) {
+            for (host in hosts) {
                 try {
+                    val baseUrl = buildHttpsUrl(host)
                     val urlStr = "$baseUrl/$coordPath?overview=full&geometries=geojson&steps=true"
                     val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.0")
-                        connectTimeout = 7000
-                        readTimeout = 7000
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.1")
+                        connectTimeout = 8000
+                        readTimeout = 8000
                     }
                     if (conn.responseCode != 200) {
                         lastErrorMsg = "HTTP ${conn.responseCode}"
@@ -1716,7 +1784,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             "$targetName için navigasyon başlatıldı."
         }
-        sendSpeakToService(speakText)
+        speakBoth(speakText)
         Toast.makeText(this, "Navigasyon başlatıldı!", Toast.LENGTH_SHORT).show()
     }
 
@@ -1724,7 +1792,6 @@ class MainActivity : AppCompatActivity() {
         if (!isNavigatingActive) return
         val dest = activeDestinationPoint ?: return
 
-        // Önce aktif bir yakıt ara durağı varsa onun kontrolünü yap
         val wp = activeWaypointPoint
         if (wp != null) {
             val wpArr = FloatArray(1)
@@ -1733,7 +1800,7 @@ class MainActivity : AppCompatActivity() {
             if (distToWp <= 50f) {
                 val reachedName = activeWaypointTitle
                 clearFuelWaypointOnly()
-                sendSpeakToService("$reachedName durağına ulaştınız. Ana hedefiniz $activeDestinationTitle rotasına devam ediliyor.")
+                speakBoth("$reachedName durağına ulaştınız. Ana hedefiniz $activeDestinationTitle rotasına devam ediliyor.")
                 recalculateRouteWithOptionalWaypoint(null, dest)
                 return
             }
@@ -1746,7 +1813,7 @@ class MainActivity : AppCompatActivity() {
         if (wp == null && remainingMetersToDest <= 45f) {
             tvNavInstruction.text = "Hedefe Ulaştınız: $activeDestinationTitle"
             tvNavSummary.text = "Varış tamamlandı"
-            sendSpeakToService("Hedefinize ulaştınız gardaşım. Geçmiş olsun.")
+            speakBoth("Hedefinize ulaştınız gardaşım. Geçmiş olsun.")
             isNavigatingActive = false
             return
         }
@@ -1763,10 +1830,10 @@ class MainActivity : AppCompatActivity() {
                 tvNavInstruction.text = "$distToStep m sonra: ${step.instructionTr} (${step.roadName})"
                 if (distToStep in 150..230 && spokenStep200mIndex != currentStepIndex) {
                     spokenStep200mIndex = currentStepIndex
-                    sendSpeakToService("200 metre sonra ${step.instructionTr}.")
+                    speakBoth("200 metre sonra ${step.instructionTr}.")
                 } else if (distToStep in 35..75 && spokenStep50mIndex != currentStepIndex) {
                     spokenStep50mIndex = currentStepIndex
-                    sendSpeakToService("Şimdi ${step.instructionTr}.")
+                    speakBoth("Şimdi ${step.instructionTr}.")
                 }
             }
         }
@@ -1781,12 +1848,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun sendSpeakToService(text: String) {
-        val intent = Intent(this, TrackingService::class.java).apply {
-            action = TrackingService.ACTION_SPEAK
-            putExtra("text", text)
+    private fun speakBoth(text: String) {
+        val enabled = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(TrackingService.KEY_VOICE_ENABLED, true)
+        if (!enabled) return
+
+        if (TrackingService.isRunning) {
+            val intent = Intent(this, TrackingService::class.java).apply {
+                action = TrackingService.ACTION_SPEAK
+                putExtra("text", text)
+            }
+            startService(intent)
+        } else if (localTtsReady && localTts != null) {
+            val params = Bundle().apply {
+                putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+            }
+            localTts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, "kau_nav_local")
         }
-        startService(intent)
     }
 
     private fun clearNavigationRoute() {
@@ -1904,7 +1982,7 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putBoolean(TrackingService.KEY_VOICE_ENABLED, next).apply()
             updateVoiceIconUI()
             if (next) {
-                sendSpeakToService("Sesli uyarılar açıldı gardaşım.")
+                speakBoth("Sesli uyarılar açıldı gardaşım.")
             }
             Toast.makeText(this, if (next) "Sesli uyarılar açıldı" else "Sesli uyarılar kapatıldı", Toast.LENGTH_SHORT).show()
         }
@@ -1934,7 +2012,7 @@ class MainActivity : AppCompatActivity() {
         btnSkipWaypoint.setOnClickListener {
             val dest = activeDestinationPoint ?: return@setOnClickListener
             clearFuelWaypointOnly()
-            sendSpeakToService("Yakıt durağı atlandı, ana hedefiniz $activeDestinationTitle rotasına devam ediliyor.")
+            speakBoth("Yakıt durağı atlandı, ana hedefiniz $activeDestinationTitle rotasına devam ediliyor.")
             recalculateRouteWithOptionalWaypoint(null, dest)
         }
 
@@ -2190,6 +2268,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         stopPreviewLocationUpdates()
         stopRecordingDistanceTracker()
+        localTts?.stop()
+        localTts?.shutdown()
         super.onDestroy()
     }
 }
