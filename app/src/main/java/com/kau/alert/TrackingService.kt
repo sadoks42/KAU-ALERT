@@ -45,13 +45,20 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     companion object {
         const val ACTION_START = "com.kau.alert.ACTION_START"
         const val ACTION_STOP = "com.kau.alert.ACTION_STOP"
+        const val ACTION_TOGGLE_PAUSE = "com.kau.alert.ACTION_TOGGLE_PAUSE"
         const val ACTION_START_MANUAL = "com.kau.alert.ACTION_START_MANUAL"
         const val ACTION_SET_VEHICLE = "com.kau.alert.ACTION_SET_VEHICLE"
+        const val ACTION_SET_AUTO_START = "com.kau.alert.ACTION_SET_AUTO_START"
         const val ACTION_RELOAD_CORRIDORS = "com.kau.alert.ACTION_RELOAD_CORRIDORS"
+        const val ACTION_SPEAK = "com.kau.alert.ACTION_SPEAK"
         const val ACTION_UI_UPDATE = "com.kau.alert.ACTION_UI_UPDATE"
 
         const val PREFS_NAME = "kau_alert_prefs"
         const val KEY_CUSTOM_CORRIDORS = "custom_corridors"
+        const val KEY_SAFETY_MARGIN = "safety_margin"
+        const val KEY_VOICE_ENABLED = "voice_enabled"
+        const val KEY_NIGHT_MODE = "night_mode"
+        const val KEY_AUTO_START = "auto_start"
 
         private const val CHANNEL_ID = "kau_alert_tracking_channel"
         private const val NOTIFICATION_ID = 4201
@@ -60,10 +67,16 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         var isRunning: Boolean = false
 
         @Volatile
+        var isPaused: Boolean = false
+
+        @Volatile
         var lastLocation: Location? = null
 
         @Volatile
         var currentVehicleType: String = "otomobil"
+
+        @Volatile
+        var autoStartEnabled: Boolean = true
 
         @Volatile
         var loadedCorridors: List<Corridor> = emptyList()
@@ -73,6 +86,85 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
 
         @Volatile
         var isCurrentDanger: Boolean = false
+
+        fun getBuiltInCorridors(): List<Corridor> {
+            val limits82 = mapOf(
+                "otomobil" to 82,
+                "kamyonet" to 70,
+                "otobus" to 70,
+                "kamyon" to 60,
+                "motosiklet" to 82
+            )
+            val limits70 = mapOf(
+                "otomobil" to 70,
+                "kamyonet" to 60,
+                "otobus" to 60,
+                "kamyon" to 50,
+                "motosiklet" to 70
+            )
+            return listOf(
+                Corridor(
+                    id = "yeni_istanbul_afyon_yonu",
+                    name = "Yeni İstanbul Cad. (Afyon Yönü)",
+                    startLat = 37.962944,
+                    startLon = 32.514722,
+                    endLat = 38.004389,
+                    endLon = 32.520139,
+                    distanceKm = 4.65,
+                    limits = limits82
+                ),
+                Corridor(
+                    id = "yeni_istanbul_adana_yonu",
+                    name = "Yeni İstanbul Cad. (Adana Yönü)",
+                    startLat = 38.004389,
+                    startLon = 32.520139,
+                    endLat = 37.962944,
+                    endLon = 32.514722,
+                    distanceKm = 4.65,
+                    limits = limits82
+                ),
+                Corridor(
+                    id = "koridor_2_gidis",
+                    name = "EDS Koridor 2 (Gidiş Yönü)",
+                    startLat = 37.939806,
+                    startLon = 32.511583,
+                    endLat = 37.922500,
+                    endLon = 32.508250,
+                    distanceKm = 1.95,
+                    limits = limits70
+                ),
+                Corridor(
+                    id = "koridor_2_donus",
+                    name = "EDS Koridor 2 (Dönüş Yönü)",
+                    startLat = 37.922500,
+                    startLon = 32.508250,
+                    endLat = 37.939806,
+                    endLon = 32.511583,
+                    distanceKm = 1.95,
+                    limits = limits70
+                ),
+                Corridor(
+                    id = "koridor_3_gidis",
+                    name = "EDS Koridor 3 (Gidiş Yönü)",
+                    startLat = 37.915139,
+                    startLon = 32.505472,
+                    endLat = 37.906056,
+                    endLon = 32.495778,
+                    distanceKm = 1.32,
+                    limits = limits70
+                ),
+                Corridor(
+                    id = "koridor_3_donus",
+                    name = "EDS Koridor 3 (Dönüş Yönü)",
+                    startLat = 37.906056,
+                    startLon = 32.495778,
+                    endLat = 37.915139,
+                    endLon = 32.505472,
+                    distanceKm = 1.32,
+                    limits = limits70
+                )
+            )
+        }
     }
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
@@ -91,21 +183,34 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     private var recentlyFinishedId: String? = null
     private var recentlyFinishedMillis: Long = 0L
 
-    // Yolculuk Süre Sayaçları
+    // Yolculuk İstatistikleri
     private var trackingStartMillis: Long = 0L
     private var movingMillis: Long = 0L
     private var stoppedMillis: Long = 0L
     private var lastTimerTickMillis: Long = 0L
+    private var lastTripLocation: Location? = null
+
+    private var maxSpeedKmh: Int = 0
+    private var totalDistanceKm: Double = 0.0
+    private var cityDistanceKm: Double = 0.0
+    private var highwayDistanceKm: Double = 0.0
+    private var violationCount: Int = 0
+
+    private var nearestCorridorName: String = "Yeni İstanbul Cad."
+    private var nearestCorridorDistKm: Double = 0.0
+    private var currentOfficialLimit: Int = 82
+    private var currentTargetSpeed: Int = 78
+
     private val timerHandler = Handler(Looper.getMainLooper())
 
     private var lastStatus = "BEKLEMEDE"
     private var lastCorridorName = "Aktif EDS Koridoru Yok"
-    private var lastLimitInfo = "Harita ve otomatik EDS taraması hazır"
+    private var lastLimitInfo = "Kayıtlı 6 yön hazır"
     private var lastRemDistText = "Kalan: -- km"
     private var lastRemTimeText = "Güvenli Süre: --:--"
     private var lastCurrentSpeed = 0
-    private var lastAvgSpeed = 0
-    private var lastTargetSpeedText = "--"
+    private var lastDisplayAvgSpeed = 0
+    private var lastOverallAvgSpeed = 0
     private var lastIsDanger = false
 
     private val timerRunnable = object : Runnable {
@@ -115,11 +220,13 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             val delta = (now - lastTimerTickMillis).coerceAtLeast(0L)
             lastTimerTickMillis = now
 
-            val speedKmh = lastLocation?.let { if (it.hasSpeed()) it.speed * 3.6f else 0f } ?: 0f
-            if (speedKmh >= 3.0f) {
-                movingMillis += delta
-            } else {
-                stoppedMillis += delta
+            if (!isPaused) {
+                val speedKmh = lastLocation?.let { if (it.hasSpeed()) it.speed * 3.6f else 0f } ?: 0f
+                if (speedKmh >= 3.0f) {
+                    movingMillis += delta
+                } else {
+                    stoppedMillis += delta
+                }
             }
 
             sendCurrentStateBroadcast()
@@ -132,6 +239,8 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         tts = TextToSpeech(this, this)
         createNotificationChannel()
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        autoStartEnabled = prefs.getBoolean(KEY_AUTO_START, true)
         loadAllCorridors()
 
         locationCallback = object : LocationCallback() {
@@ -150,8 +259,19 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun isVoiceEnabled(): Boolean {
+        return getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_VOICE_ENABLED, true)
+    }
+
+    private fun getSafetyMargin(): Int {
+        return getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getInt(KEY_SAFETY_MARGIN, 4)
+            .coerceIn(0, 15)
+    }
+
     private fun speak(text: String) {
-        if (ttsReady) {
+        if (ttsReady && isVoiceEnabled()) {
             tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kau_tts_${System.currentTimeMillis()}")
         }
     }
@@ -160,10 +280,25 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         when (intent?.action) {
             ACTION_START -> startForegroundTracking()
             ACTION_STOP -> stopTracking()
+            ACTION_TOGGLE_PAUSE -> togglePauseState()
             ACTION_SET_VEHICLE -> {
                 currentVehicleType = intent.getStringExtra("vehicleType") ?: "otomobil"
+                sendCurrentStateBroadcast()
             }
-            ACTION_RELOAD_CORRIDORS -> loadAllCorridors()
+            ACTION_SET_AUTO_START -> {
+                autoStartEnabled = intent.getBooleanExtra("autoStart", true)
+                getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit().putBoolean(KEY_AUTO_START, autoStartEnabled).apply()
+                sendCurrentStateBroadcast()
+            }
+            ACTION_RELOAD_CORRIDORS -> {
+                loadAllCorridors()
+                sendCurrentStateBroadcast()
+            }
+            ACTION_SPEAK -> {
+                val msg = intent.getStringExtra("text")
+                if (!msg.isNullOrBlank()) speak(msg)
+            }
             ACTION_START_MANUAL -> {
                 val distKm = intent.getDoubleExtra("distanceKm", 0.0)
                 val limitKmh = intent.getIntExtra("limitKmh", 82)
@@ -171,6 +306,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
                     if (!isRunning) {
                         startForegroundTracking()
                     }
+                    isPaused = false
                     val manual = Corridor(
                         id = "manual_${System.currentTimeMillis()}",
                         name = "Manuel Koridor (${String.format(Locale.US, "%.1f", distKm)} km)",
@@ -189,6 +325,20 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         return START_STICKY
     }
 
+    private fun togglePauseState() {
+        if (!isRunning) return
+        isPaused = !isPaused
+        lastTripLocation = null
+        lastTrackLocation = lastLocation
+        if (isPaused) {
+            speak("Sürüş molası verildi.")
+            updateNotification("Mola Verildi | Mesafe: ${String.format(Locale.US, "%.1f", totalDistanceKm)} km")
+        } else {
+            speak("Mola sonlandırıldı, sürüş takibi devam ediyor.")
+        }
+        sendCurrentStateBroadcast()
+    }
+
     private fun startForegroundTracking() {
         if (isRunning) return
         val notification = buildNotification("EDS koridorları taranıyor...")
@@ -198,11 +348,19 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             startForeground(NOTIFICATION_ID, notification)
         }
         isRunning = true
+        isPaused = false
         val now = System.currentTimeMillis()
         trackingStartMillis = now
         lastTimerTickMillis = now
         movingMillis = 0L
         stoppedMillis = 0L
+        lastTripLocation = lastLocation
+
+        maxSpeedKmh = 0
+        totalDistanceKm = 0.0
+        cityDistanceKm = 0.0
+        highwayDistanceKm = 0.0
+        violationCount = 0
 
         timerHandler.removeCallbacks(timerRunnable)
         timerHandler.postDelayed(timerRunnable, 1000L)
@@ -210,20 +368,21 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         requestLocationUpdates()
         speak("K A U Alert sürüş takibi başlatıldı.")
         updateStateAndBroadcast(
-            status = "AKTİF TARAMA",
-            corridorName = "Aktif EDS Koridoru Yok",
-            limitInfo = "Otomatik tarama devrede",
+            status = "AKTİF",
+            corridorName = "Koridor dışı",
+            limitInfo = "Kayıtlı ${corridors.size} yön izleniyor",
             remainingDistText = "Kalan: -- km",
             remainingTimeText = "Güvenli Süre: --:--",
             currentSpeed = 0,
-            avgSpeed = 0,
-            targetSpeedText = "--",
+            displayAvgSpeed = 0,
+            overallAvgSpeed = 0,
             isDanger = false
         )
     }
 
     private fun stopTracking() {
         isRunning = false
+        isPaused = false
         activeCorridor = null
         currentActiveCorridorId = null
         isCurrentDanger = false
@@ -232,13 +391,13 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         speak("Sürüş takibi durduruldu.")
         updateStateAndBroadcast(
             status = "BEKLEMEDE",
-            corridorName = "Aktif EDS Koridoru Yok",
-            limitInfo = "Harita ve otomatik EDS taraması hazır",
+            corridorName = "Koridor dışı",
+            limitInfo = "Kayıtlı ${corridors.size} yön hazır",
             remainingDistText = "Kalan: -- km",
             remainingTimeText = "Güvenli Süre: --:--",
             currentSpeed = 0,
-            avgSpeed = 0,
-            targetSpeedText = "--",
+            displayAvgSpeed = 0,
+            overallAvgSpeed = 0,
             isDanger = false
         )
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -264,6 +423,9 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             parseCorridorJson(jsonStr)
         } catch (_: Exception) {
         }
+        if (corridors.isEmpty()) {
+            corridors.addAll(getBuiltInCorridors())
+        }
         try {
             val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val customStr = prefs.getString(KEY_CUSTOM_CORRIDORS, "[]") ?: "[]"
@@ -271,6 +433,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         } catch (_: Exception) {
         }
         loadedCorridors = corridors.toList()
+        nearestCorridorName = corridors.firstOrNull()?.name ?: "Yeni İstanbul Cad."
     }
 
     private fun parseCorridorJson(jsonStr: String) {
@@ -307,7 +470,9 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         wasOverSpeed = false
 
         val officialLimit = corridor.limits[currentVehicleType] ?: corridor.limits["otomobil"] ?: 82
-        val safeLimit = (officialLimit - 4).coerceAtLeast(20)
+        val safeLimit = (officialLimit - getSafetyMargin()).coerceAtLeast(20)
+        currentOfficialLimit = officialLimit
+        currentTargetSpeed = safeLimit
         val safeRequiredSec = (corridor.distanceKm / safeLimit) * 3600.0
 
         val distSpeech = String.format(Locale.US, "%.2f", corridor.distanceKm).replace(".", " nokta ")
@@ -323,6 +488,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         if (elapsedSec >= officialMinSec) {
             speak("E-D-S koridoru tamamlandı, geçiş süresi güvenli.")
         } else {
+            violationCount++
             speak("E-D-S koridoru tamamlandı, ortalama hız yasal sınırın üzerinde kaldı.")
         }
 
@@ -335,37 +501,84 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun processLocation(location: Location) {
+        if (isPaused) {
+            sendCurrentStateBroadcast()
+            return
+        }
+
         val now = System.currentTimeMillis()
         if (recentlyFinishedId != null && now - recentlyFinishedMillis > 45_000L) {
             recentlyFinishedId = null
         }
 
         val currentSpeedKmh = if (location.hasSpeed()) (location.speed * 3.6f).toInt() else 0
+        if (currentSpeedKmh > maxSpeedKmh && currentSpeedKmh < 260) {
+            maxSpeedKmh = currentSpeedKmh
+        }
+
+        // Toplam, Şehir İçi ve Şehir Dışı Mesafe Hesabı
+        lastTripLocation?.let { prev ->
+            val stepMeters = prev.distanceTo(location)
+            if (stepMeters in 1.5f..250f) {
+                val stepKm = stepMeters / 1000.0
+                totalDistanceKm += stepKm
+                if (currentSpeedKmh >= 75) {
+                    highwayDistanceKm += stepKm
+                } else {
+                    cityDistanceKm += stepKm
+                }
+            }
+        }
+        lastTripLocation = location
+
+        val overallAvg = if (movingMillis > 3000L && totalDistanceKm > 0.02) {
+            (totalDistanceKm / (movingMillis / 3_600_000.0)).toInt()
+        } else {
+            currentSpeedKmh
+        }
+
         val current = activeCorridor
 
         if (current == null) {
+            var closestCorridor: Corridor? = null
+            var minDistMeters = Float.MAX_VALUE
+
             for (c in corridors) {
                 if (c.id == recentlyFinishedId) continue
                 val startLoc = Location("").apply {
                     latitude = c.startLat
                     longitude = c.startLon
                 }
-                if (location.distanceTo(startLoc) <= 45f) {
+                val dist = location.distanceTo(startLoc)
+                if (dist < minDistMeters) {
+                    minDistMeters = dist
+                    closestCorridor = c
+                }
+                if (autoStartEnabled && dist <= 45f) {
                     enterCorridor(c)
                     break
                 }
             }
+
+            if (closestCorridor != null) {
+                nearestCorridorName = closestCorridor.name
+                nearestCorridorDistKm = (minDistMeters / 1000.0).coerceAtLeast(0.0)
+                val lim = closestCorridor.limits[currentVehicleType] ?: closestCorridor.limits["otomobil"] ?: 82
+                currentOfficialLimit = lim
+                currentTargetSpeed = (lim - getSafetyMargin()).coerceAtLeast(20)
+            }
+
             if (activeCorridor == null) {
-                updateNotification("Tarama Aktif | Anlık: $currentSpeedKmh km/s")
+                updateNotification("Aktif | Anlık: $currentSpeedKmh km/s • Ort: $overallAvg km/s")
                 updateStateAndBroadcast(
-                    status = "AKTİF TARAMA",
-                    corridorName = "Aktif EDS Koridoru Yok",
-                    limitInfo = "Kayıtlı ${corridors.size} yön haritada izleniyor",
+                    status = "AKTİF",
+                    corridorName = "Koridor dışı",
+                    limitInfo = "Yakındaki: $nearestCorridorName (${String.format(Locale.US, "%.1f", nearestCorridorDistKm)} km)",
                     remainingDistText = "Kalan: -- km",
                     remainingTimeText = "Güvenli Süre: --:--",
                     currentSpeed = currentSpeedKmh,
-                    avgSpeed = 0,
-                    targetSpeedText = "--",
+                    displayAvgSpeed = overallAvg,
+                    overallAvgSpeed = overallAvg,
                     isDanger = false
                 )
                 return
@@ -403,11 +616,11 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         lastTrackLocation = location
 
         val officialLimit = c.limits[currentVehicleType] ?: c.limits["otomobil"] ?: 82
-        val safeLimit = (officialLimit - 4).coerceAtLeast(20)
+        val safeLimit = (officialLimit - getSafetyMargin()).coerceAtLeast(20)
         val safeRequiredSec = (c.distanceKm / safeLimit) * 3600.0
         val remainingSafeSec = safeRequiredSec - elapsedSec
 
-        val avgSpeed = if (elapsedSec > 2.0 && traveledKm > 0.02) {
+        val corridorAvgSpeed = if (elapsedSec > 2.0 && traveledKm > 0.02) {
             (traveledKm / (elapsedSec / 3600.0)).toInt()
         } else {
             currentSpeedKmh
@@ -420,7 +633,10 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
             if (needed < safeLimit) needed.coerceAtLeast(10) else safeLimit
         }
 
-        val isOverSafe = avgSpeed > safeLimit || (targetSpeed < safeLimit && currentSpeedKmh > targetSpeed + 1)
+        currentOfficialLimit = officialLimit
+        currentTargetSpeed = targetSpeed
+
+        val isOverSafe = corridorAvgSpeed > safeLimit || (targetSpeed < safeLimit && currentSpeedKmh > targetSpeed + 1)
         isCurrentDanger = isOverSafe
 
         if (isOverSafe) {
@@ -429,7 +645,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
                 lastWarningMillis = now
                 speak("Dikkat! Biraz daha böyle devam edersen ceza yersin. Cezasız çıkış için hızını $targetSpeed kilometreye düşür.")
             }
-        } else if (wasOverSpeed && avgSpeed <= safeLimit && currentSpeedKmh <= targetSpeed) {
+        } else if (wasOverSpeed && corridorAvgSpeed <= safeLimit && currentSpeedKmh <= targetSpeed) {
             wasOverSpeed = false
             speak("Ortalama hız güvenli seviyeye indi, bu hızı koruyabilirsin.")
         }
@@ -438,16 +654,16 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         val remTimeFormatted = String.format(Locale.US, "%02d:%02d", remSecInt / 60, remSecInt % 60)
         val remDistFormatted = String.format(Locale.US, "Kalan: %.2f km", remainingKm)
 
-        updateNotification("${c.name} | Ort: $avgSpeed | Önerilen: $targetSpeed km/s")
+        updateNotification("${c.name} | Ort: $corridorAvgSpeed | Önerilen: $targetSpeed km/s")
         updateStateAndBroadcast(
-            status = if (isOverSafe) "DİKKAT: HIZ YÜKSEK" else "KORİDORDA (GÜVENLİ)",
+            status = if (isOverSafe) "LİMİT AŞILDI" else "KORİDORDA",
             corridorName = c.name,
-            limitInfo = "Resmi Limit: $officialLimit km/s | Güvenli Hedef: $safeLimit km/s",
+            limitInfo = "Resmi: $officialLimit km/s • Güvenli: $safeLimit km/s",
             remainingDistText = remDistFormatted,
             remainingTimeText = "Güvenli Kalan: $remTimeFormatted",
             currentSpeed = currentSpeedKmh,
-            avgSpeed = avgSpeed,
-            targetSpeedText = "$targetSpeed",
+            displayAvgSpeed = corridorAvgSpeed,
+            overallAvgSpeed = overallAvg,
             isDanger = isOverSafe
         )
     }
@@ -459,8 +675,8 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         remainingDistText: String,
         remainingTimeText: String,
         currentSpeed: Int,
-        avgSpeed: Int,
-        targetSpeedText: String,
+        displayAvgSpeed: Int,
+        overallAvgSpeed: Int,
         isDanger: Boolean
     ) {
         lastStatus = status
@@ -469,8 +685,8 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         lastRemDistText = remainingDistText
         lastRemTimeText = remainingTimeText
         lastCurrentSpeed = currentSpeed
-        lastAvgSpeed = avgSpeed
-        lastTargetSpeedText = targetSpeedText
+        lastDisplayAvgSpeed = displayAvgSpeed
+        lastOverallAvgSpeed = overallAvgSpeed
         lastIsDanger = isDanger
         sendCurrentStateBroadcast()
     }
@@ -483,23 +699,47 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         }
         val intent = Intent(ACTION_UI_UPDATE).apply {
             setPackage(packageName)
-            putExtra("status", lastStatus)
+            putExtra("isRunning", isRunning)
+            putExtra("isPaused", isPaused)
+            putExtra("isInsideCorridor", activeCorridor != null)
+            putExtra("status", if (isPaused) "MOLADA" else lastStatus)
             putExtra("corridorName", lastCorridorName)
             putExtra("limitInfo", lastLimitInfo)
             putExtra("remainingDistText", lastRemDistText)
             putExtra("remainingTimeText", lastRemTimeText)
             putExtra("currentSpeed", lastCurrentSpeed)
-            putExtra("avgSpeed", lastAvgSpeed)
-            putExtra("targetSpeedText", lastTargetSpeedText)
+            putExtra("displayAvgSpeed", lastDisplayAvgSpeed)
+            putExtra("overallAvgSpeed", lastOverallAvgSpeed)
+            putExtra("maxSpeed", maxSpeedKmh)
+            putExtra("targetSpeed", currentTargetSpeed)
+            putExtra("officialLimit", currentOfficialLimit)
             putExtra("isDanger", lastIsDanger)
-            putExtra("totalTimeText", formatDuration(totalMs))
-            putExtra("movingTimeText", formatDuration(if (isRunning) movingMillis else 0L))
-            putExtra("stoppedTimeText", formatDuration(if (isRunning) stoppedMillis else 0L))
+
+            putExtra("totalDistanceKm", totalDistanceKm)
+            putExtra("cityDistanceKm", cityDistanceKm)
+            putExtra("highwayDistanceKm", highwayDistanceKm)
+            putExtra("violationCount", violationCount)
+
+            putExtra("nearestCorridorName", nearestCorridorName)
+            putExtra("nearestCorridorDistKm", nearestCorridorDistKm)
+
+            putExtra("totalTimeText", formatShortDuration(totalMs))
+            putExtra("clockTimeText", formatClockDuration(totalMs))
+            putExtra("movingTimeText", formatClockDuration(if (isRunning) movingMillis else 0L))
+            putExtra("stoppedTimeText", formatClockDuration(if (isRunning) stoppedMillis else 0L))
         }
         sendBroadcast(intent)
     }
 
-    private fun formatDuration(millis: Long): String {
+    private fun formatShortDuration(millis: Long): String {
+        val totalSec = millis / 1000L
+        val h = totalSec / 3600L
+        val m = (totalSec % 3600L) / 60L
+        val s = totalSec % 60L
+        return if (h > 0) "${h} sa ${m} dk" else "${m} dk ${s} sn"
+    }
+
+    private fun formatClockDuration(millis: Long): String {
         val totalSec = millis / 1000L
         val h = totalSec / 3600L
         val m = (totalSec % 3600L) / 60L
@@ -545,6 +785,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
 
     override fun onDestroy() {
         isRunning = false
+        isPaused = false
         timerHandler.removeCallbacks(timerRunnable)
         fusedLocationClient.removeLocationUpdates(locationCallback)
         tts?.stop()
