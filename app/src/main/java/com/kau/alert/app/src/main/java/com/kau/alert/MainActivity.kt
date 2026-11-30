@@ -15,6 +15,7 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.location.Geocoder
 import android.location.Location
@@ -74,6 +75,14 @@ class MainActivity : AppCompatActivity() {
         val roadName: String
     )
 
+    data class FuelStation(
+        val name: String,
+        val lat: Double,
+        val lon: Double,
+        val distanceKm: Double,
+        val hasLpg: Boolean
+    )
+
     companion object {
         private const val KEY_SAVED_PLANS = "saved_route_plans"
     }
@@ -130,10 +139,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvNavInstruction: TextView
     private lateinit var tvNavSummary: TextView
     private lateinit var btnStartNavigation: Button
+    private lateinit var btnSkipWaypoint: Button
     private lateinit var btnMapBack: TextView
     private lateinit var btnMapVoiceToggle: TextView
     private lateinit var btnMapThemeToggle: TextView
     private lateinit var btnMapRecenter: TextView
+    private lateinit var btnMapFuelPopup: TextView
     private lateinit var tvRoadLimitBadge: TextView
 
     private lateinit var tvSideCorridorStatus: TextView
@@ -155,6 +166,7 @@ class MainActivity : AppCompatActivity() {
 
     private var vehicleMarker: Marker? = null
     private var destinationMarker: Marker? = null
+    private var waypointMarker: Marker? = null
     private var routePolyline: Polyline? = null
     private val corridorOverlays = mutableListOf<Polyline>()
     private val corridorMarkers = mutableListOf<Marker>()
@@ -166,10 +178,12 @@ class MainActivity : AppCompatActivity() {
     private var lastGaugeRenderKey = ""
     private var currentVehicleLocation: Location? = null
 
-    // Aktif Navigasyon Durumu
+    // Aktif Navigasyon ve Ara Durak Durumu
     private var isNavigatingActive = false
     private var activeDestinationPoint: GeoPoint? = null
     private var activeDestinationTitle: String = ""
+    private var activeWaypointPoint: GeoPoint? = null
+    private var activeWaypointTitle: String = ""
     private var navSteps: List<NavStep> = emptyList()
     private var currentStepIndex = 0
     private var spokenStep200mIndex = -1
@@ -339,7 +353,7 @@ class MainActivity : AppCompatActivity() {
         if (!osmTiles.exists()) osmTiles.mkdirs()
         osmConfig.osmdroidBasePath = osmBase
         osmConfig.osmdroidTileCache = osmTiles
-        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/4.0"
+        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/5.0"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -413,10 +427,12 @@ class MainActivity : AppCompatActivity() {
         tvNavInstruction = findViewById(R.id.tvNavInstruction)
         tvNavSummary = findViewById(R.id.tvNavSummary)
         btnStartNavigation = findViewById(R.id.btnStartNavigation)
+        btnSkipWaypoint = findViewById(R.id.btnSkipWaypoint)
         btnMapBack = findViewById(R.id.btnMapBack)
         btnMapVoiceToggle = findViewById(R.id.btnMapVoiceToggle)
         btnMapThemeToggle = findViewById(R.id.btnMapThemeToggle)
         btnMapRecenter = findViewById(R.id.btnMapRecenter)
+        btnMapFuelPopup = findViewById(R.id.btnMapFuelPopup)
         tvRoadLimitBadge = findViewById(R.id.tvRoadLimitBadge)
 
         tvSideCorridorStatus = findViewById(R.id.tvSideCorridorStatus)
@@ -515,12 +531,14 @@ class MainActivity : AppCompatActivity() {
         val eventsReceiver = object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
                 hideKeyboard()
+                clearFuelWaypointOnly()
                 startNavigationToPoint(p, "Seçilen Konum")
                 return true
             }
 
             override fun longPressHelper(p: GeoPoint): Boolean {
                 hideKeyboard()
+                clearFuelWaypointOnly()
                 startNavigationToPoint(p, "İşaretlenen Hedef")
                 return true
             }
@@ -530,7 +548,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyMapThemeFilter() {
         if (isNightMapMode) {
-            // Yüksek kontrastlı koyu lacivert-antrasit gece harita filtresi (yolları ve beyaz yazıları net çıkarır)
             val nightMatrix = ColorMatrix(
                 floatArrayOf(
                     -1.15f, 0f, 0f, 0f, 305f,
@@ -622,11 +639,35 @@ class MainActivity : AppCompatActivity() {
         return BitmapDrawable(resources, bitmap)
     }
 
-    /**
-     * Yönlü EDS Kamera Üçgen İkonu:
-     * isEntry = true -> Kırmızı çerçeveli radar giriş uyarı üçgeni
-     * isEntry = false -> Yeşil çerçeveli koridor çıkış üçgeni
-     */
+    private fun createFuelStationDrawable(): BitmapDrawable {
+        val size = 104
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val cx = size / 2f
+        val cy = size / 2f
+
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#0B1221")
+            style = Paint.Style.FILL
+        }
+        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#FACC15")
+            style = Paint.Style.STROKE
+            strokeWidth = 6f
+        }
+        canvas.drawCircle(cx, cy, 38f, bgPaint)
+        canvas.drawCircle(cx, cy, 38f, ringPaint)
+
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#FACC15")
+            textSize = 26f
+            typeface = Typeface.DEFAULT_BOLD
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText("LPG", cx, cy + 9f, textPaint)
+        return BitmapDrawable(resources, bitmap)
+    }
+
     private fun createEdsTriangleDrawable(isEntry: Boolean): BitmapDrawable {
         val size = 116
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -645,7 +686,6 @@ class MainActivity : AppCompatActivity() {
             close()
         }
 
-        // Dış beyaz hale (gece haritasında keskin ayrım için)
         val outerHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             style = Paint.Style.STROKE
@@ -654,14 +694,12 @@ class MainActivity : AppCompatActivity() {
         }
         canvas.drawPath(triPath, outerHaloPaint)
 
-        // İç beyaz dolgu
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             style = Paint.Style.FILL
         }
         canvas.drawPath(triPath, fillPaint)
 
-        // Kırmızı (Giriş) veya Yeşil (Çıkış) üçgen çerçeve
         val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = if (isEntry) Color.parseColor("#DC2626") else Color.parseColor("#10B981")
             style = Paint.Style.STROKE
@@ -670,14 +708,12 @@ class MainActivity : AppCompatActivity() {
         }
         canvas.drawPath(triPath, framePaint)
 
-        // Merkez kamera gövdesi ve radar dalgaları
         val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#0F172A")
             style = Paint.Style.FILL
         }
 
         if (isEntry) {
-            // Kamera gövdesi + mercek + radar yayları
             canvas.drawRoundRect(RectF(cx - 16f, 58f, cx + 6f, 74f), 3f, 3f, iconPaint)
             canvas.drawCircle(cx + 9f, 66f, 5f, iconPaint)
             canvas.drawRect(cx - 8f, 74f, cx - 3f, 84f, iconPaint)
@@ -690,7 +726,6 @@ class MainActivity : AppCompatActivity() {
             canvas.drawArc(RectF(cx + 8f, 56f, cx + 22f, 76f), -50f, 100f, false, wavePaint)
             canvas.drawArc(RectF(cx + 12f, 52f, cx + 28f, 80f), -50f, 100f, false, wavePaint)
         } else {
-            // Çıkış işareti: Ok + bitiş çizgisi
             val exitArrow = Path().apply {
                 moveTo(cx, 50f)
                 lineTo(cx + 12f, 64f)
@@ -822,7 +857,6 @@ class MainActivity : AppCompatActivity() {
 
             val limitKmh = c.limits[TrackingService.currentVehicleType] ?: 82
 
-            // Giriş Noktası: Kırmızı Üçgen Radar İkonu
             val startMarker = Marker(mapView).apply {
                 position = startPt
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
@@ -833,7 +867,6 @@ class MainActivity : AppCompatActivity() {
             mapView.overlays.add(startMarker)
             corridorMarkers.add(startMarker)
 
-            // Çıkış Noktası: Yeşil Üçgen Çıkış İkonu
             val endMarker = Marker(mapView).apply {
                 position = endPt
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
@@ -1101,6 +1134,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             builder.setItems(labels.toTypedArray()) { _, which ->
                 val (title, pt) = points[which]
+                clearFuelWaypointOnly()
                 switchScreen(viewMapCockpit)
                 startNavigationToPoint(pt, title)
             }
@@ -1161,7 +1195,7 @@ class MainActivity : AppCompatActivity() {
         container.addView(cbNight)
 
         AlertDialog.Builder(this)
-            .setTitle("KAUpilot Tercihleri")
+            .setTitle("KAUpilot Tercihler")
             .setView(container)
             .setPositiveButton("KAYDET") { _, _ ->
                 val newMargin = etMargin.text.toString().toIntOrNull()?.coerceIn(0, 15) ?: 4
@@ -1186,15 +1220,21 @@ class MainActivity : AppCompatActivity() {
                 startService(intent)
                 Toast.makeText(this, "Tercihler kaydedildi (-$newMargin km/s pay)", Toast.LENGTH_SHORT).show()
             }
+            .setNeutralButton("🔊 Sesi Test Et") { _, _ ->
+                prefs.edit().putBoolean(TrackingService.KEY_VOICE_ENABLED, true).apply()
+                updateVoiceIconUI()
+                sendSpeakToService("EDS hız koridoruna girdin gardaşım. Sesli uyarı sistemi sorunsuz çalışıyor.")
+                Toast.makeText(this, "Test anonsu gönderildi...", Toast.LENGTH_SHORT).show()
+            }
             .setNegativeButton("İptal", null)
             .show()
     }
 
     // =========================================================================
-    // YAKINDAKİ AKARYAKIT / LPG İSTASYONLARINI BULMA (OVERPASS API)
+    // AKARYAKIT / LPG POP-UP LİSTESİ VE ROTAYA ARA DURAK EKLEME
     // =========================================================================
 
-    private fun findNearbyFuelStations() {
+    private fun openFuelStationsPopup() {
         switchScreen(viewMapCockpit)
         if (!isNetworkAvailable()) {
             Toast.makeText(this, "İstasyon aramak için internet bağlantısı gerekli.", Toast.LENGTH_SHORT).show()
@@ -1205,74 +1245,164 @@ class MainActivity : AppCompatActivity() {
         val lat = originLoc?.latitude ?: mapView.mapCenter.latitude
         val lon = originLoc?.longitude ?: mapView.mapCenter.longitude
 
-        Toast.makeText(this, "Yakındaki akaryakıt / LPG istasyonları taranıyor...", Toast.LENGTH_SHORT).show()
+        btnMapFuelPopup.isEnabled = false
+        btnMapFuelPopup.text = "⛽ Taranıyor..."
 
         Thread {
-            try {
-                val query = "[out:json][timeout:10];node(around:5000,$lat,$lon)[amenity=fuel];out body 15;"
-                val encoded = URLEncoder.encode(query, "UTF-8")
-                val url = URL("https://overpass-api.de/api/interpreter?data=$encoded")
-                val conn = (url.openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/4.0")
-                    connectTimeout = 9000
-                    readTimeout = 9000
-                }
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
-                val elements = JSONObject(body).getJSONArray("elements")
+            val servers = listOf(
+                "[https://overpass-api.de/api/interpreter](https://overpass-api.de/api/interpreter)",
+                "[https://overpass.kumi.systems/api/interpreter](https://overpass.kumi.systems/api/interpreter)"
+            )
+            var foundStations: List<FuelStation> = emptyList()
 
-                runOnUiThread {
-                    stationMarkers.forEach { mapView.overlays.remove(it) }
-                    stationMarkers.clear()
-
-                    if (elements.length() == 0) {
-                        Toast.makeText(this, "5 km çevrede kayıtlı istasyon bulunamadı.", Toast.LENGTH_SHORT).show()
-                        return@runOnUiThread
+            for (serverUrl in servers) {
+                try {
+                    val query = "[out:json][timeout:12];nwr(around:7000,$lat,$lon)[amenity=fuel];out center 25;"
+                    val encoded = URLEncoder.encode(query, "UTF-8")
+                    val url = URL("$serverUrl?data=$encoded")
+                    val conn = (url.openConnection() as HttpURLConnection).apply {
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.0")
+                        connectTimeout = 9000
+                        readTimeout = 9000
                     }
+                    if (conn.responseCode != 200) continue
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val elements = JSONObject(body).getJSONArray("elements")
 
+                    val rawList = mutableListOf<FuelStation>()
                     for (i in 0 until elements.length()) {
                         val el = elements.getJSONObject(i)
-                        val sLat = el.getDouble("lat")
-                        val sLon = el.getDouble("lon")
-                        val tags = el.optJSONObject("tags")
-                        val name = tags?.optString("name", "")?.ifEmpty {
-                            tags.optString("brand", "Akaryakıt / LPG İstasyonu")
-                        } ?: "Akaryakıt / LPG İstasyonu"
-                        val hasLpg = tags?.optString("fuel:lpg", "") == "yes"
-                        val label = if (hasLpg) "$name (LPG Mevcut)" else name
-
-                        val pt = GeoPoint(sLat, sLon)
-                        val m = Marker(mapView).apply {
-                            position = pt
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                            title = "⛽ $label"
-                            snippet = "Rota çizmek için tekrar dokunun"
-                            setOnMarkerClickListener { marker, _ ->
-                                marker.showInfoWindow()
-                                startNavigationToPoint(pt, label)
-                                true
-                            }
+                        val sLat: Double
+                        val sLon: Double
+                        if (el.has("lat") && el.has("lon")) {
+                            sLat = el.getDouble("lat")
+                            sLon = el.getDouble("lon")
+                        } else if (el.has("center")) {
+                            val center = el.getJSONObject("center")
+                            sLat = center.getDouble("lat")
+                            sLon = center.getDouble("lon")
+                        } else {
+                            continue
                         }
-                        mapView.overlays.add(m)
-                        stationMarkers.add(m)
+
+                        val tags = el.optJSONObject("tags")
+                        val brand = tags?.optString("brand", "") ?: ""
+                        val rawName = tags?.optString("name", "") ?: ""
+                        val displayName = when {
+                            rawName.isNotBlank() -> rawName
+                            brand.isNotBlank() -> brand
+                            else -> "Akaryakıt İstasyonu"
+                        }
+                        val hasLpg = tags?.optString("fuel:lpg", "") == "yes"
+
+                        val distArr = FloatArray(1)
+                        Location.distanceBetween(lat, lon, sLat, sLon, distArr)
+                        val distKm = distArr[0] / 1000.0
+
+                        // Aynı istasyonun hem nokta hem bina kaydı varsa tekrarını engelle
+                        val isDuplicate = rawList.any { existing ->
+                            val dupArr = FloatArray(1)
+                            Location.distanceBetween(existing.lat, existing.lon, sLat, sLon, dupArr)
+                            dupArr[0] < 70f
+                        }
+                        if (!isDuplicate) {
+                            rawList.add(FuelStation(displayName, sLat, sLon, distKm, hasLpg))
+                        }
                     }
 
-                    autoFollowCamera = false
-                    mapView.mapOrientation = 0f
-                    mapView.controller.setZoom(14.0)
-                    mapView.controller.animateTo(GeoPoint(lat, lon))
-                    mapView.invalidate()
-                    Toast.makeText(
-                        this,
-                        "${elements.length()} istasyon haritada işaretlendi. Rota için birine dokunun.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            } catch (_: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this, "İstasyon verisi şu an alınamadı.", Toast.LENGTH_SHORT).show()
+                    if (rawList.isNotEmpty()) {
+                        foundStations = rawList.sortedBy { it.distanceKm }.take(12)
+                        break
+                    }
+                } catch (_: Exception) {
                 }
             }
+
+            runOnUiThread {
+                btnMapFuelPopup.isEnabled = true
+                btnMapFuelPopup.text = "⛽ Yakıt"
+
+                if (foundStations.isEmpty()) {
+                    Toast.makeText(this, "7 km çevrede kayıtlı istasyon bulunamadı.", Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+
+                // Haritaya istasyon ikonlarını yerleştir
+                stationMarkers.forEach { mapView.overlays.remove(it) }
+                stationMarkers.clear()
+                val stationIcon = createFuelStationDrawable()
+
+                for (st in foundStations) {
+                    val pt = GeoPoint(st.lat, st.lon)
+                    val lpgTag = if (st.hasLpg) " • LPG Mevcut" else ""
+                    val m = Marker(mapView).apply {
+                        position = pt
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        icon = stationIcon
+                        title = "⛽ ${st.name}"
+                        snippet = String.format(Locale.US, "%.1f km%s", st.distanceKm, lpgTag)
+                    }
+                    mapView.overlays.add(m)
+                    stationMarkers.add(m)
+                }
+                mapView.invalidate()
+
+                // Pop-up seçim penceresini aç
+                val items = foundStations.map { st ->
+                    val lpgText = if (st.hasLpg) " — LPG Mevcut" else ""
+                    String.format(Locale.US, "⛽  %.1f km  •  %s%s", st.distanceKm, st.name, lpgText)
+                }.toTypedArray()
+
+                val dialogTitle = if (activeDestinationPoint != null) {
+                    "Rotaya Yakıt Durağı Ekle (Hedef: $activeDestinationTitle)"
+                } else {
+                    "En Yakın Akaryakıt / LPG İstasyonları"
+                }
+
+                AlertDialog.Builder(this)
+                    .setTitle(dialogTitle)
+                    .setItems(items) { _, which ->
+                        val chosen = foundStations[which]
+                        if (activeDestinationPoint != null) {
+                            addFuelWaypointToRoute(chosen)
+                        } else {
+                            clearFuelWaypointOnly()
+                            startNavigationToPoint(GeoPoint(chosen.lat, chosen.lon), chosen.name)
+                        }
+                    }
+                    .setNegativeButton("Kapat", null)
+                    .show()
+            }
         }.start()
+    }
+
+    private fun addFuelWaypointToRoute(station: FuelStation) {
+        val mainDest = activeDestinationPoint ?: return
+        val wpPoint = GeoPoint(station.lat, station.lon)
+        activeWaypointPoint = wpPoint
+        activeWaypointTitle = station.name
+
+        waypointMarker?.let { mapView.overlays.remove(it) }
+        waypointMarker = Marker(mapView).apply {
+            position = wpPoint
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+            icon = createFuelStationDrawable()
+            title = "⛽ Ara Durak: ${station.name}"
+            snippet = "Sonraki Hedef: $activeDestinationTitle"
+        }
+        mapView.overlays.add(waypointMarker)
+        btnSkipWaypoint.visibility = View.VISIBLE
+
+        sendSpeakToService("${station.name} istasyonu ara durak olarak rotaya eklendi.")
+        recalculateRouteWithOptionalWaypoint(wpPoint, mainDest)
+    }
+
+    private fun clearFuelWaypointOnly() {
+        activeWaypointPoint = null
+        activeWaypointTitle = ""
+        waypointMarker?.let { mapView.overlays.remove(it) }
+        waypointMarker = null
+        btnSkipWaypoint.visibility = View.GONE
     }
 
     // =========================================================================
@@ -1294,6 +1424,7 @@ class MainActivity : AppCompatActivity() {
         btnSearchRoute.isEnabled = false
         layoutNavBanner.visibility = View.VISIBLE
         btnStartNavigation.visibility = View.GONE
+        btnSkipWaypoint.visibility = View.GONE
         tvNavInstruction.text = "Hedef aranıyor: $query..."
         tvNavSummary.text = "Lütfen bekleyin..."
 
@@ -1304,9 +1435,9 @@ class MainActivity : AppCompatActivity() {
 
             try {
                 val encoded = URLEncoder.encode(query, "UTF-8")
-                val url = URL("https://photon.komoot.io/api/?q=$encoded&limit=1")
+                val url = URL("[https://photon.komoot.io/api/?q=$encoded&limit=1](https://photon.komoot.io/api/?q=$encoded&limit=1)")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/4.0")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.0")
                     connectTimeout = 7000
                     readTimeout = 7000
                 }
@@ -1346,6 +1477,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 btnSearchRoute.isEnabled = true
                 if (foundPoint != null) {
+                    clearFuelWaypointOnly()
                     startNavigationToPoint(foundPoint, foundLabel)
                 } else {
                     layoutNavBanner.visibility = View.GONE
@@ -1357,24 +1489,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startNavigationToPoint(destPoint: GeoPoint, destTitle: String) {
-        val originLoc = TrackingService.lastLocation ?: currentVehicleLocation
-        val startLat = originLoc?.latitude ?: mapView.mapCenter.latitude
-        val startLon = originLoc?.longitude ?: mapView.mapCenter.longitude
-        val startPt = GeoPoint(startLat, startLon)
-
         isNavigatingActive = false
         activeDestinationPoint = destPoint
         activeDestinationTitle = destTitle
-        navSteps = emptyList()
-        currentStepIndex = 0
-        spokenStep200mIndex = -1
-        spokenStep50mIndex = -1
-
-        layoutNavBanner.visibility = View.VISIBLE
-        btnClearRoute.visibility = View.VISIBLE
-        btnStartNavigation.visibility = View.GONE
-        tvNavInstruction.text = "Rota hesaplanıyor: $destTitle"
-        tvNavSummary.text = "Yol tarifi alınıyor..."
 
         destinationMarker?.let { mapView.overlays.remove(it) }
         destinationMarker = Marker(mapView).apply {
@@ -1384,9 +1501,38 @@ class MainActivity : AppCompatActivity() {
         }
         mapView.overlays.add(destinationMarker)
 
+        recalculateRouteWithOptionalWaypoint(activeWaypointPoint, destPoint)
+    }
+
+    private fun recalculateRouteWithOptionalWaypoint(waypoint: GeoPoint?, destPoint: GeoPoint) {
+        val originLoc = TrackingService.lastLocation ?: currentVehicleLocation
+        val startLat = originLoc?.latitude ?: mapView.mapCenter.latitude
+        val startLon = originLoc?.longitude ?: mapView.mapCenter.longitude
+        val startPt = GeoPoint(startLat, startLon)
+
+        navSteps = emptyList()
+        currentStepIndex = 0
+        spokenStep200mIndex = -1
+        spokenStep50mIndex = -1
+
+        layoutNavBanner.visibility = View.VISIBLE
+        btnClearRoute.visibility = View.VISIBLE
+        if (!isNavigatingActive) {
+            btnStartNavigation.visibility = View.GONE
+        }
+
+        val routeHeaderTitle = if (waypoint != null) {
+            "$activeWaypointTitle → $activeDestinationTitle"
+        } else {
+            activeDestinationTitle
+        }
+        tvNavInstruction.text = "Rota hesaplanıyor: $routeHeaderTitle"
+        tvNavSummary.text = "Yol tarifi alınıyor..."
+
         routePolyline?.let { mapView.overlays.remove(it) }
+        val previewPts = if (waypoint != null) listOf(startPt, waypoint, destPoint) else listOf(startPt, destPoint)
         routePolyline = Polyline(mapView).apply {
-            setPoints(listOf(startPt, destPoint))
+            setPoints(previewPts)
             outlinePaint.color = Color.argb(150, 250, 204, 21)
             outlinePaint.strokeWidth = 10f
         }
@@ -1395,25 +1541,34 @@ class MainActivity : AppCompatActivity() {
 
         Thread {
             val servers = listOf(
-                "https://router.project-osrm.org/route/v1/driving",
-                "https://routing.openstreetmap.de/routed-car/route/v1/driving"
+                "[https://router.project-osrm.org/route/v1/driving](https://router.project-osrm.org/route/v1/driving)",
+                "[https://routing.openstreetmap.de/routed-car/route/v1/driving](https://routing.openstreetmap.de/routed-car/route/v1/driving)"
             )
             var lastErrorMsg = "Rota sunucusu yanıt vermedi"
             var success = false
 
+            val coordPath = if (waypoint != null) {
+                String.format(
+                    Locale.US,
+                    "%.6f,%.6f;%.6f,%.6f;%.6f,%.6f",
+                    startLon, startLat,
+                    waypoint.longitude, waypoint.latitude,
+                    destPoint.longitude, destPoint.latitude
+                )
+            } else {
+                String.format(
+                    Locale.US,
+                    "%.6f,%.6f;%.6f,%.6f",
+                    startLon, startLat,
+                    destPoint.longitude, destPoint.latitude
+                )
+            }
+
             for (baseUrl in servers) {
                 try {
-                    val urlStr = String.format(
-                        Locale.US,
-                        "%s/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson&steps=true",
-                        baseUrl,
-                        startLon,
-                        startLat,
-                        destPoint.longitude,
-                        destPoint.latitude
-                    )
+                    val urlStr = "$baseUrl/$coordPath?overview=full&geometries=geojson&steps=true"
                     val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/4.0")
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/5.0")
                         connectTimeout = 7000
                         readTimeout = 7000
                     }
@@ -1440,17 +1595,18 @@ class MainActivity : AppCompatActivity() {
 
                     val parsedSteps = mutableListOf<NavStep>()
                     val legs = route.optJSONArray("legs")
-                    if (legs != null && legs.length() > 0) {
-                        val steps = legs.getJSONObject(0).optJSONArray("steps")
-                        if (steps != null) {
+                    if (legs != null) {
+                        for (l in 0 until legs.length()) {
+                            val steps = legs.getJSONObject(l).optJSONArray("steps") ?: continue
                             for (s in 0 until steps.length()) {
                                 val stepObj = steps.getJSONObject(s)
                                 val maneuver = stepObj.optJSONObject("maneuver") ?: continue
                                 val locArr = maneuver.optJSONArray("location") ?: continue
                                 val mType = maneuver.optString("type", "")
                                 val modifier = maneuver.optString("modifier", "")
-                                val roadName = stepObj.optString("name", "").ifEmpty { destTitle }
+                                val roadName = stepObj.optString("name", "").ifEmpty { routeHeaderTitle }
                                 val turnTr = when {
+                                    mType == "arrive" && l < legs.length() - 1 -> "Yakıt durağına ulaştınız"
                                     mType == "arrive" -> "Hedefe ulaştınız"
                                     mType == "roundabout" || mType == "rotary" -> "Kavşaktan çıkın"
                                     modifier.contains("left") -> "Sola dönün"
@@ -1482,23 +1638,32 @@ class MainActivity : AppCompatActivity() {
                         }
                         mapView.overlays.add(0, routePolyline)
 
-                        tvNavInstruction.text = "Rota Hazır: $destTitle"
+                        tvNavInstruction.text = if (isNavigatingActive) {
+                            parsedSteps.getOrNull(currentStepIndex)?.let { "${it.instructionTr} (${it.roadName})" }
+                                ?: "Rota Güncellendi: $routeHeaderTitle"
+                        } else {
+                            "Rota Hazır: $routeHeaderTitle"
+                        }
                         tvNavSummary.text = String.format(
                             Locale.US,
                             "Toplam: %.1f km • Tahmini: %d dk",
                             distKm,
                             durationMin
                         )
-                        btnStartNavigation.visibility = View.VISIBLE
 
-                        autoFollowCamera = false
-                        mapView.mapOrientation = 0f
-                        mapView.post {
-                            try {
-                                val box = BoundingBox.fromGeoPointsSafe(points)
-                                mapView.zoomToBoundingBox(box, true, 120)
-                            } catch (_: Exception) {
+                        if (!isNavigatingActive) {
+                            btnStartNavigation.visibility = View.VISIBLE
+                            autoFollowCamera = false
+                            mapView.mapOrientation = 0f
+                            mapView.post {
+                                try {
+                                    val box = BoundingBox.fromGeoPointsSafe(points)
+                                    mapView.zoomToBoundingBox(box, true, 120)
+                                } catch (_: Exception) {
+                                }
                             }
+                        } else {
+                            autoFollowCamera = true
                         }
                         mapView.invalidate()
                     }
@@ -1513,7 +1678,9 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     tvNavInstruction.text = "Yol tarifi alınamadı ($lastErrorMsg)"
                     tvNavSummary.text = "Kuş uçuşu hedef işaretlendi"
-                    btnStartNavigation.visibility = View.VISIBLE
+                    if (!isNavigatingActive) {
+                        btnStartNavigation.visibility = View.VISIBLE
+                    }
                 }
             }
         }.start()
@@ -1538,11 +1705,16 @@ class MainActivity : AppCompatActivity() {
             mapView.controller.setZoom(17.5)
         }
 
+        val targetName = if (activeWaypointPoint != null) {
+            "$activeWaypointTitle üzerinden $activeDestinationTitle"
+        } else {
+            activeDestinationTitle
+        }
         val firstTurn = navSteps.getOrNull(currentStepIndex)
         val speakText = if (firstTurn != null) {
-            "$activeDestinationTitle rotası başlatıldı. İlk yönlendirme: ${firstTurn.instructionTr}."
+            "$targetName rotası başlatıldı. İlk yönlendirme: ${firstTurn.instructionTr}."
         } else {
-            "$activeDestinationTitle için navigasyon başlatıldı."
+            "$targetName için navigasyon başlatıldı."
         }
         sendSpeakToService(speakText)
         Toast.makeText(this, "Navigasyon başlatıldı!", Toast.LENGTH_SHORT).show()
@@ -1552,14 +1724,29 @@ class MainActivity : AppCompatActivity() {
         if (!isNavigatingActive) return
         val dest = activeDestinationPoint ?: return
 
+        // Önce aktif bir yakıt ara durağı varsa onun kontrolünü yap
+        val wp = activeWaypointPoint
+        if (wp != null) {
+            val wpArr = FloatArray(1)
+            Location.distanceBetween(loc.latitude, loc.longitude, wp.latitude, wp.longitude, wpArr)
+            val distToWp = wpArr[0]
+            if (distToWp <= 50f) {
+                val reachedName = activeWaypointTitle
+                clearFuelWaypointOnly()
+                sendSpeakToService("$reachedName durağına ulaştınız. Ana hedefiniz $activeDestinationTitle rotasına devam ediliyor.")
+                recalculateRouteWithOptionalWaypoint(null, dest)
+                return
+            }
+        }
+
         val results = FloatArray(1)
         Location.distanceBetween(loc.latitude, loc.longitude, dest.latitude, dest.longitude, results)
         val remainingMetersToDest = results[0]
 
-        if (remainingMetersToDest <= 45f) {
+        if (wp == null && remainingMetersToDest <= 45f) {
             tvNavInstruction.text = "Hedefe Ulaştınız: $activeDestinationTitle"
             tvNavSummary.text = "Varış tamamlandı"
-            sendSpeakToService("Hedefinize ulaştınız. Geçmiş olsun.")
+            sendSpeakToService("Hedefinize ulaştınız gardaşım. Geçmiş olsun.")
             isNavigatingActive = false
             return
         }
@@ -1587,12 +1774,11 @@ class MainActivity : AppCompatActivity() {
         val remKm = remainingMetersToDest / 1000.0
         val speedForEta = if (loc.hasSpeed() && loc.speed > 5f) (loc.speed * 3.6) else 75.0
         val estMinutes = ((remKm / speedForEta) * 60.0).toInt().coerceAtLeast(1)
-        tvNavSummary.text = String.format(
-            Locale.US,
-            "Kalan: %.1f km • Tahmini: %d dk",
-            remKm,
-            estMinutes
-        )
+        tvNavSummary.text = if (wp != null) {
+            "⛽ Ara Durak: $activeWaypointTitle • Hedef: $activeDestinationTitle"
+        } else {
+            String.format(Locale.US, "Kalan: %.1f km • Tahmini: %d dk", remKm, estMinutes)
+        }
     }
 
     private fun sendSpeakToService(text: String) {
@@ -1606,6 +1792,8 @@ class MainActivity : AppCompatActivity() {
     private fun clearNavigationRoute() {
         isNavigatingActive = false
         activeDestinationPoint = null
+        activeDestinationTitle = ""
+        clearFuelWaypointOnly()
         navSteps = emptyList()
         routePolyline?.let { mapView.overlays.remove(it) }
         routePolyline = null
@@ -1677,7 +1865,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         cardFindStation.setOnClickListener {
-            findNearbyFuelStations()
+            openFuelStationsPopup()
         }
 
         itemFreeDrive.setOnClickListener {
@@ -1715,6 +1903,9 @@ class MainActivity : AppCompatActivity() {
             val next = !prefs.getBoolean(TrackingService.KEY_VOICE_ENABLED, true)
             prefs.edit().putBoolean(TrackingService.KEY_VOICE_ENABLED, next).apply()
             updateVoiceIconUI()
+            if (next) {
+                sendSpeakToService("Sesli uyarılar açıldı gardaşım.")
+            }
             Toast.makeText(this, if (next) "Sesli uyarılar açıldı" else "Sesli uyarılar kapatıldı", Toast.LENGTH_SHORT).show()
         }
 
@@ -1734,6 +1925,17 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(this, "GPS konumu bekleniyor...", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        btnMapFuelPopup.setOnClickListener {
+            openFuelStationsPopup()
+        }
+
+        btnSkipWaypoint.setOnClickListener {
+            val dest = activeDestinationPoint ?: return@setOnClickListener
+            clearFuelWaypointOnly()
+            sendSpeakToService("Yakıt durağı atlandı, ana hedefiniz $activeDestinationTitle rotasına devam ediliyor.")
+            recalculateRouteWithOptionalWaypoint(null, dest)
         }
 
         btnSearchRoute.setOnClickListener {
