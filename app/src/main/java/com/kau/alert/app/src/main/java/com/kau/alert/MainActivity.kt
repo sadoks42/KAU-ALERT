@@ -13,7 +13,10 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.drawable.BitmapDrawable
+import android.location.Geocoder
 import android.location.Location
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
@@ -45,12 +48,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -187,11 +192,20 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Configuration.getInstance().load(
+
+        // Android 11+ uyumlu önbellek klasörünü harita yüklenmeden önce ayarla
+        val osmConfig = Configuration.getInstance()
+        osmConfig.load(
             applicationContext,
             getSharedPreferences("osmdroid_prefs", Context.MODE_PRIVATE)
         )
-        Configuration.getInstance().userAgentValue = packageName
+        val osmBase = File(cacheDir, "osmdroid")
+        if (!osmBase.exists()) osmBase.mkdirs()
+        val osmTiles = File(osmBase, "tiles")
+        if (!osmTiles.exists()) osmTiles.mkdirs()
+        osmConfig.osmdroidBasePath = osmBase
+        osmConfig.osmdroidTileCache = osmTiles
+        osmConfig.userAgentValue = "KAUAlertApp/2.0 (Android)"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -202,6 +216,10 @@ class MainActivity : AppCompatActivity() {
         setupClickListeners()
         drawCorridorsOnMap()
         updateToggleButtonUI()
+
+        if (checkSelfPermission(Manifest.permission.INTERNET) != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, "Manifest dosyasında INTERNET izni eksik!", Toast.LENGTH_LONG).show()
+        }
 
         if (hasFineLocation()) {
             startPreviewLocationUpdates()
@@ -250,13 +268,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupMap() {
-        mapView.setTileSource(TileSourceFactory.MAPNIK)
+        // Hızlı ve mobil engel koymayan CartoDB Voyager yol haritası kaynağı
+        val cartoVoyager = object : OnlineTileSourceBase(
+            "CartoVoyager",
+            0,
+            19,
+            256,
+            ".png",
+            arrayOf(
+                "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
+                "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
+                "https://c.basemaps.cartocdn.com/rastertiles/voyager/"
+            )
+        ) {
+            override fun getTileURLString(pMapTileIndex: Long): String {
+                val z = MapTileIndex.getZoom(pMapTileIndex)
+                val x = MapTileIndex.getX(pMapTileIndex)
+                val y = MapTileIndex.getY(pMapTileIndex)
+                return "${getBaseUrl()}$z/$x/$y${imageFilenameEnding()}"
+            }
+        }
+
+        mapView.setTileSource(cartoVoyager)
+        mapView.setUseDataConnection(true)
         mapView.setMultiTouchControls(true)
         mapView.controller.setZoom(15.5)
-        // Varsayılan başlangıç merkezi: Konya Yeni İstanbul Cad.
         mapView.controller.setCenter(GeoPoint(37.962944, 32.514722))
 
-        // Kullanıcı haritayı parmağıyla kaydırırsa otomatik kamera kilidini gevşet
         mapView.setOnTouchListener { _, event ->
             if (event.action == MotionEvent.ACTION_MOVE) {
                 autoFollowCamera = false
@@ -264,7 +302,6 @@ class MainActivity : AppCompatActivity() {
             false
         }
 
-        // Haritada bir noktaya dokunulduğunda rota çiz
         val eventsReceiver = object : MapEventsReceiver {
             override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
                 hideKeyboard()
@@ -281,6 +318,13 @@ class MainActivity : AppCompatActivity() {
         mapView.overlays.add(MapEventsOverlay(eventsReceiver))
     }
 
+    private fun isNetworkAvailable(): Boolean {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
     private fun createNavigationArrowDrawable(): BitmapDrawable {
         val size = 112
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
@@ -288,14 +332,12 @@ class MainActivity : AppCompatActivity() {
         val cx = size / 2f
         val cy = size / 2f
 
-        // Dış parlama / gölge halkası
         val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(70, 0, 230, 118)
+            color = Color.argb(80, 2, 132, 199)
             style = Paint.Style.FILL
         }
         canvas.drawCircle(cx, cy, 46f, haloPaint)
 
-        // Navigasyon oku şekli (yukarı bakan keskin üçgen)
         val arrowPath = Path().apply {
             moveTo(cx, 16f)
             lineTo(cx + 30f, size - 22f)
@@ -305,7 +347,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#00E5FF")
+            color = Color.parseColor("#0284C7")
             style = Paint.Style.FILL
         }
         val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -410,14 +452,14 @@ class MainActivity : AppCompatActivity() {
             val isThisActive = (c.id == activeId)
             val lineColor = when {
                 isThisActive && isDanger -> Color.parseColor("#FF1744")
-                isThisActive -> Color.parseColor("#00E676")
-                else -> Color.argb(170, 255, 193, 7)
+                isThisActive -> Color.parseColor("#00C853")
+                else -> Color.argb(200, 245, 158, 11)
             }
 
             val line = Polyline(mapView).apply {
                 setPoints(listOf(startPt, endPt))
                 outlinePaint.color = lineColor
-                outlinePaint.strokeWidth = if (isThisActive) 16f else 10f
+                outlinePaint.strokeWidth = if (isThisActive) 16f else 11f
                 title = "${c.name} (${c.distanceKm} km)"
             }
             mapView.overlays.add(0, line)
@@ -464,43 +506,79 @@ class MainActivity : AppCompatActivity() {
         previewLocationCallback = null
     }
 
+    @Suppress("DEPRECATION")
     private fun searchDestinationAndRoute(query: String) {
-        if (query.isBlank()) return
+        if (query.isBlank()) {
+            Toast.makeText(this, "Lütfen bir şehir, ilçe veya yer adı yazın.", Toast.LENGTH_SHORT).show()
+            return
+        }
         hideKeyboard()
+        if (!isNetworkAvailable()) {
+            Toast.makeText(this, "Cihazda aktif internet bağlantısı görünmüyor.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        btnSearchRoute.isEnabled = false
         layoutNavBanner.visibility = View.VISIBLE
         tvNavInstruction.text = "Hedef aranıyor: $query..."
         tvNavSummary.text = "Lütfen bekleyin..."
 
         Thread {
+            var foundPoint: GeoPoint? = null
+            var foundLabel = query
+            var lastErr = ""
+
+            // 1. Öncelik: Hızlı Photon OpenStreetMap Arama API'si
             try {
                 val encoded = URLEncoder.encode(query, "UTF-8")
-                val url = URL("https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=1&countrycodes=tr")
+                val url = URL("https://photon.komoot.io/api/?q=$encoded&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUAlertAndroidApp/2.0")
-                    connectTimeout = 8000
-                    readTimeout = 8000
+                    setRequestProperty("User-Agent", "KAUAlertApp/2.0")
+                    connectTimeout = 7000
+                    readTimeout = 7000
                 }
-                val response = conn.inputStream.bufferedReader().use { it.readText() }
-                val arr = JSONArray(response)
-                if (arr.length() == 0) {
-                    runOnUiThread {
-                        layoutNavBanner.visibility = View.GONE
-                        Toast.makeText(this, "Hedef bulunamadı, daha açık yazın.", Toast.LENGTH_SHORT).show()
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val features = JSONObject(body).getJSONArray("features")
+                    if (features.length() > 0) {
+                        val first = features.getJSONObject(0)
+                        val coords = first.getJSONObject("geometry").getJSONArray("coordinates")
+                        val props = first.optJSONObject("properties")
+                        val name = props?.optString("name", "") ?: ""
+                        val city = props?.optString("city", "") ?: props?.optString("state", "") ?: ""
+                        foundLabel = listOf(name, city).filter { it.isNotBlank() }.joinToString(", ").ifEmpty { query }
+                        foundPoint = GeoPoint(coords.getDouble(1), coords.getDouble(0))
                     }
-                    return@Thread
+                } else {
+                    lastErr = "Photon HTTP ${conn.responseCode}"
                 }
-                val first = arr.getJSONObject(0)
-                val destLat = first.getDouble("lat")
-                val destLon = first.getDouble("lon")
-                val displayName = first.optString("display_name", query).split(",").take(2).joinToString(",")
+            } catch (e: Exception) {
+                lastErr = e.message ?: "Arama sunucusu hatası"
+            }
 
-                runOnUiThread {
-                    startNavigationToPoint(GeoPoint(destLat, destLon), displayName)
+            // 2. Yedek: Telefonun yerleşik Google Geocoder servisi
+            if (foundPoint == null && Geocoder.isPresent()) {
+                try {
+                    val geocoder = Geocoder(this, Locale("tr", "TR"))
+                    val results = geocoder.getFromLocationName(query, 1)
+                    if (!results.isNullOrEmpty()) {
+                        val addr = results[0]
+                        foundLabel = addr.featureName ?: addr.locality ?: query
+                        foundPoint = GeoPoint(addr.latitude, addr.longitude)
+                    }
+                } catch (e: Exception) {
+                    lastErr = e.message ?: lastErr
                 }
-            } catch (_: Exception) {
-                runOnUiThread {
+            }
+
+            runOnUiThread {
+                btnSearchRoute.isEnabled = true
+                if (foundPoint != null) {
+                    startNavigationToPoint(foundPoint, foundLabel)
+                } else {
                     layoutNavBanner.visibility = View.GONE
-                    Toast.makeText(this, "Arama sırasında internet bağlantısını kontrol edin.", Toast.LENGTH_SHORT).show()
+                    val detail = if (lastErr.isNotBlank()) " ($lastErr)" else ""
+                    Toast.makeText(this, "Hedef bulunamadı$detail", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -510,11 +588,12 @@ class MainActivity : AppCompatActivity() {
         val originLoc = TrackingService.lastLocation ?: currentVehicleLocation
         val startLat = originLoc?.latitude ?: mapView.mapCenter.latitude
         val startLon = originLoc?.longitude ?: mapView.mapCenter.longitude
+        val startPt = GeoPoint(startLat, startLon)
 
         layoutNavBanner.visibility = View.VISIBLE
         btnClearRoute.visibility = View.VISIBLE
         tvNavInstruction.text = "Rota hesaplanıyor: $destTitle"
-        tvNavSummary.text = "OSRM yol tarifi alınıyor..."
+        tvNavSummary.text = "Yol tarifi alınıyor..."
 
         destinationMarker?.let { mapView.overlays.remove(it) }
         destinationMarker = Marker(mapView).apply {
@@ -524,80 +603,109 @@ class MainActivity : AppCompatActivity() {
         }
         mapView.overlays.add(destinationMarker)
 
+        // Rota cevabı gelene kadar hemen geçici bir yön çizgisi göster
+        routePolyline?.let { mapView.overlays.remove(it) }
+        routePolyline = Polyline(mapView).apply {
+            setPoints(listOf(startPt, destPoint))
+            outlinePaint.color = Color.argb(140, 41, 121, 255)
+            outlinePaint.strokeWidth = 10f
+        }
+        mapView.overlays.add(0, routePolyline)
+        mapView.invalidate()
+
         Thread {
-            try {
-                val urlStr = String.format(
-                    Locale.US,
-                    "https://router.project-osrm.org/route/v1/driving/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson&steps=true",
-                    startLon,
-                    startLat,
-                    destPoint.longitude,
-                    destPoint.latitude
-                )
-                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUAlertAndroidApp/2.0")
-                    connectTimeout = 10000
-                    readTimeout = 10000
-                }
-                val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-                val routes = json.getJSONArray("routes")
-                if (routes.length() == 0) {
-                    runOnUiThread {
-                        tvNavInstruction.text = "Bu noktaya kara yolu rotası bulunamadı."
-                    }
-                    return@Thread
-                }
-                val route = routes.getJSONObject(0)
-                val distKm = route.getDouble("distance") / 1000.0
-                val durationMin = (route.getDouble("duration") / 60.0).toInt().coerceAtLeast(1)
+            val servers = listOf(
+                "https://router.project-osrm.org/route/v1/driving",
+                "https://routing.openstreetmap.de/routed-car/route/v1/driving"
+            )
+            var lastErrorMsg = "Rota sunucusu yanıt vermedi"
+            var success = false
 
-                val coords = route.getJSONObject("geometry").getJSONArray("coordinates")
-                val points = ArrayList<GeoPoint>(coords.length())
-                for (i in 0 until coords.length()) {
-                    val c = coords.getJSONArray(i)
-                    points.add(GeoPoint(c.getDouble(1), c.getDouble(0)))
-                }
-
-                var nextTurnText = "Rotayı takip edin → $destTitle"
-                val legs = route.optJSONArray("legs")
-                if (legs != null && legs.length() > 0) {
-                    val steps = legs.getJSONObject(0).optJSONArray("steps")
-                    if (steps != null && steps.length() > 1) {
-                        val nextStep = steps.getJSONObject(1)
-                        val roadName = nextStep.optString("name", "").ifEmpty { destTitle }
-                        val stepDist = nextStep.optDouble("distance", 0.0).toInt()
-                        val modifier = nextStep.optJSONObject("maneuver")?.optString("modifier", "") ?: ""
-                        val turnTr = when {
-                            modifier.contains("left") -> "Sola dön"
-                            modifier.contains("right") -> "Sağa dön"
-                            modifier.contains("uturn") -> "U dönüşü yap"
-                            else -> "Düz devam et"
-                        }
-                        nextTurnText = "$stepDist m sonra: $turnTr ($roadName)"
-                    }
-                }
-
-                runOnUiThread {
-                    routePolyline?.let { mapView.overlays.remove(it) }
-                    routePolyline = Polyline(mapView).apply {
-                        setPoints(points)
-                        outlinePaint.color = Color.parseColor("#2979FF")
-                        outlinePaint.strokeWidth = 14f
-                    }
-                    mapView.overlays.add(0, routePolyline)
-
-                    tvNavInstruction.text = nextTurnText
-                    tvNavSummary.text = String.format(
+            for (baseUrl in servers) {
+                try {
+                    val urlStr = String.format(
                         Locale.US,
-                        "Kalan Mesafe: %.1f km • Tahmini Süre: %d dk",
-                        distKm,
-                        durationMin
+                        "%s/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson&steps=true",
+                        baseUrl,
+                        startLon,
+                        startLat,
+                        destPoint.longitude,
+                        destPoint.latitude
                     )
-                    mapView.invalidate()
+                    val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                        setRequestProperty("User-Agent", "KAUAlertApp/2.0")
+                        connectTimeout = 7000
+                        readTimeout = 7000
+                    }
+                    if (conn.responseCode != 200) {
+                        lastErrorMsg = "HTTP ${conn.responseCode}"
+                        continue
+                    }
+                    val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                    val routes = json.getJSONArray("routes")
+                    if (routes.length() == 0) {
+                        lastErrorMsg = "Kara yolu bulunamadı"
+                        continue
+                    }
+                    val route = routes.getJSONObject(0)
+                    val distKm = route.getDouble("distance") / 1000.0
+                    val durationMin = (route.getDouble("duration") / 60.0).toInt().coerceAtLeast(1)
+
+                    val coords = route.getJSONObject("geometry").getJSONArray("coordinates")
+                    val points = ArrayList<GeoPoint>(coords.length())
+                    for (i in 0 until coords.length()) {
+                        val c = coords.getJSONArray(i)
+                        points.add(GeoPoint(c.getDouble(1), c.getDouble(0)))
+                    }
+
+                    var nextTurnText = "Rotayı takip edin → $destTitle"
+                    val legs = route.optJSONArray("legs")
+                    if (legs != null && legs.length() > 0) {
+                        val steps = legs.getJSONObject(0).optJSONArray("steps")
+                        if (steps != null && steps.length() > 1) {
+                            val nextStep = steps.getJSONObject(1)
+                            val roadName = nextStep.optString("name", "").ifEmpty { destTitle }
+                            val stepDist = nextStep.optDouble("distance", 0.0).toInt()
+                            val modifier = nextStep.optJSONObject("maneuver")?.optString("modifier", "") ?: ""
+                            val turnTr = when {
+                                modifier.contains("left") -> "Sola dön"
+                                modifier.contains("right") -> "Sağa dön"
+                                modifier.contains("uturn") -> "U dönüşü yap"
+                                else -> "Düz devam et"
+                            }
+                            nextTurnText = "$stepDist m sonra: $turnTr ($roadName)"
+                        }
+                    }
+
+                    runOnUiThread {
+                        routePolyline?.let { mapView.overlays.remove(it) }
+                        routePolyline = Polyline(mapView).apply {
+                            setPoints(points)
+                            outlinePaint.color = Color.parseColor("#2979FF")
+                            outlinePaint.strokeWidth = 14f
+                        }
+                        mapView.overlays.add(0, routePolyline)
+
+                        tvNavInstruction.text = nextTurnText
+                        tvNavSummary.text = String.format(
+                            Locale.US,
+                            "Kalan Mesafe: %.1f km • Tahmini Süre: %d dk",
+                            distKm,
+                            durationMin
+                        )
+                        mapView.invalidate()
+                    }
+                    success = true
+                    break
+                } catch (e: Exception) {
+                    lastErrorMsg = e.message ?: "Bağlantı hatası"
                 }
-            } catch (_: Exception) {
+            }
+
+            if (!success) {
                 runOnUiThread {
-                    tvNavInstruction.text = "Rota çizilemedi (İnternet bağlantısını kontrol edin)"
+                    tvNavInstruction.text = "Yol tarifi alınamadı ($lastErrorMsg)"
+                    tvNavSummary.text = "Kuş uçuşu hedef işaretlendi"
                 }
             }
         }.start()
