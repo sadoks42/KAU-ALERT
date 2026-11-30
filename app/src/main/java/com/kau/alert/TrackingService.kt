@@ -68,7 +68,6 @@ class TrackingService : Service() {
         const val KEY_TRIP_HISTORY = "trip_history"
         const val KEY_SEARCH_HISTORY = "search_history"
 
-        // LPG Yakıt Takip Anahtarları (Ş.İçi: 10 km/L max 260 km | Ş.Dışı: 12 km/L max 310 km)
         const val KEY_LPG_TANK_LITERS = "lpg_tank_liters"
         const val KEY_LPG_REMAINING_LITERS = "lpg_remaining_liters"
         const val KEY_LPG_WARN_KM = "lpg_warn_km"
@@ -120,6 +119,13 @@ class TrackingService : Service() {
                 "otobus" to 60,
                 "kamyon" to 50,
                 "motosiklet" to 70
+            )
+            val limits110 = mapOf(
+                "otomobil" to 110,
+                "kamyonet" to 90,
+                "otobus" to 90,
+                "kamyon" to 85,
+                "motosiklet" to 100
             )
             return listOf(
                 Corridor(
@@ -181,6 +187,86 @@ class TrackingService : Service() {
                     endLon = 32.505472,
                     distanceKm = 1.32,
                     limits = limits70
+                ),
+                Corridor(
+                    id = "ilgin_yolu_1_afyon",
+                    name = "Ilgın Yolu 1. Etap (Afyon Yönü)",
+                    startLat = 38.050528,
+                    startLon = 32.516667,
+                    endLat = 38.231389,
+                    endLon = 32.252583,
+                    distanceKm = 31.20,
+                    limits = limits110
+                ),
+                Corridor(
+                    id = "ilgin_yolu_1_konya",
+                    name = "Ilgın Yolu 1. Etap (Konya Yönü)",
+                    startLat = 38.231250,
+                    startLon = 32.252472,
+                    endLat = 38.050528,
+                    endLon = 32.516667,
+                    distanceKm = 31.20,
+                    limits = limits110
+                ),
+                Corridor(
+                    id = "ilgin_yolu_2_afyon",
+                    name = "Ilgın Yolu 2. Etap (Afyon Yönü)",
+                    startLat = 38.243778,
+                    startLon = 32.184028,
+                    endLat = 38.284000,
+                    endLon = 31.955444,
+                    distanceKm = 20.80,
+                    limits = limits110
+                ),
+                Corridor(
+                    id = "ilgin_yolu_2_konya",
+                    name = "Ilgın Yolu 2. Etap (Konya Yönü)",
+                    startLat = 38.283889,
+                    startLon = 31.955500,
+                    endLat = 38.243778,
+                    endLon = 32.184028,
+                    distanceKm = 20.80,
+                    limits = limits110
+                ),
+                Corridor(
+                    id = "konya_sultanhani_aksaray",
+                    name = "Konya - Sultanhanı Yolu (Sultanhanı Yönü)",
+                    startLat = 37.965639,
+                    startLon = 32.657694,
+                    endLat = 38.249611,
+                    endLon = 33.524722,
+                    distanceKm = 83.40,
+                    limits = limits110
+                ),
+                Corridor(
+                    id = "konya_sultanhani_konya",
+                    name = "Konya - Sultanhanı Yolu (Konya Yönü)",
+                    startLat = 38.249833,
+                    startLon = 33.524722,
+                    endLat = 37.965639,
+                    endLon = 32.657694,
+                    distanceKm = 83.40,
+                    limits = limits110
+                ),
+                Corridor(
+                    id = "sultanhani_aksaray_aksaray",
+                    name = "Sultanhanı - Aksaray Yolu (Aksaray Yönü)",
+                    startLat = 38.252194,
+                    startLon = 33.566917,
+                    endLat = 38.341417,
+                    endLon = 33.947083,
+                    distanceKm = 35.10,
+                    limits = limits110
+                ),
+                Corridor(
+                    id = "sultanhani_aksaray_sultanhani",
+                    name = "Sultanhanı - Aksaray Yolu (Sultanhanı Yönü)",
+                    startLat = 38.341500,
+                    startLon = 33.946944,
+                    endLat = 38.252333,
+                    endLon = 33.566917,
+                    distanceKm = 35.10,
+                    limits = limits110
                 )
             )
         }
@@ -215,11 +301,9 @@ class TrackingService : Service() {
     private var highwayDistanceKm: Double = 0.0
     private var violationCount: Int = 0
 
-    // Harita İz Kaydı (Her ~40 metrede bir GPS noktası)
     private val tripBreadcrumbs = mutableListOf<Pair<Double, Double>>()
     private var lastBreadcrumbLocation: Location? = null
 
-    // LPG Canlı Tüketim Durumu
     private var lpgRemainingLiters: Double = 26.0
     private var lpgWarnKm: Int = 40
     private var lpgLowWarned: Boolean = false
@@ -234,7 +318,7 @@ class TrackingService : Service() {
 
     private var lastStatus = "BEKLEMEDE"
     private var lastCorridorName = "Aktif EDS Koridoru Yok"
-    private var lastLimitInfo = "Kayıtlı 6 yön hazır"
+    private var lastLimitInfo = "Kayıtlı 14 yön hazır"
     private var lastRemDistText = "Kalan: -- km"
     private var lastRemTimeText = "Güvenli Süre: --:--"
     private var lastCurrentSpeed = 0
@@ -278,7 +362,10 @@ class TrackingService : Service() {
             override fun onLocationResult(result: LocationResult) {
                 val loc = result.lastLocation ?: return
                 lastLocation = loc
-                processLocation(loc)
+                try {
+                    processLocation(loc)
+                } catch (_: Exception) {
+                }
             }
         }
     }
@@ -479,7 +566,6 @@ class TrackingService : Service() {
     private fun stopTracking() {
         saveLpgState()
 
-        // Kısa sürüş koruması: 300 metreden (0.30 km) uzun sürüşlerde gezi kaydı için veriyi hazırla
         if (totalDistanceKm >= 0.30) {
             val now = System.currentTimeMillis()
             val totalMs = if (trackingStartMillis > 0L) (now - trackingStartMillis).coerceAtLeast(0L) else 0L
@@ -550,25 +636,32 @@ class TrackingService : Service() {
 
     private fun loadAllCorridors() {
         corridors.clear()
+        val seenIds = mutableSetOf<String>()
+        fun addUnique(list: List<Corridor>) {
+            for (c in list) {
+                if (seenIds.add(c.id)) {
+                    corridors.add(c)
+                }
+            }
+        }
         try {
             val jsonStr = assets.open("corridors.json").bufferedReader().use { it.readText() }
-            parseCorridorJson(jsonStr)
+            addUnique(parseCorridorJson(jsonStr))
         } catch (_: Exception) {
         }
-        if (corridors.isEmpty()) {
-            corridors.addAll(getBuiltInCorridors())
-        }
+        addUnique(getBuiltInCorridors())
         try {
             val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val customStr = prefs.getString(KEY_CUSTOM_CORRIDORS, "[]") ?: "[]"
-            parseCorridorJson(customStr)
+            addUnique(parseCorridorJson(customStr))
         } catch (_: Exception) {
         }
         loadedCorridors = corridors.toList()
         nearestCorridorName = corridors.firstOrNull()?.name ?: "Yeni İstanbul Cad."
     }
 
-    private fun parseCorridorJson(jsonStr: String) {
+    private fun parseCorridorJson(jsonStr: String): List<Corridor> {
+        val result = mutableListOf<Corridor>()
         val array = JSONArray(jsonStr)
         for (i in 0 until array.length()) {
             val obj = array.getJSONObject(i)
@@ -577,7 +670,7 @@ class TrackingService : Service() {
             limitsObj.keys().forEach { key ->
                 limitsMap[key] = limitsObj.getInt(key)
             }
-            corridors.add(
+            result.add(
                 Corridor(
                     id = obj.getString("id"),
                     name = obj.getString("name"),
@@ -590,6 +683,7 @@ class TrackingService : Service() {
                 )
             )
         }
+        return result
     }
 
     private fun enterCorridor(corridor: Corridor) {
@@ -607,7 +701,7 @@ class TrackingService : Service() {
         currentTargetSpeed = safeLimit
         val safeRequiredSec = (corridor.distanceKm / safeLimit) * 3600.0
 
-        val distSpeech = String.format(Locale.US, "%.2f", corridor.distanceKm).replace(".", " nokta ")
+        val distSpeech = String.format(Locale.US, "%.1f", corridor.distanceKm).replace(".", " nokta ")
         val min = (safeRequiredSec.toInt()) / 60
         val sec = (safeRequiredSec.toInt()) % 60
         speak("EDS hız koridoruna girdin gardaşım. ${corridor.name}, mesafe $distSpeech kilometre, güvenli geçiş süresi $min dakika $sec saniye.")
@@ -723,7 +817,7 @@ class TrackingService : Service() {
                     minDistMeters = dist
                     closestCorridor = c
                 }
-                if (autoStartEnabled && dist <= 45f) {
+                if (autoStartEnabled && dist <= 55f) {
                     enterCorridor(c)
                     break
                 }
@@ -775,7 +869,7 @@ class TrackingService : Service() {
                 longitude = c.endLon
             }
             val distToEndMeters = location.distanceTo(endLoc)
-            if (distToEndMeters <= 45f && elapsedSec > 10.0) {
+            if (distToEndMeters <= 55f && elapsedSec > 10.0) {
                 finishCorridor(c, elapsedSec)
                 return
             }
