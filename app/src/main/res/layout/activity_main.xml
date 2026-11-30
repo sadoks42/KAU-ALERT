@@ -632,7 +632,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- YENİ: SÜRÜŞ GEÇMİŞİM (HARİTA İZLİ) -->
             <LinearLayout
                 android:id="@+id/itemTripHistory"
                 android:layout_width="match_parent"
@@ -674,7 +673,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- YENİ: LPG YAKIT TAKİBİ -->
             <LinearLayout
                 android:id="@+id/itemLpgTracker"
                 android:layout_width="match_parent"
@@ -799,7 +797,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- YENİ: YEREL YEDEKLEME VE GERİ YÜKLEME -->
             <LinearLayout
                 android:id="@+id/itemBackupRestore"
                 android:layout_width="match_parent"
@@ -907,6 +904,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentTop="true"
+                android:clickable="true"
+                android:focusable="true"
                 android:orientation="vertical"
                 android:padding="8dp">
 
@@ -914,6 +913,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="#EB0B1221"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="5dp">
@@ -934,13 +935,14 @@
                         android:textColorHint="#94A3B8"
                         android:textSize="13sp" />
 
-                    <!-- YENİ: ARAMA GEÇMİŞİ BUTONU -->
                     <TextView
                         android:id="@+id/btnSearchHistory"
                         android:layout_width="34dp"
                         android:layout_height="38dp"
                         android:layout_marginLeft="4dp"
                         android:background="#1E293B"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
                         android:text="🕒"
                         android:textColor="#FACC15"
@@ -981,6 +983,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:background="#F50F1E3A"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:orientation="vertical"
                     android:padding="8dp"
                     android:visibility="gone">
@@ -1038,6 +1042,8 @@
                 android:layout_marginLeft="8dp"
                 android:layout_marginBottom="4dp"
                 android:background="#F20B1221"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:paddingLeft="12dp"
                 android:paddingRight="12dp"
@@ -1051,6 +1057,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentBottom="true"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="8dp">
@@ -1060,6 +1068,8 @@
                     android:layout_width="38dp"
                     android:layout_height="38dp"
                     android:background="#EB0B1221"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:text="‹"
                     android:textColor="#FACC15"
@@ -1072,6 +1082,8 @@
                     android:layout_height="38dp"
                     android:layout_marginLeft="6dp"
                     android:background="#EB0B1221"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:text="🔊"
                     android:textColor="#FACC15"
@@ -1083,6 +1095,8 @@
                     android:layout_height="38dp"
                     android:layout_marginLeft="6dp"
                     android:background="#EB0B1221"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:text="☀"
                     android:textColor="#FACC15"
@@ -1094,6 +1108,8 @@
                     android:layout_height="38dp"
                     android:layout_marginLeft="6dp"
                     android:background="#EB0B1221"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
                     android:text="⌖"
                     android:textColor="#FACC15"
@@ -1385,7 +1401,6 @@
             android:layout_height="0dp"
             android:layout_weight="1.4" />
 
-        <!-- Şık ve Sade İmza Alanı -->
         <View
             android:layout_width="48dp"
             android:layout_height="1dp"
