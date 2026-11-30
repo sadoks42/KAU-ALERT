@@ -52,8 +52,11 @@ class TrackingService : Service() {
         const val ACTION_SET_VEHICLE = "com.kau.alert.ACTION_SET_VEHICLE"
         const val ACTION_SET_AUTO_START = "com.kau.alert.ACTION_SET_AUTO_START"
         const val ACTION_RELOAD_CORRIDORS = "com.kau.alert.ACTION_RELOAD_CORRIDORS"
+        const val ACTION_RELOAD_LPG = "com.kau.alert.ACTION_RELOAD_LPG"
         const val ACTION_SPEAK = "com.kau.alert.ACTION_SPEAK"
         const val ACTION_UI_UPDATE = "com.kau.alert.ACTION_UI_UPDATE"
+        const val ACTION_TRIP_FINISHED = "com.kau.alert.ACTION_TRIP_FINISHED"
+        const val ACTION_LOW_FUEL_ALERT = "com.kau.alert.ACTION_LOW_FUEL_ALERT"
 
         const val PREFS_NAME = "kau_alert_prefs"
         const val KEY_CUSTOM_CORRIDORS = "custom_corridors"
@@ -61,6 +64,17 @@ class TrackingService : Service() {
         const val KEY_VOICE_ENABLED = "voice_enabled"
         const val KEY_NIGHT_MODE = "night_mode"
         const val KEY_AUTO_START = "auto_start"
+        const val KEY_VEHICLE_TYPE = "vehicle_type"
+        const val KEY_TRIP_HISTORY = "trip_history"
+        const val KEY_SEARCH_HISTORY = "search_history"
+
+        // LPG Yakıt Takip Anahtarları (Ş.İçi: 10 km/L max 260 km | Ş.Dışı: 12 km/L max 310 km)
+        const val KEY_LPG_TANK_LITERS = "lpg_tank_liters"
+        const val KEY_LPG_REMAINING_LITERS = "lpg_remaining_liters"
+        const val KEY_LPG_WARN_KM = "lpg_warn_km"
+        const val KEY_LPG_LOW_WARNED = "lpg_low_warned"
+        const val LPG_CITY_KM_PER_LITER = 10.0
+        const val LPG_HIGHWAY_KM_PER_LITER = 12.0
 
         private const val CHANNEL_ID = "kau_alert_tracking_channel"
         private const val NOTIFICATION_ID = 4201
@@ -88,6 +102,9 @@ class TrackingService : Service() {
 
         @Volatile
         var isCurrentDanger: Boolean = false
+
+        @Volatile
+        var pendingFinishedTripJson: String? = null
 
         fun getBuiltInCorridors(): List<Corridor> {
             val limits82 = mapOf(
@@ -198,6 +215,16 @@ class TrackingService : Service() {
     private var highwayDistanceKm: Double = 0.0
     private var violationCount: Int = 0
 
+    // Harita İz Kaydı (Her ~40 metrede bir GPS noktası)
+    private val tripBreadcrumbs = mutableListOf<Pair<Double, Double>>()
+    private var lastBreadcrumbLocation: Location? = null
+
+    // LPG Canlı Tüketim Durumu
+    private var lpgRemainingLiters: Double = 26.0
+    private var lpgWarnKm: Int = 40
+    private var lpgLowWarned: Boolean = false
+    private var lpgUnsavedKmAccumulator: Double = 0.0
+
     private var nearestCorridorName: String = "Yeni İstanbul Cad."
     private var nearestCorridorDistKm: Double = 0.0
     private var currentOfficialLimit: Int = 82
@@ -243,6 +270,8 @@ class TrackingService : Service() {
         createNotificationChannel()
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         autoStartEnabled = prefs.getBoolean(KEY_AUTO_START, true)
+        currentVehicleType = prefs.getString(KEY_VEHICLE_TYPE, "otomobil") ?: "otomobil"
+        loadLpgState()
         loadAllCorridors()
 
         locationCallback = object : LocationCallback() {
@@ -254,12 +283,25 @@ class TrackingService : Service() {
         }
     }
 
+    private fun loadLpgState() {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        lpgRemainingLiters = prefs.getFloat(KEY_LPG_REMAINING_LITERS, 26.0f).toDouble().coerceAtLeast(0.0)
+        lpgWarnKm = prefs.getInt(KEY_LPG_WARN_KM, 40).coerceIn(10, 150)
+        lpgLowWarned = prefs.getBoolean(KEY_LPG_LOW_WARNED, false)
+    }
+
+    private fun saveLpgState() {
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putFloat(KEY_LPG_REMAINING_LITERS, lpgRemainingLiters.toFloat())
+            .putBoolean(KEY_LPG_LOW_WARNED, lpgLowWarned)
+            .apply()
+    }
+
     private fun initTtsEngine(tryGoogleFirst: Boolean) {
         val listener = TextToSpeech.OnInitListener { status ->
             if (status == TextToSpeech.SUCCESS) {
                 configureTtsAudioAndLanguage()
             } else if (tryGoogleFirst) {
-                // Google TTS yoksa cihazın varsayılan motoruna geç
                 initTtsEngine(tryGoogleFirst = false)
             }
         }
@@ -321,6 +363,8 @@ class TrackingService : Service() {
             ACTION_TOGGLE_PAUSE -> togglePauseState()
             ACTION_SET_VEHICLE -> {
                 currentVehicleType = intent.getStringExtra("vehicleType") ?: "otomobil"
+                getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit().putString(KEY_VEHICLE_TYPE, currentVehicleType).apply()
                 sendCurrentStateBroadcast()
             }
             ACTION_SET_AUTO_START -> {
@@ -331,6 +375,10 @@ class TrackingService : Service() {
             }
             ACTION_RELOAD_CORRIDORS -> {
                 loadAllCorridors()
+                sendCurrentStateBroadcast()
+            }
+            ACTION_RELOAD_LPG -> {
+                loadLpgState()
                 sendCurrentStateBroadcast()
             }
             ACTION_SPEAK -> {
@@ -369,6 +417,7 @@ class TrackingService : Service() {
         lastTripLocation = null
         lastTrackLocation = lastLocation
         if (isPaused) {
+            saveLpgState()
             speak("Sürüş molası verildi.")
             updateNotification("Mola Verildi | Mesafe: ${String.format(Locale.US, "%.1f", totalDistanceKm)} km")
         } else {
@@ -399,6 +448,15 @@ class TrackingService : Service() {
         cityDistanceKm = 0.0
         highwayDistanceKm = 0.0
         violationCount = 0
+        lpgUnsavedKmAccumulator = 0.0
+        loadLpgState()
+
+        tripBreadcrumbs.clear()
+        lastBreadcrumbLocation = null
+        lastLocation?.let { loc ->
+            tripBreadcrumbs.add(loc.latitude to loc.longitude)
+            lastBreadcrumbLocation = loc
+        }
 
         timerHandler.removeCallbacks(timerRunnable)
         timerHandler.postDelayed(timerRunnable, 1000L)
@@ -419,6 +477,42 @@ class TrackingService : Service() {
     }
 
     private fun stopTracking() {
+        saveLpgState()
+
+        // Kısa sürüş koruması: 300 metreden (0.30 km) uzun sürüşlerde gezi kaydı için veriyi hazırla
+        if (totalDistanceKm >= 0.30) {
+            val now = System.currentTimeMillis()
+            val totalMs = if (trackingStartMillis > 0L) (now - trackingStartMillis).coerceAtLeast(0L) else 0L
+            val avgSpeed = if (movingMillis > 3000L && totalDistanceKm > 0.02) {
+                (totalDistanceKm / (movingMillis / 3_600_000.0)).toInt()
+            } else {
+                lastOverallAvgSpeed
+            }
+            val ptsArr = JSONArray()
+            for (pt in tripBreadcrumbs) {
+                ptsArr.put(JSONArray().apply {
+                    put(pt.first)
+                    put(pt.second)
+                })
+            }
+            val tripObj = JSONObject().apply {
+                put("id", "trip_$now")
+                put("timestamp", now)
+                put("distanceKm", String.format(Locale.US, "%.2f", totalDistanceKm).toDouble())
+                put("cityKm", String.format(Locale.US, "%.2f", cityDistanceKm).toDouble())
+                put("highwayKm", String.format(Locale.US, "%.2f", highwayDistanceKm).toDouble())
+                put("durationMs", totalMs)
+                put("movingMs", movingMillis)
+                put("stoppedMs", stoppedMillis)
+                put("avgSpeed", avgSpeed)
+                put("maxSpeed", maxSpeedKmh)
+                put("violations", violationCount)
+                put("points", ptsArr)
+            }
+            pendingFinishedTripJson = tripObj.toString()
+            sendBroadcast(Intent(ACTION_TRIP_FINISHED).apply { setPackage(packageName) })
+        }
+
         isRunning = false
         isPaused = false
         activeCorridor = null
@@ -538,6 +632,40 @@ class TrackingService : Service() {
         wasOverSpeed = false
     }
 
+    private fun recordBreadcrumbIfNeeded(location: Location) {
+        if (tripBreadcrumbs.size >= 1500) return
+        val last = lastBreadcrumbLocation
+        if (last == null || last.distanceTo(location) >= 40f) {
+            tripBreadcrumbs.add(location.latitude to location.longitude)
+            lastBreadcrumbLocation = location
+        }
+    }
+
+    private fun deductLpgFuel(stepKm: Double, isHighway: Boolean) {
+        val kmPerLiter = if (isHighway) LPG_HIGHWAY_KM_PER_LITER else LPG_CITY_KM_PER_LITER
+        val consumedLiters = stepKm / kmPerLiter
+        lpgRemainingLiters = (lpgRemainingLiters - consumedLiters).coerceAtLeast(0.0)
+        lpgUnsavedKmAccumulator += stepKm
+        if (lpgUnsavedKmAccumulator >= 0.25) {
+            lpgUnsavedKmAccumulator = 0.0
+            saveLpgState()
+        }
+
+        val estCityKm = (lpgRemainingLiters * LPG_CITY_KM_PER_LITER).toInt()
+        val estHighwayKm = (lpgRemainingLiters * LPG_HIGHWAY_KM_PER_LITER).toInt()
+        if (!lpgLowWarned && estCityKm <= lpgWarnKm) {
+            lpgLowWarned = true
+            saveLpgState()
+            speak("Dikkat gardaşım, LPG yakıtın azaldı. Şehir içi tahmini menzil $estCityKm kilometre kaldı.")
+            sendBroadcast(Intent(ACTION_LOW_FUEL_ALERT).apply {
+                setPackage(packageName)
+                putExtra("remainingLiters", lpgRemainingLiters)
+                putExtra("cityKm", estCityKm)
+                putExtra("highwayKm", estHighwayKm)
+            })
+        }
+    }
+
     private fun processLocation(location: Location) {
         if (isPaused) {
             sendCurrentStateBroadcast()
@@ -554,16 +682,20 @@ class TrackingService : Service() {
             maxSpeedKmh = currentSpeedKmh
         }
 
+        recordBreadcrumbIfNeeded(location)
+
         lastTripLocation?.let { prev ->
             val stepMeters = prev.distanceTo(location)
             if (stepMeters in 1.5f..250f) {
                 val stepKm = stepMeters / 1000.0
                 totalDistanceKm += stepKm
-                if (currentSpeedKmh >= 75) {
+                val isHighway = currentSpeedKmh >= 75
+                if (isHighway) {
                     highwayDistanceKm += stepKm
                 } else {
                     cityDistanceKm += stepKm
                 }
+                deductLpgFuel(stepKm, isHighway)
             }
         }
         lastTripLocation = location
@@ -764,6 +896,10 @@ class TrackingService : Service() {
             putExtra("clockTimeText", formatClockDuration(totalMs))
             putExtra("movingTimeText", formatClockDuration(if (isRunning) movingMillis else 0L))
             putExtra("stoppedTimeText", formatClockDuration(if (isRunning) stoppedMillis else 0L))
+
+            putExtra("lpgRemainingLiters", lpgRemainingLiters)
+            putExtra("lpgCityKm", (lpgRemainingLiters * LPG_CITY_KM_PER_LITER).toInt())
+            putExtra("lpgHighwayKm", (lpgRemainingLiters * LPG_HIGHWAY_KM_PER_LITER).toInt())
         }
         sendBroadcast(intent)
     }
@@ -823,6 +959,7 @@ class TrackingService : Service() {
     override fun onDestroy() {
         isRunning = false
         isPaused = false
+        saveLpgState()
         timerHandler.removeCallbacks(timerRunnable)
         fusedLocationClient.removeLocationUpdates(locationCallback)
         tts?.stop()
