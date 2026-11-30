@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorMatrix
@@ -30,6 +31,7 @@ import android.speech.tts.TextToSpeech
 import android.text.InputType
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -64,6 +66,8 @@ import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import java.io.File
+import java.io.PrintWriter
+import java.io.StringWriter
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -91,6 +95,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_SAVED_PLANS = "saved_route_plans"
+        private const val KEY_CORRIDOR_GEOM_CACHE = "corridor_road_geom_cache_v1"
+        private const val KEY_LAST_CRASH = "last_crash_trace"
     }
 
     private lateinit var viewDashboard: ScrollView
@@ -189,6 +195,10 @@ class MainActivity : AppCompatActivity() {
     private val corridorMarkers = mutableListOf<Marker>()
     private val stationMarkers = mutableListOf<Marker>()
 
+    private val corridorRoadCache = mutableMapOf<String, List<GeoPoint>>()
+    @Volatile
+    private var isFetchingCorridorGeoms = false
+
     private var autoFollowCamera = true
     private var isNightMapMode = true
     private var lastRenderedCorridorStateKey = ""
@@ -283,28 +293,33 @@ class MainActivity : AppCompatActivity() {
 
     private val uiReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            when (intent?.action) {
-                TrackingService.ACTION_TRIP_FINISHED -> {
-                    val json = TrackingService.pendingFinishedTripJson
-                    TrackingService.pendingFinishedTripJson = null
-                    if (!json.isNullOrBlank()) {
-                        showSaveTripPromptDialog(json)
+            if (isFinishing || isDestroyed) return
+            try {
+                when (intent?.action) {
+                    TrackingService.ACTION_TRIP_FINISHED -> {
+                        val json = TrackingService.pendingFinishedTripJson
+                        TrackingService.pendingFinishedTripJson = null
+                        if (!json.isNullOrBlank()) {
+                            showSaveTripPromptDialog(json)
+                        }
+                        return
                     }
-                    return
+                    TrackingService.ACTION_LOW_FUEL_ALERT -> {
+                        val remL = intent.getDoubleExtra("remainingLiters", 0.0)
+                        val cityKm = intent.getIntExtra("cityKm", 0)
+                        val highwayKm = intent.getIntExtra("highwayKm", 0)
+                        showLowFuelWarningPopup(remL, cityKm, highwayKm)
+                        return
+                    }
+                    TrackingService.ACTION_UI_UPDATE -> handleUiUpdateIntent(intent)
                 }
-                TrackingService.ACTION_LOW_FUEL_ALERT -> {
-                    val remL = intent.getDoubleExtra("remainingLiters", 0.0)
-                    val cityKm = intent.getIntExtra("cityKm", 0)
-                    val highwayKm = intent.getIntExtra("highwayKm", 0)
-                    showLowFuelWarningPopup(remL, cityKm, highwayKm)
-                    return
-                }
-                TrackingService.ACTION_UI_UPDATE -> handleUiUpdateIntent(intent)
+            } catch (_: Exception) {
             }
         }
     }
 
     private fun handleUiUpdateIntent(intent: Intent) {
+        if (isFinishing || isDestroyed) return
         val running = intent.getBooleanExtra("isRunning", false)
         val paused = intent.getBooleanExtra("isPaused", false)
         val insideCorridor = intent.getBooleanExtra("isInsideCorridor", false)
@@ -436,7 +451,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Beklenmedik çökme olursa sebebini kaydet (uygulama açılışta gösterir)
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                val sw = StringWriter()
+                throwable.printStackTrace(PrintWriter(sw))
+                getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(KEY_LAST_CRASH, sw.toString().take(1200))
+                    .apply()
+            } catch (_: Exception) {
+            }
+            defaultHandler?.uncaughtException(thread, throwable)
+        }
+
         super.onCreate(savedInstanceState)
+
+        // Google Maps gibi uygulama ekrandayken telefonun uyku moduna geçmesini engelle
+        // (Kullanıcı güç tuşuna basarsa ekran kapanır, arka plan servisi çalışmaya devam eder)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         val osmConfig = Configuration.getInstance()
         osmConfig.load(
@@ -449,7 +483,7 @@ class MainActivity : AppCompatActivity() {
         if (!osmTiles.exists()) osmTiles.mkdirs()
         osmConfig.osmdroidBasePath = osmBase
         osmConfig.osmdroidTileCache = osmTiles
-        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/6.0"
+        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/6.5"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -461,6 +495,9 @@ class MainActivity : AppCompatActivity() {
         TrackingService.currentVehicleType = prefs.getString(TrackingService.KEY_VEHICLE_TYPE, "otomobil") ?: "otomobil"
 
         bindViews()
+        applySafeScaledLogos()
+        loadCorridorRoadCache()
+
         if (savedInstanceState == null) {
             runSplashSequence()
         } else {
@@ -469,6 +506,7 @@ class MainActivity : AppCompatActivity() {
 
         renderSpeedGauge(0, 82, isDanger = false, isPaused = false)
         setupMap()
+        lockOverlayTouchPassThrough()
         setupClickListeners()
         setupBackNavigation()
         updateThemeUI()
@@ -484,14 +522,40 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // 1.65 MB'lık logo dosyasını hafıza dostu boyuta ölçekleyerek yükle (RAM taşmasını önler)
+    private fun applySafeScaledLogos() {
+        try {
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = 4
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+            val bmp = BitmapFactory.decodeResource(resources, R.drawable.ic_kaupilot_logo, opts)
+            if (bmp != null) {
+                ivAppBadge.setImageBitmap(bmp)
+                findViewById<ImageView?>(R.id.ivSplashLogo)?.setImageBitmap(bmp)
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    // XML'e dokunmadan yüzen arama çubuğu ve kontrol butonlarının arkadaki haritaya tıklamasını engelle
+    private fun lockOverlayTouchPassThrough() {
+        val blocker = View.OnTouchListener { _, _ -> true }
+        (etSearchDestination.parent as? View)?.setOnTouchListener(blocker)
+        ((etSearchDestination.parent as? View)?.parent as? View)?.setOnTouchListener(blocker)
+        layoutNavBanner.setOnTouchListener(blocker)
+        (btnMapBack.parent as? View)?.setOnTouchListener(blocker)
+    }
+
     private fun runSplashSequence() {
         layoutSplashOverlay.visibility = View.VISIBLE
         layoutSplashOverlay.alpha = 1f
         val startTime = System.currentTimeMillis()
-        val durationMs = 3000L
+        val durationMs = 2600L
 
         val ticker = object : Runnable {
             override fun run() {
+                if (isFinishing || isDestroyed) return
                 val elapsed = System.currentTimeMillis() - startTime
                 val pct = ((elapsed * 100L) / durationMs).toInt().coerceIn(0, 100)
                 pbSplashProgress.progress = pct
@@ -503,9 +567,11 @@ class MainActivity : AppCompatActivity() {
                     tvSplashPercent.text = "%100"
                     layoutSplashOverlay.animate()
                         .alpha(0f)
-                        .setDuration(320L)
+                        .setDuration(280L)
                         .withEndAction {
-                            layoutSplashOverlay.visibility = View.GONE
+                            if (!isFinishing && !isDestroyed) {
+                                layoutSplashOverlay.visibility = View.GONE
+                            }
                         }
                         .start()
                 }
@@ -624,16 +690,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchScreen(target: View) {
-        viewDashboard.visibility = if (target == viewDashboard) View.VISIBLE else View.GONE
-        viewExpertMenu.visibility = if (target == viewExpertMenu) View.VISIBLE else View.GONE
-        viewMapCockpit.visibility = if (target == viewMapCockpit) View.VISIBLE else View.GONE
-        if (target == viewExpertMenu) {
-            updateLpgSubtitleUI()
-            updateTripHistorySubtitleUI()
-        } else if (target == viewMapCockpit) {
-            mapView.onResume()
-            (TrackingService.lastLocation ?: currentVehicleLocation)?.let { updateVehicleOnMap(it) }
-            mapView.invalidate()
+        if (isFinishing || isDestroyed) return
+        try {
+            viewDashboard.visibility = if (target == viewDashboard) View.VISIBLE else View.GONE
+            viewExpertMenu.visibility = if (target == viewExpertMenu) View.VISIBLE else View.GONE
+            viewMapCockpit.visibility = if (target == viewMapCockpit) View.VISIBLE else View.GONE
+            if (target == viewExpertMenu) {
+                updateLpgSubtitleUI()
+                updateTripHistorySubtitleUI()
+            } else if (target == viewMapCockpit) {
+                mapView.onResume()
+                drawCorridorsOnMap()
+                (TrackingService.lastLocation ?: currentVehicleLocation)?.let { updateVehicleOnMap(it) }
+                mapView.invalidate()
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "Ekran geçiş uyarısı: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -657,11 +729,11 @@ class MainActivity : AppCompatActivity() {
         if (key == lastGaugeRenderKey) return
         lastGaugeRenderKey = key
 
-        val size = 420
+        val size = 360
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        val stroke = 16f
-        val pad = 26f
+        val stroke = 14f
+        val pad = 22f
         val rect = RectF(pad, pad, size - pad, size - pad)
 
         val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -964,6 +1036,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateVehicleOnMap(location: Location) {
+        if (isFinishing || isDestroyed) return
         currentVehicleLocation = location
         val point = GeoPoint(location.latitude, location.longitude)
 
@@ -1029,19 +1102,125 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // =========================================================================
+    // EDS KORİDORLARI: GERÇEK ASFALT YOL ÜZERİNDEN ÇİZİM VE ÖNBELLEKLEME
+    // =========================================================================
+
+    private fun loadCorridorRoadCache() {
+        try {
+            val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+            val raw = prefs.getString(KEY_CORRIDOR_GEOM_CACHE, "{}") ?: "{}"
+            val root = JSONObject(raw)
+            root.keys().forEach { id ->
+                val arr = root.optJSONArray(id) ?: return@forEach
+                val pts = mutableListOf<GeoPoint>()
+                for (i in 0 until arr.length()) {
+                    val pair = arr.optJSONArray(i) ?: continue
+                    if (pair.length() >= 2) {
+                        pts.add(GeoPoint(pair.getDouble(0), pair.getDouble(1)))
+                    }
+                }
+                if (pts.size >= 2) {
+                    corridorRoadCache[id] = pts
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun saveCorridorRoadCache() {
+        try {
+            val root = JSONObject()
+            for ((id, pts) in corridorRoadCache) {
+                val arr = JSONArray()
+                for (p in pts) {
+                    arr.put(JSONArray().apply {
+                        put(p.latitude)
+                        put(p.longitude)
+                    })
+                }
+                root.put(id, arr)
+            }
+            getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_CORRIDOR_GEOM_CACHE, root.toString())
+                .apply()
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun fetchMissingCorridorRoadGeometries(corridors: List<TrackingService.Corridor>) {
+        if (isFetchingCorridorGeoms || !isNetworkAvailable()) return
+        val missing = corridors.filter { !it.isManual && !corridorRoadCache.containsKey(it.id) }
+        if (missing.isEmpty()) return
+
+        isFetchingCorridorGeoms = true
+        Thread {
+            var anyFetched = false
+            try {
+                for (c in missing) {
+                    try {
+                        val coords = "${c.startLon},${c.startLat};${c.endLon},${c.endLat}"
+                        val url = URL("https://router.project-osrm.org/route/v1/driving/$coords?overview=full&geometries=geojson")
+                        val conn = (url.openConnection() as HttpURLConnection).apply {
+                            requestMethod = "GET"
+                            setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.5")
+                            connectTimeout = 8000
+                            readTimeout = 8000
+                        }
+                        val body = conn.inputStream.bufferedReader().use { it.readText() }
+                        val routes = JSONObject(body).optJSONArray("routes")
+                        if (routes != null && routes.length() > 0) {
+                            val geom = routes.getJSONObject(0)
+                                .getJSONObject("geometry")
+                                .getJSONArray("coordinates")
+                            val pts = mutableListOf<GeoPoint>()
+                            for (i in 0 until geom.length()) {
+                                val pair = geom.getJSONArray(i)
+                                pts.add(GeoPoint(pair.getDouble(1), pair.getDouble(0)))
+                            }
+                            if (pts.size >= 2) {
+                                corridorRoadCache[c.id] = pts
+                                anyFetched = true
+                            }
+                        }
+                    } catch (_: Exception) {
+                    }
+                }
+                if (anyFetched) {
+                    saveCorridorRoadCache()
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            drawCorridorsOnMap()
+                        }
+                    }
+                }
+            } finally {
+                isFetchingCorridorGeoms = false
+            }
+        }.start()
+    }
+
     private fun getAllCorridorsForMap(): List<TrackingService.Corridor> {
         if (TrackingService.loadedCorridors.isNotEmpty()) {
             return TrackingService.loadedCorridors
         }
         val list = mutableListOf<TrackingService.Corridor>()
-        fun parse(jsonStr: String) {
+        val seenIds = mutableSetOf<String>()
+        fun addUnique(items: List<TrackingService.Corridor>) {
+            for (c in items) {
+                if (seenIds.add(c.id)) list.add(c)
+            }
+        }
+        fun parse(jsonStr: String): List<TrackingService.Corridor> {
+            val res = mutableListOf<TrackingService.Corridor>()
             val array = JSONArray(jsonStr)
             for (i in 0 until array.length()) {
                 val obj = array.getJSONObject(i)
                 val limitsObj = obj.optJSONObject("limits") ?: JSONObject()
                 val limitsMap = mutableMapOf<String, Int>()
                 limitsObj.keys().forEach { k -> limitsMap[k] = limitsObj.getInt(k) }
-                list.add(
+                res.add(
                     TrackingService.Corridor(
                         id = obj.getString("id"),
                         name = obj.getString("name"),
@@ -1054,24 +1233,23 @@ class MainActivity : AppCompatActivity() {
                     )
                 )
             }
+            return res
         }
         try {
-            parse(assets.open("corridors.json").bufferedReader().use { it.readText() })
+            addUnique(parse(assets.open("corridors.json").bufferedReader().use { it.readText() }))
         } catch (_: Exception) {
         }
-        if (list.isEmpty()) {
-            list.addAll(TrackingService.getBuiltInCorridors())
-        }
+        addUnique(TrackingService.getBuiltInCorridors())
         try {
             val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
-            parse(prefs.getString(TrackingService.KEY_CUSTOM_CORRIDORS, "[]") ?: "[]")
+            addUnique(parse(prefs.getString(TrackingService.KEY_CUSTOM_CORRIDORS, "[]") ?: "[]"))
         } catch (_: Exception) {
         }
         return list
     }
 
     private fun refreshCorridorOverlaysIfNeeded() {
-        val key = "${TrackingService.currentActiveCorridorId}_${TrackingService.isCurrentDanger}_${TrackingService.loadedCorridors.size}"
+        val key = "${TrackingService.currentActiveCorridorId}_${TrackingService.isCurrentDanger}_${TrackingService.loadedCorridors.size}_${corridorRoadCache.size}"
         if (key != lastRenderedCorridorStateKey) {
             lastRenderedCorridorStateKey = key
             drawCorridorsOnMap()
@@ -1079,6 +1257,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun drawCorridorsOnMap() {
+        if (isFinishing || isDestroyed) return
         corridorOverlays.forEach { mapView.overlays.remove(it) }
         corridorOverlays.clear()
         corridorMarkers.forEach { mapView.overlays.remove(it) }
@@ -1097,6 +1276,7 @@ class MainActivity : AppCompatActivity() {
             if (c.isManual) continue
             val startPt = GeoPoint(c.startLat, c.startLon)
             val endPt = GeoPoint(c.endLat, c.endLon)
+            val roadPoints = corridorRoadCache[c.id] ?: listOf(startPt, endPt)
 
             val isThisActive = (c.id == activeId)
             val lineColor = when {
@@ -1106,7 +1286,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             val line = Polyline(mapView).apply {
-                setPoints(listOf(startPt, endPt))
+                setPoints(roadPoints)
                 outlinePaint.color = lineColor
                 outlinePaint.strokeWidth = if (isThisActive) 16f else 11f
                 title = "${c.name} (${c.distanceKm} km)"
@@ -1137,6 +1317,7 @@ class MainActivity : AppCompatActivity() {
             corridorMarkers.add(endMarker)
         }
         mapView.invalidate()
+        fetchMissingCorridorRoadGeometries(corridors)
     }
 
     private fun startPreviewLocationUpdates() {
@@ -1144,7 +1325,7 @@ class MainActivity : AppCompatActivity() {
         stopPreviewLocationUpdates()
 
         fusedLocationClient.lastLocation.addOnSuccessListener { loc ->
-            if (loc != null) updateVehicleOnMap(loc)
+            if (loc != null && !isFinishing && !isDestroyed) updateVehicleOnMap(loc)
         }
 
         val req = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1500L)
@@ -1152,6 +1333,7 @@ class MainActivity : AppCompatActivity() {
             .build()
         val cb = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
+                if (isFinishing || isDestroyed) return
                 val loc = result.lastLocation ?: return
                 if (!TrackingService.isRunning) {
                     val spd = if (loc.hasSpeed()) (loc.speed * 3.6f).toInt() else 0
@@ -1188,6 +1370,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSaveTripPromptDialog(tripJsonStr: String) {
+        if (isFinishing || isDestroyed) return
         val obj = try {
             JSONObject(tripJsonStr)
         } catch (_: Exception) {
@@ -1255,6 +1438,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showTripHistoryDialog() {
+        if (isFinishing || isDestroyed) return
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         val arr = try {
             JSONArray(prefs.getString(TrackingService.KEY_TRIP_HISTORY, "[]") ?: "[]")
@@ -1296,6 +1480,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showTripDetailDialog(tripObj: JSONObject, index: Int) {
+        if (isFinishing || isDestroyed) return
         val title = tripObj.optString("title", "Sürüş")
         val km = tripObj.optDouble("distanceKm", 0.0)
         val dur = formatTripDurationReadable(tripObj.optLong("durationMs", 0L))
@@ -1403,6 +1588,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupClickListeners() {
         rowVehicleSelector.setOnClickListener {
+            if (isFinishing || isDestroyed) return@setOnClickListener
             val currentIdx = vehicleKeys.indexOf(TrackingService.currentVehicleType).coerceAtLeast(0)
             AlertDialog.Builder(this)
                 .setTitle("Araç Sınıfı Seçin")
@@ -1609,6 +1795,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSearchHistoryDialog() {
+        if (isFinishing || isDestroyed) return
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         val arr = try {
             JSONArray(prefs.getString(TrackingService.KEY_SEARCH_HISTORY, "[]") ?: "[]")
@@ -1651,7 +1838,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.0 (Android)")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.5 (Android)")
                     setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9")
                     connectTimeout = 8000
                     readTimeout = 8000
@@ -1679,6 +1866,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 val pt = foundPoint
                 if (pt == null) {
                     Toast.makeText(this, "Konum bulunamadı: $query", Toast.LENGTH_LONG).show()
@@ -1734,7 +1922,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://router.project-osrm.org/route/v1/driving/$coords?overview=full&geometries=geojson&steps=true")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.0")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.5")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
@@ -1744,7 +1932,7 @@ class MainActivity : AppCompatActivity() {
                 if (routes == null || routes.length() == 0) {
                     runOnUiThread {
                         isRecalculatingRoute = false
-                        drawFallbackStraightLine(origin, dest, destTitle)
+                        if (!isFinishing && !isDestroyed) drawFallbackStraightLine(origin, dest, destTitle)
                     }
                     return@Thread
                 }
@@ -1786,6 +1974,7 @@ class MainActivity : AppCompatActivity() {
 
                 runOnUiThread {
                     isRecalculatingRoute = false
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     activeRoutePoints = points
                     navSteps = parsedSteps
                     currentStepIndex = 0
@@ -1827,7 +2016,7 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 runOnUiThread {
                     isRecalculatingRoute = false
-                    drawFallbackStraightLine(origin, dest, destTitle)
+                    if (!isFinishing && !isDestroyed) drawFallbackStraightLine(origin, dest, destTitle)
                 }
             }
         }.start()
@@ -1965,7 +2154,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://overpass-api.de/api/interpreter?data=" + URLEncoder.encode(q, "UTF-8"))
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.0")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.5")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
@@ -1989,6 +2178,7 @@ class MainActivity : AppCompatActivity() {
                 stations.sortBy { it.distanceKm }
 
                 runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
                     if (stations.isEmpty()) {
                         Toast.makeText(this, "8 km çevrede istasyon bulunamadı.", Toast.LENGTH_SHORT).show()
                         return@runOnUiThread
@@ -2041,7 +2231,9 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 runOnUiThread {
-                    Toast.makeText(this, "İstasyon sorgu hatası: ${e.message}", Toast.LENGTH_SHORT).show()
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(this, "İstasyon sorgu hatası: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }.start()
@@ -2062,6 +2254,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showLpgTrackerDialog() {
+        if (isFinishing || isDestroyed) return
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         val currentL = prefs.getFloat(TrackingService.KEY_LPG_REMAINING_LITERS, 26.0f).toDouble()
 
@@ -2107,6 +2300,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showLowFuelWarningPopup(remL: Double, cityKm: Int, highwayKm: Int) {
+        if (isFinishing || isDestroyed) return
         AlertDialog.Builder(this)
             .setTitle("⛽ Düşük LPG Uyarısı")
             .setMessage(
@@ -2125,6 +2319,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showCorridorManagerDialog() {
+        if (isFinishing || isDestroyed) return
         val corridors = getAllCorridorsForMap()
         val names = corridors.map { "${it.name} (${it.distanceKm} km)" }.toTypedArray()
         AlertDialog.Builder(this)
@@ -2134,13 +2329,14 @@ class MainActivity : AppCompatActivity() {
                 switchScreen(viewMapCockpit)
                 autoFollowCamera = false
                 mapView.controller.setCenter(GeoPoint(c.startLat, c.startLon))
-                mapView.controller.setZoom(15.5)
+                mapView.controller.setZoom(14.5)
             }
             .setNegativeButton("Kapat", null)
             .show()
     }
 
     private fun showSavedPlansDialog() {
+        if (isFinishing || isDestroyed) return
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         val arr = try {
             JSONArray(prefs.getString(KEY_SAVED_PLANS, "[]") ?: "[]")
@@ -2187,6 +2383,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showBackupRestoreDialog() {
+        if (isFinishing || isDestroyed) return
         val options = arrayOf(
             "📤 Yedeği Dışa Aktar (JSON Kaydet)",
             "📥 Yedekten Geri Yükle (JSON Seç)"
@@ -2206,6 +2403,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPreferencesDialog() {
+        if (isFinishing || isDestroyed) return
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         val voiceOn = prefs.getBoolean(TrackingService.KEY_VOICE_ENABLED, true)
         val margin = prefs.getInt(TrackingService.KEY_SAFETY_MARGIN, 4)
@@ -2251,6 +2449,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSafetyMarginDialog() {
+        if (isFinishing || isDestroyed) return
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         val current = prefs.getInt(TrackingService.KEY_SAFETY_MARGIN, 4)
         val choices = arrayOf("0 km/s (Tam limit)", "2 km/s", "4 km/s (Önerilen)", "6 km/s", "8 km/s")
@@ -2368,21 +2567,33 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startTrackingService() {
-        val intent = Intent(this, TrackingService::class.java)
-        ContextCompat.startForegroundService(this, intent)
-        syncActionButtonsUI()
+        try {
+            val intent = Intent(this, TrackingService::class.java).apply {
+                action = TrackingService.ACTION_START
+            }
+            ContextCompat.startForegroundService(this, intent)
+            syncActionButtonsUI()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Servis başlatma uyarısı: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun stopTrackingService() {
-        stopService(Intent(this, TrackingService::class.java))
+        try {
+            stopService(Intent(this, TrackingService::class.java))
+        } catch (_: Exception) {
+        }
         syncActionButtonsUI()
     }
 
     private fun sendServiceCommand(actionName: String) {
-        val intent = Intent(this, TrackingService::class.java).apply {
-            action = actionName
+        try {
+            val intent = Intent(this, TrackingService::class.java).apply {
+                action = actionName
+            }
+            ContextCompat.startForegroundService(this, intent)
+        } catch (_: Exception) {
         }
-        ContextCompat.startForegroundService(this, intent)
     }
 
     private fun syncActionButtonsUI() {
@@ -2405,6 +2616,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val filter = IntentFilter().apply {
             addAction(TrackingService.ACTION_UI_UPDATE)
             addAction(TrackingService.ACTION_TRIP_FINISHED)
