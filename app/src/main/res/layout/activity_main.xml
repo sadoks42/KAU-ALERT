@@ -742,7 +742,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Yakındaki akaryakıt ve LPG istasyonları — haritada göster"
+                        android:text="En yakın akaryakıt ve LPG istasyonları — rotaya ara durak ekle"
                         android:textColor="#94A3B8"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -944,7 +944,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tercihler"
+                        android:text="Tercihler &amp; Ses Testi"
                         android:textColor="#F8FAFC"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -952,7 +952,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Emniyet payı (-4 km/s), sesli uyarılar, harita görünümü"
+                        android:text="Emniyet payı (-4 km/s), ses testi ve harita görünümü"
                         android:textColor="#94A3B8"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -1089,11 +1089,24 @@
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/btnSkipWaypoint"
+                        android:layout_width="match_parent"
+                        android:layout_height="34dp"
+                        android:layout_marginTop="5dp"
+                        android:backgroundTint="#1E293B"
+                        android:text="⛽ YAKIT DURAĞINI ATLA"
+                        android:textColor="#FACC15"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 
             <!-- Sol Alt 4 Yuvarlak Kokpit Butonu + Sağ Alt Yol Limit Rozeti -->
             <LinearLayout
+                android:id="@+id/bottomMapControls"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_alignParentBottom="true"
@@ -1164,6 +1177,24 @@
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <!-- Sol Kenarda Yüzen Yakıt İstasyonu Pop-up Butonu -->
+            <TextView
+                android:id="@+id/btnMapFuelPopup"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:layout_above="@id/bottomMapControls"
+                android:layout_alignParentLeft="true"
+                android:layout_marginLeft="8dp"
+                android:layout_marginBottom="4dp"
+                android:background="#F20B1221"
+                android:gravity="center"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:text="⛽ Yakıt"
+                android:textColor="#FACC15"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </RelativeLayout>
 
         <!-- Sağ %25 Dikey Telemetri Sütunu (Koyu Lacivert & Sarı) -->
