@@ -30,7 +30,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
-class TrackingService : Service(), TextToSpeech.OnInitListener {
+class TrackingService : Service() {
 
     data class Corridor(
         val id: String,
@@ -239,7 +239,7 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
     override fun onCreate() {
         super.onCreate()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        tts = TextToSpeech(this, this)
+        initTtsEngine(tryGoogleFirst = true)
         createNotificationChannel()
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         autoStartEnabled = prefs.getBoolean(KEY_AUTO_START, true)
@@ -254,25 +254,39 @@ class TrackingService : Service(), TextToSpeech.OnInitListener {
         }
     }
 
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) {
-            tts?.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
-            var res = tts?.setLanguage(Locale("tr", "TR"))
-            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                res = tts?.setLanguage(Locale.getDefault())
+    private fun initTtsEngine(tryGoogleFirst: Boolean) {
+        val listener = TextToSpeech.OnInitListener { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                configureTtsAudioAndLanguage()
+            } else if (tryGoogleFirst) {
+                // Google TTS yoksa cihazın varsayılan motoruna geç
+                initTtsEngine(tryGoogleFirst = false)
             }
-            ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
-            if (ttsReady) {
-                val queued = pendingSpeechText
-                pendingSpeechText = null
-                if (!queued.isNullOrBlank()) {
-                    speak(queued)
-                }
+        }
+        tts = if (tryGoogleFirst) {
+            TextToSpeech(this, listener, "com.google.android.tts")
+        } else {
+            TextToSpeech(this, listener)
+        }
+    }
+
+    private fun configureTtsAudioAndLanguage() {
+        tts?.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build()
+        )
+        var res = tts?.setLanguage(Locale("tr", "TR"))
+        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+            res = tts?.setLanguage(Locale.getDefault())
+        }
+        ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+        if (ttsReady) {
+            val queued = pendingSpeechText
+            pendingSpeechText = null
+            if (!queued.isNullOrBlank()) {
+                speak(queued)
             }
         }
     }
