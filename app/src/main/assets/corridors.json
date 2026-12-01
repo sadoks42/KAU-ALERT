@@ -138,5 +138,73 @@
     "endLon": 33.566917,
     "distanceKm": 35.10,
     "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+  },
+  {
+    "id": "konya_adana_ana_hat",
+    "name": "Konya - Adana Yolu (Ana Hat)",
+    "startLat": 37.898528,
+    "startLon": 32.536583,
+    "endLat": 37.870472,
+    "endLon": 32.548083,
+    "distanceKm": 3.35,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 },
+    "overpassExitLat": 37.893889,
+    "overpassExitLon": 32.538722,
+    "overpassExitDistKm": 0.56
+  },
+  {
+    "id": "konya_adana_1_ust_cikis",
+    "name": "Konya - Adana Yolu (1. Üst Geçit Çıkışı)",
+    "startLat": 37.898528,
+    "startLon": 32.536583,
+    "endLat": 37.893889,
+    "endLon": 32.538722,
+    "distanceKm": 0.56,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 },
+    "isOverpassBranch": true
+  },
+  {
+    "id": "konya_adana_1_ust_giris",
+    "name": "Konya - Adana Yolu (1. Üst Geçit Giriş - Çıkış)",
+    "startLat": 37.890000,
+    "startLon": 32.540583,
+    "endLat": 37.870472,
+    "endLon": 32.548083,
+    "distanceKm": 2.32,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+  },
+  {
+    "id": "adana_konya_ana_hat",
+    "name": "Adana - Konya Yolu (Ana Hat)",
+    "startLat": 37.870472,
+    "startLon": 32.548083,
+    "endLat": 37.898528,
+    "endLon": 32.536583,
+    "distanceKm": 3.35,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 },
+    "overpassExitLat": 37.890000,
+    "overpassExitLon": 32.540583,
+    "overpassExitDistKm": 2.32
+  },
+  {
+    "id": "adana_konya_1_ust_cikis",
+    "name": "Adana - Konya Yolu (1. Üst Geçit Çıkışı)",
+    "startLat": 37.870472,
+    "startLon": 32.548083,
+    "endLat": 37.890000,
+    "endLon": 32.540583,
+    "distanceKm": 2.32,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 },
+    "isOverpassBranch": true
+  },
+  {
+    "id": "adana_konya_1_ust_giris",
+    "name": "Adana - Konya Yolu (1. Üst Geçit Giriş - Çıkış)",
+    "startLat": 37.893889,
+    "startLon": 32.538722,
+    "endLat": 37.898528,
+    "endLon": 32.536583,
+    "distanceKm": 0.56,
+    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
   }
 ]
