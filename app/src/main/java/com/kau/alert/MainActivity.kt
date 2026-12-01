@@ -2373,92 +2373,131 @@ class MainActivity : AppCompatActivity() {
 
         Toast.makeText(this, "Yakındaki LPG / Akaryakıt istasyonları aranıyor...", Toast.LENGTH_SHORT).show()
         Thread {
-            try {
-                val q = "[out:json][timeout:10];node[\"amenity\"=\"fuel\"](around:8000,$lat,$lon);out body 15;"
-                val url = URL("https://overpass-api.de/api/interpreter?data=" + URLEncoder.encode(q, "UTF-8"))
-                val conn = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/7.0")
-                    connectTimeout = 9000
-                    readTimeout = 9000
-                }
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
-                val elements = JSONObject(body).optJSONArray("elements") ?: JSONArray()
-                val stations = mutableListOf<FuelStation>()
-                val distRes = FloatArray(1)
+            val stations = mutableListOf<FuelStation>()
+            val distRes = FloatArray(1)
 
-                for (i in 0 until elements.length()) {
-                    val el = elements.getJSONObject(i)
-                    val sLat = el.getDouble("lat")
-                    val sLon = el.getDouble("lon")
-                    val tags = el.optJSONObject("tags")
-                    val name = tags?.optString("name")?.takeIf { it.isNotBlank() }
-                        ?: tags?.optString("brand")?.takeIf { it.isNotBlank() }
-                        ?: "Akaryakıt İstasyonu"
-                    val hasLpg = tags?.optString("fuel:lpg") == "yes"
-                    Location.distanceBetween(lat, lon, sLat, sLon, distRes)
-                    stations.add(FuelStation(name, sLat, sLon, distRes[0] / 1000.0, hasLpg))
-                }
-                stations.sortBy { it.distanceKm }
+            val overpassServers = listOf(
+                "https://overpass-api.de/api/interpreter",
+                "https://overpass.kumi.systems/api/interpreter",
+                "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+            )
+            val q = "[out:json][timeout:12];node[\"amenity\"=\"fuel\"](around:10000,$lat,$lon);out body 15;"
+            val encodedQ = URLEncoder.encode(q, "UTF-8")
 
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    if (stations.isEmpty()) {
-                        Toast.makeText(this, "8 km çevrede istasyon bulunamadı.", Toast.LENGTH_SHORT).show()
-                        return@runOnUiThread
+            for (server in overpassServers) {
+                try {
+                    val url = URL("$server?data=$encodedQ")
+                    val conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/7.0 (Android)")
+                        connectTimeout = 7000
+                        readTimeout = 8000
                     }
-                    stationMarkers.forEach { mapView.overlays.remove(it) }
-                    stationMarkers.clear()
-                    val fuelIcon = createFuelStationDrawable()
-
-                    stations.forEach { st ->
-                        val m = Marker(mapView).apply {
-                            position = GeoPoint(st.lat, st.lon)
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                            icon = fuelIcon
-                            title = st.name
-                            snippet = String.format(Locale.US, "Mesafe: %.1f km", st.distanceKm)
+                    if (conn.responseCode == 200) {
+                        val body = conn.inputStream.bufferedReader().use { it.readText() }
+                        val elements = JSONObject(body).optJSONArray("elements") ?: JSONArray()
+                        for (i in 0 until elements.length()) {
+                            val el = elements.getJSONObject(i)
+                            val sLat = el.getDouble("lat")
+                            val sLon = el.getDouble("lon")
+                            val tags = el.optJSONObject("tags")
+                            val name = tags?.optString("name")?.takeIf { it.isNotBlank() }
+                                ?: tags?.optString("brand")?.takeIf { it.isNotBlank() }
+                                ?: "Akaryakıt İstasyonu"
+                            val hasLpg = tags?.optString("fuel:lpg") == "yes"
+                            Location.distanceBetween(lat, lon, sLat, sLon, distRes)
+                            stations.add(FuelStation(name, sLat, sLon, distRes[0] / 1000.0, hasLpg))
                         }
-                        mapView.overlays.add(m)
-                        stationMarkers.add(m)
+                        if (stations.isNotEmpty()) break
                     }
-                    mapView.invalidate()
+                } catch (_: Exception) {
+                }
+            }
 
-                    val items = stations.map {
-                        String.format(Locale.US, "⛽ %s (%.1f km)", it.name, it.distanceKm)
-                    }.toTypedArray()
-
-                    AlertDialog.Builder(this)
-                        .setTitle("Yakındaki İstasyonlar")
-                        .setItems(items) { _, which ->
-                            val chosen = stations[which]
-                            val pt = GeoPoint(chosen.lat, chosen.lon)
-                            if (activeDestinationPoint != null) {
-                                activeWaypointPoint = pt
-                                activeWaypointTitle = chosen.name
-                                waypointMarker?.let { mapView.overlays.remove(it) }
-                                waypointMarker = Marker(mapView).apply {
-                                    position = pt
-                                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                                    title = "Ara Durak: ${chosen.name}"
-                                }
-                                mapView.overlays.add(waypointMarker)
-                                val origin = GeoPoint(lat, lon)
-                                fetchAndDrawRoute(origin, pt, activeDestinationPoint!!, activeDestinationTitle)
-                                Toast.makeText(this, "${chosen.name} ara durak eklendi.", Toast.LENGTH_SHORT).show()
-                            } else {
-                                startNavigationToPoint(pt, chosen.name)
+            // Overpass sunucuları yanıt vermezse Nominatim yedeğini dene
+            if (stations.isEmpty()) {
+                try {
+                    val dLat = 0.09
+                    val dLon = 0.11
+                    val viewbox = "${lon - dLon},${lat + dLat},${lon + dLon},${lat - dLat}"
+                    val nomUrl = URL("https://nominatim.openstreetmap.org/search?q=akaryakit&format=json&limit=12&bounded=1&viewbox=$viewbox")
+                    val conn = (nomUrl.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/7.0 (Android)")
+                        setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9")
+                        connectTimeout = 7000
+                        readTimeout = 8000
+                    }
+                    if (conn.responseCode == 200) {
+                        val arr = JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
+                        for (i in 0 until arr.length()) {
+                            val o = arr.getJSONObject(i)
+                            val sLat = o.getDouble("lat")
+                            val sLon = o.getDouble("lon")
+                            val name = o.optString("display_name", "Akaryakıt İstasyonu").substringBefore(",")
+                            Location.distanceBetween(lat, lon, sLat, sLon, distRes)
+                            if (distRes[0] <= 12000f) {
+                                stations.add(FuelStation(name, sLat, sLon, distRes[0] / 1000.0, false))
                             }
                         }
-                        .setNegativeButton("Kapat", null)
-                        .show()
-                }
-            } catch (e: Exception) {
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        Toast.makeText(this, "İstasyon sorgu hatası: ${e.message}", Toast.LENGTH_SHORT).show()
                     }
+                } catch (_: Exception) {
                 }
+            }
+
+            stations.sortBy { it.distanceKm }
+
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (stations.isEmpty()) {
+                    Toast.makeText(this, "10 km çevrede istasyon bulunamadı veya harita sunucusu meşgul.", Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+                stationMarkers.forEach { mapView.overlays.remove(it) }
+                stationMarkers.clear()
+                val fuelIcon = createFuelStationDrawable()
+
+                stations.forEach { st ->
+                    val m = Marker(mapView).apply {
+                        position = GeoPoint(st.lat, st.lon)
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        icon = fuelIcon
+                        title = st.name
+                        snippet = String.format(Locale.US, "Mesafe: %.1f km", st.distanceKm)
+                    }
+                    mapView.overlays.add(m)
+                    stationMarkers.add(m)
+                }
+                mapView.invalidate()
+
+                val items = stations.map {
+                    String.format(Locale.US, "⛽ %s (%.1f km)", it.name, it.distanceKm)
+                }.toTypedArray()
+
+                AlertDialog.Builder(this)
+                    .setTitle("Yakındaki İstasyonlar")
+                    .setItems(items) { _, which ->
+                        val chosen = stations[which]
+                        val pt = GeoPoint(chosen.lat, chosen.lon)
+                        if (activeDestinationPoint != null) {
+                            activeWaypointPoint = pt
+                            activeWaypointTitle = chosen.name
+                            waypointMarker?.let { mapView.overlays.remove(it) }
+                            waypointMarker = Marker(mapView).apply {
+                                position = pt
+                                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                                title = "Ara Durak: ${chosen.name}"
+                            }
+                            mapView.overlays.add(waypointMarker)
+                            val origin = GeoPoint(lat, lon)
+                            fetchAndDrawRoute(origin, pt, activeDestinationPoint!!, activeDestinationTitle)
+                            Toast.makeText(this, "${chosen.name} ara durak eklendi.", Toast.LENGTH_SHORT).show()
+                        } else {
+                            startNavigationToPoint(pt, chosen.name)
+                        }
+                    }
+                    .setNegativeButton("Kapat", null)
+                    .show()
             }
         }.start()
     }
