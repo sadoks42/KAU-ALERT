@@ -65,6 +65,7 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
+import org.osmdroid.views.overlay.infowindow.InfoWindow
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -98,7 +99,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_SAVED_PLANS = "saved_route_plans"
-        private const val KEY_CORRIDOR_GEOM_CACHE = "corridor_road_geom_cache_v1"
+        private const val KEY_CORRIDOR_GEOM_CACHE = "corridor_road_geom_cache_v2"
         private const val KEY_LAST_CRASH = "last_crash_trace"
     }
 
@@ -483,7 +484,7 @@ class MainActivity : AppCompatActivity() {
         if (!osmTiles.exists()) osmTiles.mkdirs()
         osmConfig.osmdroidBasePath = osmBase
         osmConfig.osmdroidTileCache = osmTiles
-        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/6.6"
+        osmConfig.userAgentValue = "KAUpilot-Turkey-Nav/6.7"
 
         setContentView(R.layout.activity_main)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -687,9 +688,24 @@ class MainActivity : AppCompatActivity() {
         btnSideStop = findViewById(R.id.btnSideStop)
     }
 
+    // Harita açıkken MENÜ veya Geri tuşuna basıldığında çökmeyi önleyen güvenli geçiş
+    private fun safelyPauseMapBeforeLeaving() {
+        try {
+            hideKeyboard()
+            etSearchDestination.clearFocus()
+            InfoWindow.closeAllInfoWindowsOn(mapView)
+            mapView.controller.stopAnimation(false)
+            mapView.onPause()
+        } catch (_: Throwable) {
+        }
+    }
+
     private fun switchScreen(target: View) {
         if (isFinishing || isDestroyed) return
         try {
+            if (viewMapCockpit.visibility == View.VISIBLE && target != viewMapCockpit) {
+                safelyPauseMapBeforeLeaving()
+            }
             viewDashboard.visibility = if (target == viewDashboard) View.VISIBLE else View.GONE
             viewExpertMenu.visibility = if (target == viewExpertMenu) View.VISIBLE else View.GONE
             viewMapCockpit.visibility = if (target == viewMapCockpit) View.VISIBLE else View.GONE
@@ -1100,10 +1116,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // =========================================================================
-    // EDS KORİDORLARI: GERÇEK ASFALT YOL + AYNI DİREKTE YAN YANA GİRİŞ/ÇIKIŞ
-    // =========================================================================
-
     private fun loadCorridorRoadCache() {
         try {
             val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
@@ -1162,7 +1174,7 @@ class MainActivity : AppCompatActivity() {
                         val url = URL("https://router.project-osrm.org/route/v1/driving/$coords?overview=full&geometries=geojson")
                         val conn = (url.openConnection() as HttpURLConnection).apply {
                             requestMethod = "GET"
-                            setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.6")
+                            setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.7")
                             connectTimeout = 8000
                             readTimeout = 8000
                         }
@@ -1227,7 +1239,11 @@ class MainActivity : AppCompatActivity() {
                         endLat = obj.getDouble("endLat"),
                         endLon = obj.getDouble("endLon"),
                         distanceKm = obj.getDouble("distanceKm"),
-                        limits = limitsMap
+                        limits = limitsMap,
+                        overpassExitLat = obj.optDouble("overpassExitLat", 0.0),
+                        overpassExitLon = obj.optDouble("overpassExitLon", 0.0),
+                        overpassExitDistKm = obj.optDouble("overpassExitDistKm", 0.0),
+                        isOverpassBranch = obj.optBoolean("isOverpassBranch", false)
                     )
                 )
             }
@@ -1246,8 +1262,6 @@ class MainActivity : AppCompatActivity() {
         return list
     }
 
-    // Aynı direkteki Giriş ve Çıkış ikonları birbirinin üstünü örtmesin diye
-    // yol eksenine dik yönde ~22 metre sağa/sola görsel kaydırma uygular
     private fun offsetLateralFromCorridor(
         base: GeoPoint,
         otherEnd: GeoPoint,
@@ -1257,7 +1271,7 @@ class MainActivity : AppCompatActivity() {
         val dLon = otherEnd.longitude - base.longitude
         val roadAngle = atan2(dLat, dLon)
         val perpAngle = roadAngle + (Math.PI / 2.0) * sideSign
-        val offsetDeg = 0.00022 // ~22 metre yan şerit kaydırması
+        val offsetDeg = 0.00022
         return GeoPoint(
             base.latitude + sin(perpAngle) * offsetDeg,
             base.longitude + cos(perpAngle) * offsetDeg
@@ -1312,8 +1326,6 @@ class MainActivity : AppCompatActivity() {
 
             val limitKmh = c.limits[TrackingService.currentVehicleType] ?: 82
 
-            // Gidiş yönü sağ şeritte (+1.0), dönüş yönü karşı şeritte (-1.0) durduğu için
-            // aynı direkteki kırmızı Giriş ve yeşil Çıkış ikonları yan yana görünür
             val visualStartPt = offsetLateralFromCorridor(startPt, endPt, 1.0)
             val visualEndPt = offsetLateralFromCorridor(endPt, startPt, -1.0)
 
@@ -1859,7 +1871,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=1")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.6 (Android)")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.7 (Android)")
                     setRequestProperty("Accept-Language", "tr-TR,tr;q=0.9")
                     connectTimeout = 8000
                     readTimeout = 8000
@@ -1943,7 +1955,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://router.project-osrm.org/route/v1/driving/$coords?overview=full&geometries=geojson&steps=true")
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.6")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.7")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
@@ -2175,7 +2187,7 @@ class MainActivity : AppCompatActivity() {
                 val url = URL("https://overpass-api.de/api/interpreter?data=" + URLEncoder.encode(q, "UTF-8"))
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.6")
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/6.7")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
@@ -2649,7 +2661,9 @@ class MainActivity : AppCompatActivity() {
             @Suppress("DEPRECATION")
             registerReceiver(uiReceiver, filter)
         }
-        mapView.onResume()
+        if (viewMapCockpit.visibility == View.VISIBLE) {
+            mapView.onResume()
+        }
         syncActionButtonsUI()
     }
 
@@ -2659,7 +2673,11 @@ class MainActivity : AppCompatActivity() {
             unregisterReceiver(uiReceiver)
         } catch (_: Exception) {
         }
-        mapView.onPause()
+        try {
+            InfoWindow.closeAllInfoWindowsOn(mapView)
+            mapView.onPause()
+        } catch (_: Exception) {
+        }
     }
 
     override fun onDestroy() {
