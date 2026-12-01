@@ -6,8 +6,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.location.Location
@@ -48,6 +52,15 @@ class TrackingService : Service() {
         val isOverpassBranch: Boolean = false
     )
 
+    data class SpotCamera(
+        val id: String,
+        val name: String,
+        val type: String, // "RADAR" veya "RED_LIGHT"
+        val lat: Double,
+        val lon: Double,
+        val speedLimit: Int
+    )
+
     companion object {
         const val ACTION_START = "com.kau.alert.ACTION_START"
         const val ACTION_STOP = "com.kau.alert.ACTION_STOP"
@@ -64,6 +77,13 @@ class TrackingService : Service() {
 
         const val PREFS_NAME = "kau_alert_prefs"
         const val KEY_CUSTOM_CORRIDORS = "custom_corridors"
+        const val KEY_SPOT_CAMERAS = "spot_cameras_v1"
+        const val KEY_BT_AUTO_DEVICE = "bt_auto_device_name"
+        const val KEY_BT_AUTO_ENABLED = "bt_auto_enabled"
+        const val KEY_LIVE_REC_START_LAT = "live_rec_start_lat"
+        const val KEY_LIVE_REC_START_LON = "live_rec_start_lon"
+        const val KEY_LIVE_REC_START_TIME = "live_rec_start_time"
+
         const val KEY_SAFETY_MARGIN = "safety_margin"
         const val KEY_VOICE_ENABLED = "voice_enabled"
         const val KEY_NIGHT_MODE = "night_mode"
@@ -99,6 +119,9 @@ class TrackingService : Service() {
 
         @Volatile
         var loadedCorridors: List<Corridor> = emptyList()
+
+        @Volatile
+        var loadedSpotCameras: List<SpotCamera> = emptyList()
 
         @Volatile
         var currentActiveCorridorId: String? = null
@@ -371,10 +394,15 @@ class TrackingService : Service() {
     private var pendingSpeechText: String? = null
 
     private val corridors = mutableListOf<Corridor>()
+    private val spotCameras = mutableListOf<SpotCamera>()
     private var activeCorridor: Corridor? = null
     private var entryTimeMillis: Long = 0L
     private var lastTrackLocation: Location? = null
     private var manualTraveledKm: Double = 0.0
+
+    // 500m ön uyarı ve sabit kamera uyarı hafızası
+    private val preWarnedCorridorTimestamps = mutableMapOf<String, Long>()
+    private val warnedSpotCameraTimestamps = mutableMapOf<String, Long>()
 
     // Alt geçit / üst geçit 150 metre doğrulama durumu
     private var pendingOverpassCrossMillis: Long = 0L
@@ -423,6 +451,43 @@ class TrackingService : Service() {
     private var lastOverallAvgSpeed = 0
     private var lastIsDanger = false
 
+    // Oto teyp Bluetooth bağlantı dinleyicisi
+    private val btReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            if (!prefs.getBoolean(KEY_BT_AUTO_ENABLED, false)) return
+            val targetName = prefs.getString(KEY_BT_AUTO_DEVICE, "") ?: ""
+            if (targetName.isBlank()) return
+
+            @Suppress("DEPRECATION")
+            val device: BluetoothDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent?.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+            } else {
+                intent?.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+            }
+            val devName = try {
+                device?.name ?: ""
+            } catch (_: SecurityException) {
+                ""
+            }
+            if (!devName.equals(targetName, ignoreCase = true)) return
+
+            when (intent?.action) {
+                BluetoothDevice.ACTION_ACL_CONNECTED -> {
+                    if (!isRunning) {
+                        speak("Oto teyp bağlantısı algılandı, sürüş takibi otomatik başlatılıyor.")
+                        startForegroundTracking()
+                    }
+                }
+                BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
+                    if (isRunning) {
+                        stopTracking()
+                    }
+                }
+            }
+        }
+    }
+
     private val timerRunnable = object : Runnable {
         override fun run() {
             if (!isRunning) return
@@ -454,6 +519,19 @@ class TrackingService : Service() {
         currentVehicleType = prefs.getString(KEY_VEHICLE_TYPE, "otomobil") ?: "otomobil"
         loadLpgState()
         loadAllCorridors()
+
+        try {
+            val btFilter = IntentFilter().apply {
+                addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+                addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(btReceiver, btFilter, Context.RECEIVER_EXPORTED)
+            } else {
+                registerReceiver(btReceiver, btFilter)
+            }
+        } catch (_: Exception) {
+        }
 
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
@@ -757,6 +835,27 @@ class TrackingService : Service() {
         }
         loadedCorridors = corridors.toList()
         nearestCorridorName = corridors.firstOrNull()?.name ?: "Yeni İstanbul Cad."
+
+        spotCameras.clear()
+        try {
+            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val camArr = JSONArray(prefs.getString(KEY_SPOT_CAMERAS, "[]") ?: "[]")
+            for (i in 0 until camArr.length()) {
+                val o = camArr.getJSONObject(i)
+                spotCameras.add(
+                    SpotCamera(
+                        id = o.getString("id"),
+                        name = o.getString("name"),
+                        type = o.optString("type", "RADAR"),
+                        lat = o.getDouble("lat"),
+                        lon = o.getDouble("lon"),
+                        speedLimit = o.optInt("speedLimit", 70)
+                    )
+                )
+            }
+        } catch (_: Exception) {
+        }
+        loadedSpotCameras = spotCameras.toList()
     }
 
     private fun parseCorridorJson(jsonStr: String): List<Corridor> {
@@ -878,6 +977,32 @@ class TrackingService : Service() {
         }
     }
 
+    private fun checkSpotCameras(location: Location, currentSpeedKmh: Int, now: Long) {
+        for (cam in spotCameras) {
+            val camLoc = Location("").apply {
+                latitude = cam.lat
+                longitude = cam.lon
+            }
+            val dist = location.distanceTo(camLoc)
+            if (dist in 60f..350f) {
+                val lastWarn = warnedSpotCameraTimestamps[cam.id] ?: 0L
+                if (now - lastWarn > 90_000L) {
+                    warnedSpotCameraTimestamps[cam.id] = now
+                    if (cam.type == "RED_LIGHT") {
+                        speak("Dikkat gardaşım, 300 metre ileride kırmızı ışık kamerası var: ${cam.name}.")
+                    } else {
+                        val speedNote = if (currentSpeedKmh > cam.speedLimit) {
+                            "Hızını ${cam.speedLimit} kilometreye düşür."
+                        } else {
+                            "Hız sınırı ${cam.speedLimit} kilometre."
+                        }
+                        speak("Dikkat gardaşım, 300 metre ileride sabit radar var: ${cam.name}. $speedNote")
+                    }
+                }
+            }
+        }
+    }
+
     private fun processLocation(location: Location) {
         if (isPaused) {
             sendCurrentStateBroadcast()
@@ -894,6 +1019,7 @@ class TrackingService : Service() {
             maxSpeedKmh = currentSpeedKmh
         }
 
+        checkSpotCameras(location, currentSpeedKmh, now)
         recordBreadcrumbIfNeeded(location)
 
         lastTripLocation?.let { prev ->
@@ -936,6 +1062,29 @@ class TrackingService : Service() {
                     minDistMeters = dist
                     closestCorridor = c
                 }
+
+                // 500 METRE KALA EDS ÖN UYARISI (Yön doğrulaması ile)
+                if (dist in 380f..520f && currentSpeedKmh >= 20) {
+                    val lastPre = preWarnedCorridorTimestamps[c.id] ?: 0L
+                    if (now - lastPre > 120_000L) {
+                        val endLoc = Location("").apply {
+                            latitude = c.endLat
+                            longitude = c.endLon
+                        }
+                        val bearingToEntry = location.bearingTo(startLoc)
+                        val corridorBearing = startLoc.bearingTo(endLoc)
+                        var angleDiff = Math.abs((bearingToEntry - corridorBearing) % 360f)
+                        if (angleDiff > 180f) angleDiff = 360f - angleDiff
+
+                        // Sadece giriş direğine doğru yaklaşırken uyar (ters şerittekini uyarma)
+                        if (angleDiff <= 65f) {
+                            preWarnedCorridorTimestamps[c.id] = now
+                            val lim = c.limits[currentVehicleType] ?: c.limits["otomobil"] ?: 82
+                            speak("İleride E D S hız koridoru var gardaşım: ${c.name}, hız sınırı $lim kilometre.")
+                        }
+                    }
+                }
+
                 if (autoStartEnabled && dist <= 55f) {
                     enterCorridor(c)
                     break
@@ -1027,6 +1176,10 @@ class TrackingService : Service() {
                 return
             }
         } else {
+            val startLoc = Location("").apply {
+                latitude = c.startLat
+                longitude = c.startLon
+            }
             val endLoc = Location("").apply {
                 latitude = c.endLat
                 longitude = c.endLon
@@ -1036,8 +1189,11 @@ class TrackingService : Service() {
                 finishCorridor(c, elapsedSec)
                 return
             }
-            remainingKm = (distToEndMeters / 1000.0).coerceAtMost(c.distanceKm)
-            traveledKm = (c.distanceKm - remainingKm).coerceAtLeast(0.0)
+            // Virajlı uzun yollarda gerçek asfalt mesafesi oranıyla kalan km hesabı
+            val straightTotalMeters = startLoc.distanceTo(endLoc).coerceAtLeast(100f)
+            val progressRatio = (1.0 - (distToEndMeters / straightTotalMeters)).coerceIn(0.0, 1.0)
+            traveledKm = c.distanceKm * progressRatio
+            remainingKm = (c.distanceKm - traveledKm).coerceAtLeast(0.0)
         }
         lastTrackLocation = location
 
@@ -1069,7 +1225,13 @@ class TrackingService : Service() {
             wasOverSpeed = true
             if (now - lastWarningMillis >= 15_000L) {
                 lastWarningMillis = now
-                speak("Dikkat gardaşım! Biraz daha böyle devam edersen ceza yersin. Cezasız çıkış için hızını $targetSpeed kilometreye düşür.")
+                // Kalan mesafe çok azaldıysa veya hız çok yükseldiyse kurtarıcı bekleme süresi de söyle
+                val timeDeficitSec = ((traveledKm / safeLimit) * 3600.0 - elapsedSec).toInt().coerceAtLeast(0)
+                if (remainingKm < 1.2 && timeDeficitSec >= 10) {
+                    speak("Dikkat gardaşım! Ceza riski yüksek. Cezasız çıkış için hızını $targetSpeed kilometreye düşür veya kenarda $timeDeficitSec saniye bekle.")
+                } else {
+                    speak("Dikkat gardaşım! Biraz daha böyle devam edersen ceza yersin. Cezasız çıkış için hızını $targetSpeed kilometreye düşür.")
+                }
             }
         } else if (wasOverSpeed && corridorAvgSpeed <= safeLimit && currentSpeedKmh <= targetSpeed) {
             wasOverSpeed = false
@@ -1217,6 +1379,10 @@ class TrackingService : Service() {
         isRunning = false
         isPaused = false
         saveLpgState()
+        try {
+            unregisterReceiver(btReceiver)
+        } catch (_: Exception) {
+        }
         timerHandler.removeCallbacks(timerRunnable)
         fusedLocationClient.removeLocationUpdates(locationCallback)
         tts?.stop()
