@@ -706,7 +706,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Harita açılışında çizimi ve odaklanmayı kare kare sıraya koyarak çökme/donmayı önler
     private fun switchScreen(target: View, onMapReady: (() -> Unit)? = null) {
         if (isFinishing || isDestroyed) return
         try {
@@ -794,19 +793,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupMap() {
-        val cacheFriendlySource = XYTileSource(
-            "KAUpilotMap",
+        val freeOsmSource = XYTileSource(
+            "KAUpilotOSM",
             0,
             19,
             256,
             ".png",
             arrayOf(
-                "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
-                "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
-                "https://c.basemaps.cartocdn.com/rastertiles/voyager/"
+                "https://tile.openstreetmap.org/"
             )
         )
-        mapView.setTileSource(cacheFriendlySource)
+        mapView.setTileSource(freeOsmSource)
         mapView.setUseDataConnection(true)
         mapView.setMultiTouchControls(true)
         mapView.controller.setZoom(16.5)
@@ -1478,7 +1475,6 @@ class MainActivity : AppCompatActivity() {
             val center = getMapFilterCenter()
             lastDrawnFilterCenter = center
 
-            // Harita performansı için sadece 50 km çevresindeki koridorları çiz
             val nearbyCorridors = allCorridors.filter {
                 !it.isManual && (
                     it.id == activeId ||
@@ -2547,10 +2543,6 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    // =========================================================================
-    // KAYITLI EDS YÖNETİMİ + YOLDA CANLI ÇİFT YÖNLÜ EDS & KAMERA KAYDETME
-    // =========================================================================
-
     private fun showCorridorManagerDialog() {
         if (isFinishing || isDestroyed) return
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
@@ -2949,7 +2941,7 @@ class MainActivity : AppCompatActivity() {
             val cacheManager = CacheManager(mapView)
             val bbox = BoundingBox(38.36, 33.98, 37.84, 31.92)
             Toast.makeText(this, "Konya & EDS güzergah haritası önbelleğe indiriliyor...", Toast.LENGTH_LONG).show()
-            cacheManager.downloadAreaAsync(this, bbox, 11, 14, object : CacheManager.CacheManagerCallback {
+            cacheManager.downloadAreaAsync(this, bbox, 11, 13, object : CacheManager.CacheManagerCallback {
                 override fun onTaskComplete() {
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed) {
@@ -3151,9 +3143,21 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopTrackingService() {
         try {
-            stopService(Intent(this, TrackingService::class.java))
+            val intent = Intent(this, TrackingService::class.java).apply {
+                action = TrackingService.ACTION_STOP
+            }
+            startService(intent)
         } catch (_: Exception) {
+            try {
+                stopService(Intent(this, TrackingService::class.java))
+            } catch (_: Exception) {
+            }
         }
+        TrackingService.isRunning = false
+        TrackingService.isPaused = false
+        btnDashStatusPill.text = "BEKLEMEDE"
+        btnDashStatusPill.setTextColor(Color.parseColor("#FACC15"))
+        btnDashStatusPill.setBackgroundColor(Color.parseColor("#261E0A"))
         syncActionButtonsUI()
     }
 
