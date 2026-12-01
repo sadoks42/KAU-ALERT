@@ -206,5 +206,25 @@
     "endLon": 32.536583,
     "distanceKm": 0.56,
     "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+  },
+  {
+    "id": "aliya_begovic_organize",
+    "name": "Aliya İzzetbegoviç Cad. (Organize Yönü)",
+    "startLat": 38.023639,
+    "startLon": 32.525306,
+    "endLat": 37.999639,
+    "endLon": 32.576917,
+    "distanceKm": 5.35,
+    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
+  },
+  {
+    "id": "aliya_begovic_merkez",
+    "name": "Aliya İzzetbegoviç Cad. (Merkez Yönü)",
+    "startLat": 37.999639,
+    "startLon": 32.576917,
+    "endLat": 38.023639,
+    "endLon": 32.525306,
+    "distanceKm": 5.35,
+    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
   }
 ]
