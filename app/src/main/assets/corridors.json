@@ -1,22 +1,70 @@
 [
   {
     "id": "yeni_istanbul_afyon_yonu",
-    "name": "Yeni İstanbul Cad. (Afyon Yönü)",
+    "name": "Yeni İstanbul Cad. (Afyon Yönü Ana Hat)",
     "startLat": 37.962944,
     "startLon": 32.514722,
     "endLat": 38.004389,
     "endLon": 32.520139,
     "distanceKm": 4.65,
+    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 },
+    "overpassExitLat": 37.992667,
+    "overpassExitLon": 32.518528,
+    "overpassExitDistKm": 3.32
+  },
+  {
+    "id": "yeni_istanbul_afyon_1_ara_cikis",
+    "name": "Yeni İstanbul Cad. (Afyon 1. Ara Çıkış)",
+    "startLat": 37.962944,
+    "startLon": 32.514722,
+    "endLat": 37.992667,
+    "endLon": 32.518528,
+    "distanceKm": 3.32,
+    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 },
+    "isOverpassBranch": true
+  },
+  {
+    "id": "yeni_istanbul_afyon_2_ara_giris",
+    "name": "Yeni İstanbul Cad. (Afyon 2. Ara Giriş - Çıkış)",
+    "startLat": 37.996528,
+    "startLon": 32.519389,
+    "endLat": 38.004389,
+    "endLon": 32.520139,
+    "distanceKm": 0.88,
     "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
   },
   {
     "id": "yeni_istanbul_adana_yonu",
-    "name": "Yeni İstanbul Cad. (Adana Yönü)",
+    "name": "Yeni İstanbul Cad. (Adana Yönü Ana Hat)",
     "startLat": 38.004389,
     "startLon": 32.520139,
     "endLat": 37.962944,
     "endLon": 32.514722,
     "distanceKm": 4.65,
+    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 },
+    "overpassExitLat": 37.996583,
+    "overpassExitLon": 32.519028,
+    "overpassExitDistKm": 0.88
+  },
+  {
+    "id": "yeni_istanbul_adana_2_ara_cikis",
+    "name": "Yeni İstanbul Cad. (Adana 2. Ara Çıkış)",
+    "startLat": 38.004389,
+    "startLon": 32.520139,
+    "endLat": 37.996583,
+    "endLon": 32.519028,
+    "distanceKm": 0.88,
+    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 },
+    "isOverpassBranch": true
+  },
+  {
+    "id": "yeni_istanbul_adana_1_ara_giris",
+    "name": "Yeni İstanbul Cad. (Adana 1. Ara Giriş - Çıkış)",
+    "startLat": 37.992639,
+    "startLon": 32.518861,
+    "endLat": 37.962944,
+    "endLon": 32.514722,
+    "distanceKm": 3.32,
     "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
   },
   {
