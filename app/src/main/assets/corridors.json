@@ -7,7 +7,13 @@
     "endLat": 38.004389,
     "endLon": 32.520139,
     "distanceKm": 4.65,
-    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 },
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    },
     "overpassExitLat": 37.992667,
     "overpassExitLon": 32.518528,
     "overpassExitDistKm": 3.32
@@ -20,7 +26,13 @@
     "endLat": 37.992667,
     "endLon": 32.518528,
     "distanceKm": 3.32,
-    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 },
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    },
     "isOverpassBranch": true
   },
   {
@@ -31,7 +43,13 @@
     "endLat": 38.004389,
     "endLon": 32.520139,
     "distanceKm": 0.88,
-    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    }
   },
   {
     "id": "yeni_istanbul_adana_yonu",
@@ -41,7 +59,13 @@
     "endLat": 37.962944,
     "endLon": 32.514722,
     "distanceKm": 4.65,
-    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 },
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    },
     "overpassExitLat": 37.996583,
     "overpassExitLon": 32.519028,
     "overpassExitDistKm": 0.88
@@ -54,7 +78,13 @@
     "endLat": 37.996583,
     "endLon": 32.519028,
     "distanceKm": 0.88,
-    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 },
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    },
     "isOverpassBranch": true
   },
   {
@@ -65,27 +95,45 @@
     "endLat": 37.962944,
     "endLon": 32.514722,
     "distanceKm": 3.32,
-    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    }
   },
   {
     "id": "koridor_2_gidis",
     "name": "EDS Koridor 2 (Gidiş Yönü)",
     "startLat": 37.939806,
     "startLon": 32.511583,
-    "endLat": 37.922500,
-    "endLon": 32.508250,
+    "endLat": 37.9225,
+    "endLon": 32.50825,
     "distanceKm": 1.95,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
   },
   {
     "id": "koridor_2_donus",
     "name": "EDS Koridor 2 (Dönüş Yönü)",
-    "startLat": 37.922500,
-    "startLon": 32.508250,
+    "startLat": 37.9225,
+    "startLon": 32.50825,
     "endLat": 37.939806,
     "endLon": 32.511583,
     "distanceKm": 1.95,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
   },
   {
     "id": "koridor_3_gidis",
@@ -95,7 +143,13 @@
     "endLat": 37.906056,
     "endLon": 32.495778,
     "distanceKm": 1.32,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
   },
   {
     "id": "koridor_3_donus",
@@ -105,7 +159,13 @@
     "endLat": 37.915139,
     "endLon": 32.505472,
     "distanceKm": 1.32,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
   },
   {
     "id": "ilgin_yolu_1_afyon",
@@ -114,38 +174,62 @@
     "startLon": 32.516667,
     "endLat": 38.231389,
     "endLon": 32.252583,
-    "distanceKm": 31.20,
-    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+    "distanceKm": 31.2,
+    "limits": {
+      "otomobil": 110,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   },
   {
     "id": "ilgin_yolu_1_konya",
     "name": "Ilgın Yolu 1. Etap (Konya Yönü)",
-    "startLat": 38.231250,
+    "startLat": 38.23125,
     "startLon": 32.252472,
     "endLat": 38.050528,
     "endLon": 32.516667,
-    "distanceKm": 31.20,
-    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+    "distanceKm": 31.2,
+    "limits": {
+      "otomobil": 110,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   },
   {
     "id": "ilgin_yolu_2_afyon",
     "name": "Ilgın Yolu 2. Etap (Afyon Yönü)",
     "startLat": 38.243778,
     "startLon": 32.184028,
-    "endLat": 38.284000,
+    "endLat": 38.284,
     "endLon": 31.955444,
-    "distanceKm": 20.80,
-    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+    "distanceKm": 20.8,
+    "limits": {
+      "otomobil": 110,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   },
   {
     "id": "ilgin_yolu_2_konya",
     "name": "Ilgın Yolu 2. Etap (Konya Yönü)",
     "startLat": 38.283889,
-    "startLon": 31.955500,
+    "startLon": 31.9555,
     "endLat": 38.243778,
     "endLon": 32.184028,
-    "distanceKm": 20.80,
-    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+    "distanceKm": 20.8,
+    "limits": {
+      "otomobil": 110,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   },
   {
     "id": "konya_sultanhani_aksaray",
@@ -154,8 +238,14 @@
     "startLon": 32.657694,
     "endLat": 38.249611,
     "endLon": 33.524722,
-    "distanceKm": 83.40,
-    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+    "distanceKm": 83.4,
+    "limits": {
+      "otomobil": 110,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   },
   {
     "id": "konya_sultanhani_konya",
@@ -164,8 +254,14 @@
     "startLon": 33.524722,
     "endLat": 37.965639,
     "endLon": 32.657694,
-    "distanceKm": 83.40,
-    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+    "distanceKm": 83.4,
+    "limits": {
+      "otomobil": 110,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   },
   {
     "id": "sultanhani_aksaray_aksaray",
@@ -174,18 +270,30 @@
     "startLon": 33.566917,
     "endLat": 38.341417,
     "endLon": 33.947083,
-    "distanceKm": 35.10,
-    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+    "distanceKm": 35.1,
+    "limits": {
+      "otomobil": 110,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   },
   {
     "id": "sultanhani_aksaray_sultanhani",
     "name": "Sultanhanı - Aksaray Yolu (Sultanhanı Yönü)",
-    "startLat": 38.341500,
+    "startLat": 38.3415,
     "startLon": 33.946944,
     "endLat": 38.252333,
     "endLon": 33.566917,
-    "distanceKm": 35.10,
-    "limits": { "otomobil": 110, "kamyonet": 90, "otobus": 90, "kamyon": 85, "motosiklet": 100 }
+    "distanceKm": 35.1,
+    "limits": {
+      "otomobil": 110,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   },
   {
     "id": "konya_adana_ana_hat",
@@ -195,7 +303,13 @@
     "endLat": 37.870472,
     "endLon": 32.548083,
     "distanceKm": 3.35,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 },
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    },
     "overpassExitLat": 37.893889,
     "overpassExitLon": 32.538722,
     "overpassExitDistKm": 0.56
@@ -208,18 +322,30 @@
     "endLat": 37.893889,
     "endLon": 32.538722,
     "distanceKm": 0.56,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 },
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    },
     "isOverpassBranch": true
   },
   {
     "id": "konya_adana_1_ust_giris",
     "name": "Konya - Adana Yolu (1. Üst Geçit Giriş - Çıkış)",
-    "startLat": 37.890000,
+    "startLat": 37.89,
     "startLon": 32.540583,
     "endLat": 37.870472,
     "endLon": 32.548083,
     "distanceKm": 2.32,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
   },
   {
     "id": "adana_konya_ana_hat",
@@ -229,8 +355,14 @@
     "endLat": 37.898528,
     "endLon": 32.536583,
     "distanceKm": 3.35,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 },
-    "overpassExitLat": 37.890000,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    },
+    "overpassExitLat": 37.89,
     "overpassExitLon": 32.540583,
     "overpassExitDistKm": 2.32
   },
@@ -239,10 +371,16 @@
     "name": "Adana - Konya Yolu (1. Üst Geçit Çıkışı)",
     "startLat": 37.870472,
     "startLon": 32.548083,
-    "endLat": 37.890000,
+    "endLat": 37.89,
     "endLon": 32.540583,
     "distanceKm": 2.32,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 },
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    },
     "isOverpassBranch": true
   },
   {
@@ -253,7 +391,13 @@
     "endLat": 37.898528,
     "endLon": 32.536583,
     "distanceKm": 0.56,
-    "limits": { "otomobil": 70, "kamyonet": 60, "otobus": 60, "kamyon": 50, "motosiklet": 70 }
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
   },
   {
     "id": "aliya_begovic_organize",
@@ -263,7 +407,13 @@
     "endLat": 37.999639,
     "endLon": 32.576917,
     "distanceKm": 5.35,
-    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    }
   },
   {
     "id": "aliya_begovic_merkez",
@@ -273,6 +423,1804 @@
     "endLat": 38.023639,
     "endLon": 32.525306,
     "distanceKm": 5.35,
-    "limits": { "otomobil": 82, "kamyonet": 70, "otobus": 70, "kamyon": 60, "motosiklet": 82 }
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    }
+  },
+  {
+    "id": "hwy_O-5_5339235503_3383484727_1",
+    "name": "İstanbul - İzmir Otoyolu (Bursa Batı Gişeleri - O-5 Gişe) (Gidiş Yönü)",
+    "startLat": 40.25645,
+    "startLon": 28.709723,
+    "endLat": 40.319045,
+    "endLon": 29.086858,
+    "distanceKm": 34.98,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-5_5339235503_3383484727_2",
+    "name": "İstanbul - İzmir Otoyolu (Bursa Batı Gişeleri - O-5 Gişe) (Dönüş Yönü)",
+    "startLat": 40.319045,
+    "startLon": 29.086858,
+    "endLat": 40.25645,
+    "endLon": 28.709723,
+    "distanceKm": 34.98,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-5_3383484727_10744044174_1",
+    "name": "İstanbul - İzmir Otoyolu (O-5 Gişe - Osmangazi Köprüsü (Hersek) Gişeleri) (Gidiş Yönü)",
+    "startLat": 40.319045,
+    "startLon": 29.086858,
+    "endLat": 40.71653,
+    "endLon": 29.500179,
+    "distanceKm": 79.65,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-5_3383484727_10744044174_2",
+    "name": "İstanbul - İzmir Otoyolu (O-5 Gişe - Osmangazi Köprüsü (Hersek) Gişeleri) (Dönüş Yönü)",
+    "startLat": 40.71653,
+    "startLon": 29.500179,
+    "endLat": 40.319045,
+    "endLon": 29.086858,
+    "distanceKm": 79.65,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_5675728819_7515950446_1",
+    "name": "Kuzey Marmara Otoyolu (Kınalı Gişeleri - Fahih Gişeleri) (Gidiş Yönü)",
+    "startLat": 41.127163,
+    "startLon": 28.210502,
+    "endLat": 41.243285,
+    "endLon": 28.714346,
+    "distanceKm": 56.65,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_5675728819_7515950446_2",
+    "name": "Kuzey Marmara Otoyolu (Kınalı Gişeleri - Fahih Gişeleri) (Dönüş Yönü)",
+    "startLat": 41.243285,
+    "startLon": 28.714346,
+    "endLat": 41.127163,
+    "endLon": 28.210502,
+    "distanceKm": 56.65,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_7515950446_7508335419_1",
+    "name": "Kuzey Marmara Otoyolu (Fahih Gişeleri - O-7 Gişe) (Gidiş Yönü)",
+    "startLat": 41.243285,
+    "startLon": 28.714346,
+    "endLat": 41.2381,
+    "endLon": 28.820938,
+    "distanceKm": 22.63,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_7515950446_7508335419_2",
+    "name": "Kuzey Marmara Otoyolu (Fahih Gişeleri - O-7 Gişe) (Dönüş Yönü)",
+    "startLat": 41.2381,
+    "startLon": 28.820938,
+    "endLat": 41.243285,
+    "endLon": 28.714346,
+    "distanceKm": 22.63,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_7508335419_4067832945_1",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - O-7 Gişe) (Gidiş Yönü)",
+    "startLat": 41.2381,
+    "startLon": 28.820938,
+    "endLat": 41.197091,
+    "endLon": 28.824446,
+    "distanceKm": 34.62,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_7508335419_4067832945_2",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - O-7 Gişe) (Dönüş Yönü)",
+    "startLat": 41.197091,
+    "startLon": 28.824446,
+    "endLat": 41.2381,
+    "endLon": 28.820938,
+    "distanceKm": 34.62,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_4067832945_5031779698_1",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - O-7 Gişe) (Gidiş Yönü)",
+    "startLat": 41.197091,
+    "startLon": 28.824446,
+    "endLat": 41.045655,
+    "endLon": 29.257735,
+    "distanceKm": 49.96,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_4067832945_5031779698_2",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - O-7 Gişe) (Dönüş Yönü)",
+    "startLat": 41.045655,
+    "startLon": 29.257735,
+    "endLat": 41.197091,
+    "endLon": 28.824446,
+    "distanceKm": 49.96,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_5031779698_5031696963_1",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - Hüseyinli Gişeleri) (Gidiş Yönü)",
+    "startLat": 41.045655,
+    "startLon": 29.257735,
+    "endLat": 41.114831,
+    "endLon": 29.297543,
+    "distanceKm": 9.45,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_5031779698_5031696963_2",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - Hüseyinli Gişeleri) (Dönüş Yönü)",
+    "startLat": 41.114831,
+    "startLon": 29.297543,
+    "endLat": 41.045655,
+    "endLon": 29.257735,
+    "distanceKm": 9.45,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_5031696963_7997796364_1",
+    "name": "Kuzey Marmara Otoyolu (Hüseyinli Gişeleri - O-7 Gişe) (Gidiş Yönü)",
+    "startLat": 41.114831,
+    "startLon": 29.297543,
+    "endLat": 41.121573,
+    "endLon": 29.334113,
+    "distanceKm": 23.41,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_5031696963_7997796364_2",
+    "name": "Kuzey Marmara Otoyolu (Hüseyinli Gişeleri - O-7 Gişe) (Dönüş Yönü)",
+    "startLat": 41.121573,
+    "startLon": 29.334113,
+    "endLat": 41.114831,
+    "endLon": 29.297543,
+    "distanceKm": 23.41,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_7997796364_11553870354_1",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - O-7 Gişe) (Gidiş Yönü)",
+    "startLat": 41.121573,
+    "startLon": 29.334113,
+    "endLat": 40.941473,
+    "endLon": 29.353537,
+    "distanceKm": 43.31,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_7997796364_11553870354_2",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - O-7 Gişe) (Dönüş Yönü)",
+    "startLat": 40.941473,
+    "startLon": 29.353537,
+    "endLat": 41.121573,
+    "endLon": 29.334113,
+    "distanceKm": 43.31,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_11553870354_11932755046_1",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - Balçık Gişeleri) (Gidiş Yönü)",
+    "startLat": 40.941473,
+    "startLon": 29.353537,
+    "endLat": 40.912627,
+    "endLon": 29.469974,
+    "distanceKm": 27.97,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_11553870354_11932755046_2",
+    "name": "Kuzey Marmara Otoyolu (O-7 Gişe - Balçık Gişeleri) (Dönüş Yönü)",
+    "startLat": 40.912627,
+    "startLon": 29.469974,
+    "endLat": 40.941473,
+    "endLon": 29.353537,
+    "distanceKm": 27.97,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_11932755046_7311677956_1",
+    "name": "Kuzey Marmara Otoyolu (Balçık Gişeleri - Mermerciler Gişeleri) (Gidiş Yönü)",
+    "startLat": 40.912627,
+    "startLon": 29.469974,
+    "endLat": 40.881595,
+    "endLon": 29.549137,
+    "distanceKm": 17.28,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_11932755046_7311677956_2",
+    "name": "Kuzey Marmara Otoyolu (Balçık Gişeleri - Mermerciler Gişeleri) (Dönüş Yönü)",
+    "startLat": 40.881595,
+    "startLon": 29.549137,
+    "endLat": 40.912627,
+    "endLon": 29.469974,
+    "distanceKm": 17.28,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_7311677956_6419576105_1",
+    "name": "Kuzey Marmara Otoyolu (Mermerciler Gişeleri - İzmit Doğu Gişeleri) (Gidiş Yönü)",
+    "startLat": 40.881595,
+    "startLon": 29.549137,
+    "endLat": 40.784959,
+    "endLon": 30.052139,
+    "distanceKm": 54.65,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_7311677956_6419576105_2",
+    "name": "Kuzey Marmara Otoyolu (Mermerciler Gişeleri - İzmit Doğu Gişeleri) (Dönüş Yönü)",
+    "startLat": 40.784959,
+    "startLon": 30.052139,
+    "endLat": 40.881595,
+    "endLon": 29.549137,
+    "distanceKm": 54.65,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_6419576105_11219785231_1",
+    "name": "Kuzey Marmara Otoyolu (İzmit Doğu Gişeleri - TEM Akyazı Gişeleri) (Gidiş Yönü)",
+    "startLat": 40.784959,
+    "startLon": 30.052139,
+    "endLat": 40.739335,
+    "endLon": 30.623878,
+    "distanceKm": 56.14,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-7_6419576105_11219785231_2",
+    "name": "Kuzey Marmara Otoyolu (İzmit Doğu Gişeleri - TEM Akyazı Gişeleri) (Dönüş Yönü)",
+    "startLat": 40.739335,
+    "startLon": 30.623878,
+    "endLat": 40.784959,
+    "endLon": 30.052139,
+    "distanceKm": 56.14,
+    "limits": {
+      "otomobil": 140,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-52_599901858_1376225607_1",
+    "name": "Adana - Gaziantep Otoyolu (Gaziantep Doğu Gişeleri - Şanlıurfa Gişeler) (Gidiş Yönü)",
+    "startLat": 37.052057,
+    "startLon": 37.557225,
+    "endLat": 37.188421,
+    "endLon": 38.551357,
+    "distanceKm": 95.1,
+    "limits": {
+      "otomobil": 130,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "hwy_O-52_599901858_1376225607_2",
+    "name": "Adana - Gaziantep Otoyolu (Gaziantep Doğu Gişeleri - Şanlıurfa Gişeler) (Dönüş Yönü)",
+    "startLat": 37.188421,
+    "startLon": 38.551357,
+    "endLat": 37.052057,
+    "endLon": 37.557225,
+    "distanceKm": 95.1,
+    "limits": {
+      "otomobil": 130,
+      "kamyonet": 100,
+      "otobus": 100,
+      "kamyon": 90,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "osm_eds_14021926",
+    "name": "Kuruçeşme Ortalama Hız Uygulaması - Ankara Yönü",
+    "startLat": 40.761635,
+    "startLon": 29.855662,
+    "endLat": 40.761722,
+    "endLon": 29.870955,
+    "distanceKm": 1.29,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "osm_eds_14070945",
+    "name": "Kuruçeşme Ortalama Hız Uygulaması - İstanbul Yönü",
+    "startLat": 40.761833,
+    "startLon": 29.87094,
+    "endLat": 40.761749,
+    "endLon": 29.854832,
+    "distanceKm": 1.36,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "osm_eds_18991181",
+    "name": "Türkiye EDS #18991181",
+    "startLat": 37.10554,
+    "startLon": 37.37486,
+    "endLat": 37.090188,
+    "endLon": 37.356836,
+    "distanceKm": 2.34,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "osm_eds_18991182",
+    "name": "Türkiye EDS #18991182",
+    "startLat": 37.08959,
+    "startLon": 37.354821,
+    "endLat": 37.105321,
+    "endLon": 37.374974,
+    "distanceKm": 2.5,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "osm_eds_18991183",
+    "name": "Türkiye EDS #18991183",
+    "startLat": 37.047083,
+    "startLon": 37.329411,
+    "endLat": 37.051291,
+    "endLon": 37.334605,
+    "distanceKm": 0.66,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "osm_eds_18991184",
+    "name": "Türkiye EDS #18991184",
+    "startLat": 37.051512,
+    "startLon": 37.334668,
+    "endLat": 37.047196,
+    "endLon": 37.329389,
+    "distanceKm": 0.67,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "osm_eds_18991185",
+    "name": "Türkiye EDS #18991185",
+    "startLat": 37.082075,
+    "startLon": 37.419006,
+    "endLat": 37.07549,
+    "endLon": 37.376795,
+    "distanceKm": 3.82,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "osm_eds_18991186",
+    "name": "Türkiye EDS #18991186",
+    "startLat": 37.075452,
+    "startLon": 37.376047,
+    "endLat": 37.081712,
+    "endLon": 37.418534,
+    "distanceKm": 3.83,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "osm_eds_21771011",
+    "name": "Malatya OHTS Koridoru 5",
+    "startLat": 38.33296,
+    "startLon": 38.258262,
+    "endLat": 38.31745,
+    "endLon": 38.267916,
+    "distanceKm": 1.92,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "osm_eds_21815478",
+    "name": "OHTS 1",
+    "startLat": 38.339111,
+    "startLon": 38.204894,
+    "endLat": 38.335404,
+    "endLon": 38.232597,
+    "distanceKm": 2.45,
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    }
+  },
+  {
+    "id": "osm_eds_21815479",
+    "name": "OHTS 2",
+    "startLat": 38.335563,
+    "startLon": 38.232554,
+    "endLat": 38.339235,
+    "endLon": 38.204877,
+    "distanceKm": 2.45,
+    "limits": {
+      "otomobil": 82,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 82
+    }
+  },
+  {
+    "id": "osm_eds_21815480",
+    "name": "OHTS 6",
+    "startLat": 38.31754,
+    "startLon": 38.268153,
+    "endLat": 38.33311,
+    "endLon": 38.25842,
+    "distanceKm": 1.93,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7289938675_9385386829_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.98745,
+    "startLon": 42.645674,
+    "endLat": 37.04281,
+    "endLon": 42.646844,
+    "distanceKm": 6.16,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7289938675_9385386829_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 37.04281,
+    "startLon": 42.646844,
+    "endLat": 36.98745,
+    "endLon": 42.645674,
+    "distanceKm": 6.16,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_9385386829_7439370899_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 37.04281,
+    "startLon": 42.646844,
+    "endLat": 36.973046,
+    "endLon": 42.656305,
+    "distanceKm": 7.8,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_9385386829_7439370899_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.973046,
+    "startLon": 42.656305,
+    "endLat": 37.04281,
+    "endLon": 42.646844,
+    "distanceKm": 7.8,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7439370899_7289938678_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.973046,
+    "startLon": 42.656305,
+    "endLat": 37.081193,
+    "endLon": 42.657988,
+    "distanceKm": 12.03,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7439370899_7289938678_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 37.081193,
+    "startLon": 42.657988,
+    "endLat": 36.973046,
+    "endLon": 42.656305,
+    "distanceKm": 12.03,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7289938678_7289938683_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 37.081193,
+    "startLon": 42.657988,
+    "endLat": 37.091692,
+    "endLon": 42.661323,
+    "distanceKm": 1.2,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7289938678_7289938683_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 37.091692,
+    "startLon": 42.661323,
+    "endLat": 37.081193,
+    "endLon": 42.657988,
+    "distanceKm": 1.2,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7289938683_6644625295_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 37.091692,
+    "startLon": 42.661323,
+    "endLat": 36.96572,
+    "endLon": 42.663853,
+    "distanceKm": 14.01,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7289938683_6644625295_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.96572,
+    "startLon": 42.663853,
+    "endLat": 37.091692,
+    "endLon": 42.661323,
+    "distanceKm": 14.01,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_6644625295_5299880416_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.96572,
+    "startLon": 42.663853,
+    "endLat": 37.099125,
+    "endLon": 42.665702,
+    "distanceKm": 14.83,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_6644625295_5299880416_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 37.099125,
+    "startLon": 42.665702,
+    "endLat": 36.96572,
+    "endLon": 42.663853,
+    "distanceKm": 14.83,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_7763470362_7763470365_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 37.104088,
+    "startLon": 42.669854,
+    "endLat": 37.13167,
+    "endLon": 42.67746,
+    "distanceKm": 3.14,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7763470362_7763470365_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 37.13167,
+    "startLon": 42.67746,
+    "endLat": 37.104088,
+    "endLon": 42.669854,
+    "distanceKm": 3.14,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7768479956_10962495197_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 37.122915,
+    "startLon": 42.678184,
+    "endLat": 36.897529,
+    "endLon": 42.803643,
+    "distanceKm": 27.43,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7768479956_10962495197_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.897529,
+    "startLon": 42.803643,
+    "endLat": 37.122915,
+    "endLon": 42.678184,
+    "distanceKm": 27.43,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_10962495197_12750327397_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.897529,
+    "startLon": 42.803643,
+    "endLat": 36.85916,
+    "endLon": 42.859409,
+    "distanceKm": 6.54,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_10962495197_12750327397_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.85916,
+    "startLon": 42.859409,
+    "endLat": 36.897529,
+    "endLon": 42.803643,
+    "distanceKm": 6.54,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_12750327397_7763451823_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.85916,
+    "startLon": 42.859409,
+    "endLat": 36.835367,
+    "endLon": 42.918075,
+    "distanceKm": 5.85,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_12750327397_7763451823_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.835367,
+    "startLon": 42.918075,
+    "endLat": 36.85916,
+    "endLon": 42.859409,
+    "distanceKm": 5.85,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7763451823_7289938628_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.835367,
+    "startLon": 42.918075,
+    "endLat": 36.848695,
+    "endLon": 42.93476,
+    "distanceKm": 2.1,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7763451823_7289938628_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.848695,
+    "startLon": 42.93476,
+    "endLat": 36.835367,
+    "endLon": 42.918075,
+    "distanceKm": 2.1,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_11940083440_11466652828_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.848771,
+    "startLon": 42.93877,
+    "endLat": 36.868936,
+    "endLon": 42.942657,
+    "distanceKm": 2.27,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_11940083440_11466652828_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.868936,
+    "startLon": 42.942657,
+    "endLat": 36.848771,
+    "endLon": 42.93877,
+    "distanceKm": 2.27,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_11466652828_12534098798_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.868936,
+    "startLon": 42.942657,
+    "endLat": 36.855083,
+    "endLon": 42.948454,
+    "distanceKm": 1.62,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_11466652828_12534098798_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.855083,
+    "startLon": 42.948454,
+    "endLat": 36.868936,
+    "endLon": 42.942657,
+    "distanceKm": 1.62,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_12534098798_11466652819_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.855083,
+    "startLon": 42.948454,
+    "endLat": 36.857279,
+    "endLon": 42.966996,
+    "distanceKm": 1.67,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_12534098798_11466652819_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.857279,
+    "startLon": 42.966996,
+    "endLat": 36.855083,
+    "endLon": 42.948454,
+    "distanceKm": 1.67,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_7289938630_11466652821_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.848115,
+    "startLon": 42.968367,
+    "endLat": 36.861268,
+    "endLon": 42.976979,
+    "distanceKm": 1.65,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_7289938630_11466652821_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.861268,
+    "startLon": 42.976979,
+    "endLat": 36.848115,
+    "endLon": 42.968367,
+    "distanceKm": 1.65,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_11466652821_9905451078_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.861268,
+    "startLon": 42.976979,
+    "endLat": 36.846917,
+    "endLon": 42.996002,
+    "distanceKm": 2.33,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_11466652821_9905451078_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.846917,
+    "startLon": 42.996002,
+    "endLat": 36.861268,
+    "endLon": 42.976979,
+    "distanceKm": 2.33,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_9905451078_9905501620_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.846917,
+    "startLon": 42.996002,
+    "endLat": 36.846808,
+    "endLon": 43.02666,
+    "distanceKm": 2.73,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_9905451078_9905501620_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.846808,
+    "startLon": 43.02666,
+    "endLat": 36.846917,
+    "endLon": 42.996002,
+    "distanceKm": 2.73,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7763502687_7291758903_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.847591,
+    "startLon": 43.056995,
+    "endLat": 36.862116,
+    "endLon": 43.070435,
+    "distanceKm": 2.01,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7763502687_7291758903_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.862116,
+    "startLon": 43.070435,
+    "endLat": 36.847591,
+    "endLon": 43.056995,
+    "distanceKm": 2.01,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7291758903_11466652826_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.862116,
+    "startLon": 43.070435,
+    "endLat": 36.836523,
+    "endLon": 43.082513,
+    "distanceKm": 3.04,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7291758903_11466652826_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.836523,
+    "startLon": 43.082513,
+    "endLat": 36.862116,
+    "endLon": 43.070435,
+    "distanceKm": 3.04,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_11466652826_7827748803_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.836523,
+    "startLon": 43.082513,
+    "endLat": 36.86817,
+    "endLon": 43.102826,
+    "distanceKm": 3.96,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_11466652826_7827748803_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.86817,
+    "startLon": 43.102826,
+    "endLat": 36.836523,
+    "endLon": 43.082513,
+    "distanceKm": 3.96,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7827748803_7763502686_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.86817,
+    "startLon": 43.102826,
+    "endLat": 36.823614,
+    "endLon": 43.109198,
+    "distanceKm": 4.99,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7827748803_7763502686_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.823614,
+    "startLon": 43.109198,
+    "endLat": 36.86817,
+    "endLon": 43.102826,
+    "distanceKm": 4.99,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7763502686_7818023528_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.823614,
+    "startLon": 43.109198,
+    "endLat": 36.658363,
+    "endLon": 43.303115,
+    "distanceKm": 25.22,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7763502686_7818023528_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.658363,
+    "startLon": 43.303115,
+    "endLat": 36.823614,
+    "endLon": 43.109198,
+    "distanceKm": 25.22,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7818023531_5500236366_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.656331,
+    "startLon": 43.313514,
+    "endLat": 36.653404,
+    "endLon": 43.436942,
+    "distanceKm": 11.02,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7818023531_5500236366_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.653404,
+    "startLon": 43.436942,
+    "endLat": 36.656331,
+    "endLon": 43.313514,
+    "distanceKm": 11.02,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_5500236366_7818023537_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.653404,
+    "startLon": 43.436942,
+    "endLat": 36.644286,
+    "endLon": 43.464194,
+    "distanceKm": 2.63,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_5500236366_7818023537_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.644286,
+    "startLon": 43.464194,
+    "endLat": 36.653404,
+    "endLon": 43.436942,
+    "distanceKm": 2.63,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7818023537_7818023541_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.644286,
+    "startLon": 43.464194,
+    "endLat": 36.638613,
+    "endLon": 43.538691,
+    "distanceKm": 6.68,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7818023537_7818023541_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.638613,
+    "startLon": 43.538691,
+    "endLat": 36.644286,
+    "endLon": 43.464194,
+    "distanceKm": 6.68,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7818023541_6306160391_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.638613,
+    "startLon": 43.538691,
+    "endLat": 36.644082,
+    "endLon": 43.556701,
+    "distanceKm": 1.72,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7818023541_6306160391_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.644082,
+    "startLon": 43.556701,
+    "endLat": 36.638613,
+    "endLon": 43.538691,
+    "distanceKm": 1.72,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_6306160391_7818023544_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 36.644082,
+    "startLon": 43.556701,
+    "endLat": 36.640014,
+    "endLon": 43.573533,
+    "distanceKm": 1.57,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_6306160391_7818023544_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 36.640014,
+    "startLon": 43.573533,
+    "endLat": 36.644082,
+    "endLon": 43.556701,
+    "distanceKm": 1.57,
+    "limits": {
+      "otomobil": 80,
+      "kamyonet": 70,
+      "otobus": 70,
+      "kamyon": 60,
+      "motosiklet": 80
+    }
+  },
+  {
+    "id": "road_eds_7289938677_7289938679_1",
+    "name": "كامیرێت ڕێڤه‌به‌ریا هاتن و چونی EDS (Gidiş Yönü)",
+    "startLat": 37.047418,
+    "startLon": 42.647505,
+    "endLat": 37.059542,
+    "endLon": 42.651398,
+    "distanceKm": 1.39,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_7289938677_7289938679_2",
+    "name": "كامیرێت ڕێڤه‌به‌ریا هاتن و چونی EDS (Dönüş Yönü)",
+    "startLat": 37.059542,
+    "startLon": 42.651398,
+    "endLat": 37.047418,
+    "endLon": 42.647505,
+    "distanceKm": 1.39,
+    "limits": {
+      "otomobil": 70,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 70
+    }
+  },
+  {
+    "id": "road_eds_11348446082_11348413285_1",
+    "name": "كاميرا السرعة 60 EDS (Gidiş Yönü)",
+    "startLat": 37.135569,
+    "startLon": 42.684245,
+    "endLat": 37.167364,
+    "endLon": 42.685262,
+    "distanceKm": 3.54,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_11348446082_11348413285_2",
+    "name": "كاميرا السرعة 60 EDS (Dönüş Yönü)",
+    "startLat": 37.167364,
+    "startLon": 42.685262,
+    "endLat": 37.135569,
+    "endLon": 42.684245,
+    "distanceKm": 3.54,
+    "limits": {
+      "otomobil": 60,
+      "kamyonet": 60,
+      "otobus": 60,
+      "kamyon": 50,
+      "motosiklet": 60
+    }
+  },
+  {
+    "id": "road_eds_12784327142_12784327140_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Gidiş Yönü)",
+    "startLat": 36.961954,
+    "startLon": 42.700701,
+    "endLat": 36.94174,
+    "endLon": 42.73974,
+    "distanceKm": 4.13,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327142_12784327140_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Dönüş Yönü)",
+    "startLat": 36.94174,
+    "startLon": 42.73974,
+    "endLat": 36.961954,
+    "endLon": 42.700701,
+    "distanceKm": 4.13,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327140_12784327138_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Gidiş Yönü)",
+    "startLat": 36.94174,
+    "startLon": 42.73974,
+    "endLat": 36.916944,
+    "endLon": 42.779392,
+    "distanceKm": 4.47,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327140_12784327138_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Dönüş Yönü)",
+    "startLat": 36.916944,
+    "startLon": 42.779392,
+    "endLat": 36.94174,
+    "endLon": 42.73974,
+    "distanceKm": 4.47,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327138_12784327136_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Gidiş Yönü)",
+    "startLat": 36.916944,
+    "startLon": 42.779392,
+    "endLat": 36.889902,
+    "endLon": 42.811939,
+    "distanceKm": 4.17,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327138_12784327136_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Dönüş Yönü)",
+    "startLat": 36.889902,
+    "startLon": 42.811939,
+    "endLat": 36.916944,
+    "endLon": 42.779392,
+    "distanceKm": 4.17,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327136_12784327134_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Gidiş Yönü)",
+    "startLat": 36.889902,
+    "startLon": 42.811939,
+    "endLat": 36.880437,
+    "endLon": 42.822049,
+    "distanceKm": 1.38,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327136_12784327134_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Dönüş Yönü)",
+    "startLat": 36.880437,
+    "startLon": 42.822049,
+    "endLat": 36.889902,
+    "endLon": 42.811939,
+    "distanceKm": 1.38,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327134_12784327132_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Gidiş Yönü)",
+    "startLat": 36.880437,
+    "startLon": 42.822049,
+    "endLat": 36.866516,
+    "endLon": 42.836901,
+    "distanceKm": 2.04,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327134_12784327132_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Dönüş Yönü)",
+    "startLat": 36.866516,
+    "startLon": 42.836901,
+    "endLat": 36.880437,
+    "endLon": 42.822049,
+    "distanceKm": 2.04,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327132_12784327130_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Gidiş Yönü)",
+    "startLat": 36.866516,
+    "startLon": 42.836901,
+    "endLat": 36.855981,
+    "endLon": 42.869618,
+    "distanceKm": 3.14,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327132_12784327130_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Dönüş Yönü)",
+    "startLat": 36.855981,
+    "startLon": 42.869618,
+    "endLat": 36.866516,
+    "endLon": 42.836901,
+    "distanceKm": 3.14,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327130_12784327129_1",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Gidiş Yönü)",
+    "startLat": 36.855981,
+    "startLon": 42.869618,
+    "endLat": 36.85263,
+    "endLon": 42.905416,
+    "distanceKm": 3.21,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
+  },
+  {
+    "id": "road_eds_12784327130_12784327129_2",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ EDS (Dönüş Yönü)",
+    "startLat": 36.85263,
+    "startLon": 42.905416,
+    "endLat": 36.855981,
+    "endLon": 42.869618,
+    "distanceKm": 3.21,
+    "limits": {
+      "otomobil": 100,
+      "kamyonet": 90,
+      "otobus": 90,
+      "kamyon": 85,
+      "motosiklet": 100
+    }
   }
 ]
