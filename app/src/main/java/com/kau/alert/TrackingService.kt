@@ -41,7 +41,11 @@ class TrackingService : Service() {
         val endLon: Double,
         val distanceKm: Double,
         val limits: Map<String, Int>,
-        val isManual: Boolean = false
+        val isManual: Boolean = false,
+        val overpassExitLat: Double = 0.0,
+        val overpassExitLon: Double = 0.0,
+        val overpassExitDistKm: Double = 0.0,
+        val isOverpassBranch: Boolean = false
     )
 
     companion object {
@@ -267,6 +271,74 @@ class TrackingService : Service() {
                     endLon = 33.566917,
                     distanceKm = 35.10,
                     limits = limits110
+                ),
+                Corridor(
+                    id = "konya_adana_ana_hat",
+                    name = "Konya - Adana Yolu (Ana Hat)",
+                    startLat = 37.898528,
+                    startLon = 32.536583,
+                    endLat = 37.870472,
+                    endLon = 32.548083,
+                    distanceKm = 3.35,
+                    limits = limits70,
+                    overpassExitLat = 37.893889,
+                    overpassExitLon = 32.538722,
+                    overpassExitDistKm = 0.56
+                ),
+                Corridor(
+                    id = "konya_adana_1_ust_cikis",
+                    name = "Konya - Adana Yolu (1. Üst Geçit Çıkışı)",
+                    startLat = 37.898528,
+                    startLon = 32.536583,
+                    endLat = 37.893889,
+                    endLon = 32.538722,
+                    distanceKm = 0.56,
+                    limits = limits70,
+                    isOverpassBranch = true
+                ),
+                Corridor(
+                    id = "konya_adana_1_ust_giris",
+                    name = "Konya - Adana Yolu (1. Üst Geçit Giriş - Çıkış)",
+                    startLat = 37.890000,
+                    startLon = 32.540583,
+                    endLat = 37.870472,
+                    endLon = 32.548083,
+                    distanceKm = 2.32,
+                    limits = limits70
+                ),
+                Corridor(
+                    id = "adana_konya_ana_hat",
+                    name = "Adana - Konya Yolu (Ana Hat)",
+                    startLat = 37.870472,
+                    startLon = 32.548083,
+                    endLat = 37.898528,
+                    endLon = 32.536583,
+                    distanceKm = 3.35,
+                    limits = limits70,
+                    overpassExitLat = 37.890000,
+                    overpassExitLon = 32.540583,
+                    overpassExitDistKm = 2.32
+                ),
+                Corridor(
+                    id = "adana_konya_1_ust_cikis",
+                    name = "Adana - Konya Yolu (1. Üst Geçit Çıkışı)",
+                    startLat = 37.870472,
+                    startLon = 32.548083,
+                    endLat = 37.890000,
+                    endLon = 32.540583,
+                    distanceKm = 2.32,
+                    limits = limits70,
+                    isOverpassBranch = true
+                ),
+                Corridor(
+                    id = "adana_konya_1_ust_giris",
+                    name = "Adana - Konya Yolu (1. Üst Geçit Giriş - Çıkış)",
+                    startLat = 37.893889,
+                    startLon = 32.538722,
+                    endLat = 37.898528,
+                    endLon = 32.536583,
+                    distanceKm = 0.56,
+                    limits = limits70
                 )
             )
         }
@@ -283,6 +355,11 @@ class TrackingService : Service() {
     private var entryTimeMillis: Long = 0L
     private var lastTrackLocation: Location? = null
     private var manualTraveledKm: Double = 0.0
+
+    // Alt geçit / üst geçit 150 metre doğrulama durumu
+    private var pendingOverpassCrossMillis: Long = 0L
+    private var pendingOverpassElapsedSec: Double = 0.0
+    private var overpassBypassedForCurrentRun: Boolean = false
 
     private var lastWarningMillis: Long = 0L
     private var wasOverSpeed: Boolean = false
@@ -318,7 +395,7 @@ class TrackingService : Service() {
 
     private var lastStatus = "BEKLEMEDE"
     private var lastCorridorName = "Aktif EDS Koridoru Yok"
-    private var lastLimitInfo = "Kayıtlı 14 yön hazır"
+    private var lastLimitInfo = "Kayıtlı 20 yön hazır"
     private var lastRemDistText = "Kalan: -- km"
     private var lastRemTimeText = "Güvenli Süre: --:--"
     private var lastCurrentSpeed = 0
@@ -604,6 +681,8 @@ class TrackingService : Service() {
         activeCorridor = null
         currentActiveCorridorId = null
         isCurrentDanger = false
+        pendingOverpassCrossMillis = 0L
+        overpassBypassedForCurrentRun = false
         timerHandler.removeCallbacks(timerRunnable)
         fusedLocationClient.removeLocationUpdates(locationCallback)
         speak("Sürüş takibi durduruldu.")
@@ -679,7 +758,11 @@ class TrackingService : Service() {
                     endLat = obj.getDouble("endLat"),
                     endLon = obj.getDouble("endLon"),
                     distanceKm = obj.getDouble("distanceKm"),
-                    limits = limitsMap
+                    limits = limitsMap,
+                    overpassExitLat = obj.optDouble("overpassExitLat", 0.0),
+                    overpassExitLon = obj.optDouble("overpassExitLon", 0.0),
+                    overpassExitDistKm = obj.optDouble("overpassExitDistKm", 0.0),
+                    isOverpassBranch = obj.optBoolean("isOverpassBranch", false)
                 )
             )
         }
@@ -694,6 +777,9 @@ class TrackingService : Service() {
         manualTraveledKm = 0.0
         lastWarningMillis = 0L
         wasOverSpeed = false
+        pendingOverpassCrossMillis = 0L
+        pendingOverpassElapsedSec = 0.0
+        overpassBypassedForCurrentRun = false
 
         val officialLimit = corridor.limits[currentVehicleType] ?: corridor.limits["otomobil"] ?: 82
         val safeLimit = (officialLimit - getSafetyMargin()).coerceAtLeast(20)
@@ -707,15 +793,21 @@ class TrackingService : Service() {
         speak("EDS hız koridoruna girdin gardaşım. ${corridor.name}, mesafe $distSpeech kilometre, güvenli geçiş süresi $min dakika $sec saniye.")
     }
 
-    private fun finishCorridor(corridor: Corridor, elapsedSec: Double) {
+    private fun finishCorridorWithCustomDistance(
+        corridor: Corridor,
+        effectiveDistanceKm: Double,
+        elapsedSec: Double,
+        customLabel: String? = null
+    ) {
         val officialLimit = corridor.limits[currentVehicleType] ?: corridor.limits["otomobil"] ?: 82
-        val officialMinSec = (corridor.distanceKm / officialLimit) * 3600.0
+        val officialMinSec = (effectiveDistanceKm / officialLimit) * 3600.0
+        val labelNote = if (customLabel != null) " ($customLabel)" else ""
 
         if (elapsedSec >= officialMinSec) {
-            speak("EDS hız koridoru bitti gardaşım, geçiş süresi güvenli.")
+            speak("EDS hız koridoru bitti gardaşım$labelNote, geçiş süresi güvenli.")
         } else {
             violationCount++
-            speak("EDS hız koridoru bitti gardaşım, ortalama hız yasal sınırın üzerinde kaldı.")
+            speak("EDS hız koridoru bitti gardaşım$labelNote, ortalama hız yasal sınırın üzerinde kaldı.")
         }
 
         recentlyFinishedId = corridor.id
@@ -724,6 +816,12 @@ class TrackingService : Service() {
         currentActiveCorridorId = null
         isCurrentDanger = false
         wasOverSpeed = false
+        pendingOverpassCrossMillis = 0L
+        overpassBypassedForCurrentRun = false
+    }
+
+    private fun finishCorridor(corridor: Corridor, elapsedSec: Double) {
+        finishCorridorWithCustomDistance(corridor, corridor.distanceKm, elapsedSec, null)
     }
 
     private fun recordBreadcrumbIfNeeded(location: Location) {
@@ -807,6 +905,8 @@ class TrackingService : Service() {
             var minDistMeters = Float.MAX_VALUE
 
             for (c in corridors) {
+                // Alt geçit/üst geçit ikincil dalını doğrudan başlatma; ana hat zaten yönetiyor
+                if (c.isOverpassBranch) continue
                 if (c.id == recentlyFinishedId) continue
                 val startLoc = Location("").apply {
                     latitude = c.startLat
@@ -850,6 +950,54 @@ class TrackingService : Service() {
 
         val c = activeCorridor ?: return
         val elapsedSec = (now - entryTimeMillis) / 1000.0
+
+        // ALT GEÇİT / ÜST GEÇİT 150 METRE YOL AYRIMI KONTROLÜ
+        if (c.overpassExitLat != 0.0 && !overpassBypassedForCurrentRun) {
+            val opLoc = Location("").apply {
+                latitude = c.overpassExitLat
+                longitude = c.overpassExitLon
+            }
+            val distToOverpass = location.distanceTo(opLoc)
+
+            if (pendingOverpassCrossMillis == 0L) {
+                if (distToOverpass <= 45f && elapsedSec > 8.0) {
+                    // Üst geçit direği hizasından geçildi -> 150m ileri doğrulamaya al
+                    pendingOverpassCrossMillis = now
+                    pendingOverpassElapsedSec = elapsedSec
+                }
+            } else {
+                // Direği geçtikten sonra 140 metre uzaklaştığımızda ana yola mı devam ettik yoksa saptık mı kontrol et
+                if (distToOverpass >= 140f) {
+                    val mainEndLoc = Location("").apply {
+                        latitude = c.endLat
+                        longitude = c.endLon
+                    }
+                    val totalMainDist = Location("").apply {
+                        latitude = c.startLat
+                        longitude = c.startLon
+                    }.distanceTo(mainEndLoc)
+                    val overpassToEndDist = opLoc.distanceTo(mainEndLoc)
+                    val expectedDistIfOnMainRoad = overpassToEndDist - 140f
+                    val actualDistToMainEnd = location.distanceTo(mainEndLoc)
+
+                    // Ana yoldan alt geçitle düz devam edildiyse, ana bitişe olan mesafe ~140 m kısalmıştır
+                    if (actualDistToMainEnd <= expectedDistIfOnMainRoad + 45f && totalMainDist > 300f) {
+                        overpassBypassedForCurrentRun = true
+                        pendingOverpassCrossMillis = 0L
+                    } else {
+                        // Üst geçide çıkılıp kavşaktan sapıldı -> 1. Üst Geçit Çıkışı olarak bitir
+                        val branchDist = if (c.overpassExitDistKm > 0.05) c.overpassExitDistKm else 0.56
+                        finishCorridorWithCustomDistance(
+                            c,
+                            branchDist,
+                            pendingOverpassElapsedSec,
+                            "1. Üst Geçit Çıkışı"
+                        )
+                        return
+                    }
+                }
+            }
+        }
 
         val remainingKm: Double
         val traveledKm: Double
