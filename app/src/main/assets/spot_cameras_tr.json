@@ -1,0 +1,8586 @@
+[
+  {
+    "id": "osm_cam_31678600",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.017693,
+    "lon": 28.972516,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_243883005",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.031005,
+    "lon": 28.922906,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_245014142",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.025885,
+    "lon": 28.92868,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_251296313",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.02156,
+    "lon": 28.919256,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_251330008",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.091627,
+    "lon": 28.907528,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_269417305",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.068148,
+    "lon": 29.046102,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_412974263",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.067183,
+    "lon": 28.923299,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_493491418",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 40.8014,
+    "lon": 29.468228,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_641775258",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.761472,
+    "lon": 29.853461,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_645343560",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.875057,
+    "lon": 26.628467,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_769089447",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.058079,
+    "lon": 28.918059,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_835057472",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.563434,
+    "lon": 26.827855,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_905151559",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 41.002822,
+    "lon": 28.814783,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_910814571",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.050737,
+    "lon": 28.870694,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_959578907",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.974503,
+    "lon": 28.872582,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_959578980",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.97457,
+    "lon": 28.872871,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_974668980",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.9935,
+    "lon": 28.920261,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_1026971625",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.970166,
+    "lon": 28.842107,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_1027174608",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.977873,
+    "lon": 28.804315,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_1027174743",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 40.964202,
+    "lon": 28.815738,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_1098965482",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.996263,
+    "lon": 28.703892,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_1098965540",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.999804,
+    "lon": 28.696727,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_1446384161",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.409895,
+    "lon": 26.657898,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_1813039095",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.633876,
+    "lon": 26.613613,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1826869978",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.077304,
+    "lon": 28.164747,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1830935008",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.078483,
+    "lon": 28.184058,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_1831067158",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.069128,
+    "lon": 28.296959,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_1833556454",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.120673,
+    "lon": 28.946246,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_1857599982",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.985903,
+    "lon": 28.777147,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_1857599984",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.98581,
+    "lon": 28.777092,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_2181656871",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.765094,
+    "lon": 26.352253,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2270207022",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.146794,
+    "lon": 27.850578,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_2386218418",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.036521,
+    "lon": 28.892413,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2519640015",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.828062,
+    "lon": 26.325629,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2837224049",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.999862,
+    "lon": 28.69435,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_2996415396",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.208767,
+    "lon": 28.952844,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2996415397",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.208756,
+    "lon": 28.952711,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2997194567",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.213178,
+    "lon": 29.01533,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2998474945",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.213318,
+    "lon": 29.015319,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2999899831",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.212527,
+    "lon": 28.947873,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3005337386",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.209443,
+    "lon": 29.294962,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3005337388",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.209598,
+    "lon": 29.295002,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3237779892",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.122131,
+    "lon": 29.440084,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3237794656",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.070636,
+    "lon": 29.547748,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3237819224",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.955646,
+    "lon": 29.666241,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3237832652",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.82198,
+    "lon": 30.155343,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3243263265",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.82211,
+    "lon": 30.154935,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3243263561",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.955825,
+    "lon": 29.665945,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3243263562",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.070799,
+    "lon": 29.5477,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3505846747",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.820215,
+    "lon": 29.364791,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3739277649",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.98406,
+    "lon": 28.725621,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_3786188196",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.066736,
+    "lon": 28.989734,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_4153631022",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.005598,
+    "lon": 27.512351,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_4204353549",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.778608,
+    "lon": 29.887979,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_4204355695",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 40.776984,
+    "lon": 29.914682,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_4375242197",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.146699,
+    "lon": 27.850504,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_4447613065",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.155472,
+    "lon": 28.787398,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_4566227062",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.017114,
+    "lon": 28.559435,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_4566227234",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.010329,
+    "lon": 28.528408,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_4810741110",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.044581,
+    "lon": 28.037779,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_4810741111",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.044694,
+    "lon": 28.037748,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_4831100980",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.95208,
+    "lon": 27.476752,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_4848182867",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.63931,
+    "lon": 26.859192,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_4854256661",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 40.882526,
+    "lon": 26.93214,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_5312494218",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.057541,
+    "lon": 28.906738,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_5331067657",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.068042,
+    "lon": 28.296477,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_5365077846",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 42.125641,
+    "lon": 26.537517,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_5818686173",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.275246,
+    "lon": 27.985996,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5911662493",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.651033,
+    "lon": 26.455154,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5911756922",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.029732,
+    "lon": 26.257345,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5911757702",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.020576,
+    "lon": 26.258305,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6484442083",
+    "name": "Sarmaşık Sitesi Güvenlik Kamerası",
+    "type": "RADAR",
+    "lat": 41.321498,
+    "lon": 27.978518,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6518573912",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.89509,
+    "lon": 29.247905,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6544485548",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 39.759642,
+    "lon": 30.473131,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_6544485549",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 39.759421,
+    "lon": 30.473049,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_6555063390",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.748568,
+    "lon": 30.497058,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6555063391",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.748517,
+    "lon": 30.496917,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6593740764",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.804554,
+    "lon": 30.420494,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6593740765",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.804383,
+    "lon": 30.420408,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6642219397",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.874986,
+    "lon": 26.647453,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_6642219398",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.875108,
+    "lon": 26.647462,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_6772920657",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.337946,
+    "lon": 27.976455,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6788645274",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.036965,
+    "lon": 28.890306,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6806512353",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.052457,
+    "lon": 28.899264,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_6859676408",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.937816,
+    "lon": 27.484461,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_6966439107",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.542495,
+    "lon": 26.837826,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_7006030503",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.639232,
+    "lon": 26.860094,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7264036788",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.025534,
+    "lon": 28.968173,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_7264056886",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.052507,
+    "lon": 28.382947,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7264058607",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.017198,
+    "lon": 28.559309,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_7264233886",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.06882,
+    "lon": 28.294461,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7443730190",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.057793,
+    "lon": 28.957061,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_7487562541",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.97212,
+    "lon": 27.932981,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7487562542",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.972025,
+    "lon": 27.932998,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7487610571",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.969341,
+    "lon": 27.90131,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7487610572",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.969459,
+    "lon": 27.901286,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7661762064",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.99823,
+    "lon": 28.874972,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_7928619733",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.263238,
+    "lon": 28.697712,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_8026253367",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.186464,
+    "lon": 27.81529,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8360309309",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.263101,
+    "lon": 28.697769,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_8764130666",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.043904,
+    "lon": 28.917162,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8764130671",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.996262,
+    "lon": 28.866583,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8764130672",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.996183,
+    "lon": 28.86664,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8764130675",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.986424,
+    "lon": 28.776255,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8764130676",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.986335,
+    "lon": 28.776214,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764130678",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.977824,
+    "lon": 28.736341,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764130679",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.984006,
+    "lon": 28.725568,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764130680",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.989287,
+    "lon": 28.71628,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8764130681",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.990183,
+    "lon": 28.714335,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8764130682",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.994332,
+    "lon": 28.707669,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764130683",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.998857,
+    "lon": 28.700086,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764130685",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.002219,
+    "lon": 28.687715,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764130686",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.003995,
+    "lon": 28.685879,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764130687",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.005931,
+    "lon": 28.669359,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8764130688",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.005973,
+    "lon": 28.669369,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764130689",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.006131,
+    "lon": 28.670199,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764371783",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.008235,
+    "lon": 28.660828,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764371784",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.009135,
+    "lon": 28.657902,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8764371789",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.01825,
+    "lon": 28.634367,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764371793",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.018648,
+    "lon": 28.63278,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764371794",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.02289,
+    "lon": 28.625024,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764371795",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.023241,
+    "lon": 28.623873,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764371797",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.010315,
+    "lon": 28.52882,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764371800",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.010674,
+    "lon": 28.500157,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8764371801",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.010589,
+    "lon": 28.500048,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8764371802",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.051892,
+    "lon": 28.384822,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8764371803",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.054013,
+    "lon": 28.377205,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8764433276",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.058341,
+    "lon": 28.365784,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8764433279",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 41.066689,
+    "lon": 28.396251,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_8764433280",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 41.066519,
+    "lon": 28.396498,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_8764433287",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 41.106611,
+    "lon": 28.547137,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_8764433288",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 41.106494,
+    "lon": 28.547534,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_8764492889",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.951996,
+    "lon": 27.476867,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8764492911",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.005572,
+    "lon": 27.512461,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8773983163",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.020834,
+    "lon": 28.95961,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8783787172",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 40.879762,
+    "lon": 26.880808,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_8783787173",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 40.879869,
+    "lon": 26.88074,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_8783787174",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 40.882639,
+    "lon": 26.932172,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_8785708059",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.068741,
+    "lon": 28.294041,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8786417191",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.072833,
+    "lon": 28.251594,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8788633770",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.077885,
+    "lon": 28.184611,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_8788633775",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.078777,
+    "lon": 28.188555,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8788633776",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.07862,
+    "lon": 28.188151,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8788654639",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.075871,
+    "lon": 28.139148,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_8788654640",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.075297,
+    "lon": 28.139316,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_8788654650",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.074913,
+    "lon": 28.134118,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8788654651",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.074907,
+    "lon": 28.135048,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_8788654690",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.075248,
+    "lon": 28.139344,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_8789265101",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.044806,
+    "lon": 28.037676,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8789282527",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.990759,
+    "lon": 27.972511,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8789282528",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.990765,
+    "lon": 27.972374,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8847678671",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 39.81156,
+    "lon": 26.332532,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_8847678672",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 39.811567,
+    "lon": 26.332691,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_8847678674",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 39.795475,
+    "lon": 26.337904,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8848560678",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.065967,
+    "lon": 28.786989,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8873093970",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.977765,
+    "lon": 28.851501,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8880783943",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.963186,
+    "lon": 28.824442,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8880783944",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.963163,
+    "lon": 28.823219,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8910661207",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.02869,
+    "lon": 28.932755,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8910661208",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.028703,
+    "lon": 28.932894,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8929526457",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.616246,
+    "lon": 27.121041,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9044795574",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.852137,
+    "lon": 25.828338,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9152385528",
+    "name": "Sabit Radar (20 km/s)",
+    "type": "RADAR",
+    "lat": 41.009801,
+    "lon": 28.798245,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_9163117843",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.886999,
+    "lon": 26.15718,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9351461217",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.072375,
+    "lon": 28.854584,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_9396868397",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.775618,
+    "lon": 29.980915,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9516089267",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.057854,
+    "lon": 28.957251,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_9554133842",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.785622,
+    "lon": 29.9462,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9554133843",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.785534,
+    "lon": 29.946243,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9634383755",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.710325,
+    "lon": 29.838636,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9634383758",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.710388,
+    "lon": 29.838579,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9661676782",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.759212,
+    "lon": 29.965751,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9661676783",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.759232,
+    "lon": 29.965627,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9677806254",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.740222,
+    "lon": 29.994959,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9791055171",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.791558,
+    "lon": 29.981259,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_9791055172",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.791643,
+    "lon": 29.981173,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_9815680621",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.249121,
+    "lon": 28.738909,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9815680622",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.249113,
+    "lon": 28.738812,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9891141502",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 40.710273,
+    "lon": 30.137623,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_9891141503",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 40.710419,
+    "lon": 30.13748,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_9892526677",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 40.998744,
+    "lon": 27.514129,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_9892526678",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 40.998675,
+    "lon": 27.514244,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_9899388914",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.120697,
+    "lon": 28.946449,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_9915844305",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.7609,
+    "lon": 29.920132,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9915844306",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.760953,
+    "lon": 29.920152,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9919962842",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.057826,
+    "lon": 28.957192,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_9920028223",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.057122,
+    "lon": 28.960384,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_9920028224",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.094397,
+    "lon": 28.962817,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_9921259670",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.056083,
+    "lon": 28.962226,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_9921259671",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.05612,
+    "lon": 28.962177,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9933287592",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.051298,
+    "lon": 28.949486,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_9933287593",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.051215,
+    "lon": 28.949568,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_9955860974",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.995459,
+    "lon": 27.576915,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10012781718",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.250567,
+    "lon": 28.763271,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10012781719",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.250656,
+    "lon": 28.763234,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10053021758",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.075427,
+    "lon": 28.838571,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_10053021759",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.075562,
+    "lon": 28.838461,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_10059464842",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.009677,
+    "lon": 28.625866,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10080802306",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.014468,
+    "lon": 28.954836,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10125159241",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.089869,
+    "lon": 28.885746,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10132472518",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.088643,
+    "lon": 28.875086,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10195641958",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.088499,
+    "lon": 28.907629,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10195641959",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.088484,
+    "lon": 28.907523,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10200383244",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.001891,
+    "lon": 28.948884,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_10210720352",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.085561,
+    "lon": 28.904106,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10210720353",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.087925,
+    "lon": 28.871249,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10215152499",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.063576,
+    "lon": 28.942006,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10228014585",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.991208,
+    "lon": 29.022288,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10239665912",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.058146,
+    "lon": 28.892625,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10242401711",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.023811,
+    "lon": 29.05274,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10242407723",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.016634,
+    "lon": 29.029867,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10242419116",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.003471,
+    "lon": 29.022031,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10254030778",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.019489,
+    "lon": 28.958586,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10270999401",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.022053,
+    "lon": 29.062016,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10271026339",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.024466,
+    "lon": 29.098115,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10271037407",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.022229,
+    "lon": 29.060616,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10271367185",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.110603,
+    "lon": 29.049242,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10271367192",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.110734,
+    "lon": 29.048004,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10286639784",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.067436,
+    "lon": 28.837248,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_10286639785",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.067422,
+    "lon": 28.837522,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_10570116645",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.978147,
+    "lon": 27.521739,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10570116646",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.978258,
+    "lon": 27.521672,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10573021153",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.989435,
+    "lon": 29.112027,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10731830823",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.182026,
+    "lon": 27.506428,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10740698495",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 40.773711,
+    "lon": 29.764882,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_10740698496",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 40.775012,
+    "lon": 29.758675,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_10743135010",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.805964,
+    "lon": 29.477117,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10743135011",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.806119,
+    "lon": 29.477171,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10743857375",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.782936,
+    "lon": 29.513908,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10743857376",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.783001,
+    "lon": 29.513806,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10743920050",
+    "name": "Sabit Radar (140 km/s)",
+    "type": "RADAR",
+    "lat": 40.776944,
+    "lon": 29.518114,
+    "speedLimit": 140
+  },
+  {
+    "id": "osm_cam_10806740389",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.918261,
+    "lon": 29.998583,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10827045528",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.981769,
+    "lon": 27.486694,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10866610057",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.329785,
+    "lon": 27.98508,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10876630160",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.030807,
+    "lon": 28.922927,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10876630161",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.030608,
+    "lon": 28.924047,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10888045956",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.11521,
+    "lon": 29.025107,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_10888045971",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 41.115227,
+    "lon": 29.025042,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_10915191121",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.687641,
+    "lon": 26.588936,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10920315125",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.633973,
+    "lon": 26.613645,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10949046597",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.542439,
+    "lon": 26.837763,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10979327248",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.744381,
+    "lon": 27.23961,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10979327249",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.744444,
+    "lon": 27.239512,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11016263825",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.08948,
+    "lon": 29.093188,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11150313519",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.094413,
+    "lon": 28.963056,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11151482943",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.06962,
+    "lon": 29.014872,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11156110126",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.072291,
+    "lon": 28.855,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_11160412382",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.063794,
+    "lon": 28.954291,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11161566511",
+    "name": "Sabit Radar (120 km/s)",
+    "type": "RADAR",
+    "lat": 40.768833,
+    "lon": 29.836315,
+    "speedLimit": 120
+  },
+  {
+    "id": "osm_cam_11161566512",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.761851,
+    "lon": 29.935714,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11175207375",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.761582,
+    "lon": 29.853411,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11183802063",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.065197,
+    "lon": 28.977608,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11183802064",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.065163,
+    "lon": 28.977669,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11184078965",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.064921,
+    "lon": 28.977096,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11215565472",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.01272,
+    "lon": 28.921318,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11215565473",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.012737,
+    "lon": 28.921392,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11228055094",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.159469,
+    "lon": 29.04257,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11256475985",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.895439,
+    "lon": 29.511842,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11280510108",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.067023,
+    "lon": 29.006872,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_11302356149",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.060423,
+    "lon": 28.843042,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11307618018",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.059336,
+    "lon": 28.81049,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11310731616",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 41.060381,
+    "lon": 28.842999,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11314007412",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 41.002934,
+    "lon": 28.814942,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_11359983735",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.045906,
+    "lon": 28.46949,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11367170877",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.005639,
+    "lon": 28.680341,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_11575207988",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.00073,
+    "lon": 28.807054,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11579057607",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.998401,
+    "lon": 28.87489,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11579057608",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.998333,
+    "lon": 28.874927,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11580453302",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.763598,
+    "lon": 29.84745,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11592281050",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.075152,
+    "lon": 28.513186,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11592281053",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.075099,
+    "lon": 28.513506,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_11663124980",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.875159,
+    "lon": 26.62847,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11851241147",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.791458,
+    "lon": 29.981356,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11889861370",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.969847,
+    "lon": 28.841126,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_11892263164",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.975404,
+    "lon": 28.868579,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_11949886213",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.271511,
+    "lon": 28.013036,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_12007026150",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.40994,
+    "lon": 26.658034,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_12253794415",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.062375,
+    "lon": 28.83257,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_12393596210",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 40.276799,
+    "lon": 28.050937,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_12592766902",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.022901,
+    "lon": 29.079545,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_12638158070",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.218495,
+    "lon": 28.454735,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_12701220177",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.791422,
+    "lon": 29.981387,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_12793804200",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.004212,
+    "lon": 28.953654,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_12944602924",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.366419,
+    "lon": 27.921749,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_12944602925",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.366482,
+    "lon": 27.921897,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13059962524",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.031037,
+    "lon": 28.8766,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13059962525",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.031044,
+    "lon": 28.8767,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13059962532",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.028242,
+    "lon": 28.877769,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13072931122",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.463335,
+    "lon": 28.967567,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_13150946836",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.092485,
+    "lon": 28.635303,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_13267639224",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.261313,
+    "lon": 26.710741,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_13376299057",
+    "name": "EDS",
+    "type": "RADAR",
+    "lat": 41.092298,
+    "lon": 28.862113,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_13504961846",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 40.463931,
+    "lon": 28.970406,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_13694109658",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.00364,
+    "lon": 29.059523,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13694122628",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.01918,
+    "lon": 29.051068,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13694146418",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.050107,
+    "lon": 28.948127,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13721987038",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.439114,
+    "lon": 27.926837,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13734752941",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 41.088743,
+    "lon": 28.875028,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_13752675890",
+    "name": "D-100 Hız Koridoru",
+    "type": "RADAR",
+    "lat": 40.976726,
+    "lon": 29.098355,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_13752725576",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.996569,
+    "lon": 29.06279,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_13858841493",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.284051,
+    "lon": 27.979787,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14049645326",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.099731,
+    "lon": 28.967851,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14049646476",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.099642,
+    "lon": 28.963576,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14049656968",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.100302,
+    "lon": 28.982984,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14049665620",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.09967,
+    "lon": 28.969635,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14131681095",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.067032,
+    "lon": 28.923369,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14395694174",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.697003,
+    "lon": 26.530186,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14418835495",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.412935,
+    "lon": 28.171758,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_45337046",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.76389,
+    "lon": 29.459468,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_196870512",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.511908,
+    "lon": 29.685886,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_665366063",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.812017,
+    "lon": 29.111689,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_948406995",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.364496,
+    "lon": 29.470865,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_948461462",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.159236,
+    "lon": 29.675118,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_948767151",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.014766,
+    "lon": 29.964775,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_948767863",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.01284,
+    "lon": 29.918539,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_954825807",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.051015,
+    "lon": 30.238814,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1861205433",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.00612,
+    "lon": 28.321134,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2291419257",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.02917,
+    "lon": 30.452556,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2383545777",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.322137,
+    "lon": 29.785431,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2384131393",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.510487,
+    "lon": 29.818743,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2423238324",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.755187,
+    "lon": 30.336775,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3237889547",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.13454,
+    "lon": 30.159392,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3243261965",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.13463,
+    "lon": 30.159507,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3561569073",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.894037,
+    "lon": 29.128089,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_4361708374",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.495658,
+    "lon": 27.73794,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282450",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.362135,
+    "lon": 29.483611,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282451",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.416504,
+    "lon": 29.364331,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282452",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.594386,
+    "lon": 29.268376,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282453",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.59445,
+    "lon": 29.268247,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282454",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.680494,
+    "lon": 29.22422,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282455",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.731087,
+    "lon": 29.162054,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282456",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.731018,
+    "lon": 29.162056,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282457",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.7357,
+    "lon": 29.11903,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282458",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.754615,
+    "lon": 29.105789,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282459",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.774566,
+    "lon": 29.099236,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_5737282460",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.77455,
+    "lon": 29.099055,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5967867396",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.813689,
+    "lon": 29.037863,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6278687670",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.816098,
+    "lon": 29.060964,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6573433999",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.151099,
+    "lon": 29.686936,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6573434000",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.396842,
+    "lon": 29.828951,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6573434002",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.5167,
+    "lon": 29.771799,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6573434004",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.924992,
+    "lon": 30.301132,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6578551694",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.378296,
+    "lon": 30.050404,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6578551695",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.378397,
+    "lon": 30.050504,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6939011625",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 38.363065,
+    "lon": 26.864231,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_6939011626",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 38.363191,
+    "lon": 26.863998,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_6939011627",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 38.363325,
+    "lon": 26.864118,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_6942862119",
+    "name": "Sabit Radar (130 km/s)",
+    "type": "RADAR",
+    "lat": 38.363194,
+    "lon": 26.864345,
+    "speedLimit": 130
+  },
+  {
+    "id": "osm_cam_8137640451",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.423419,
+    "lon": 27.137627,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8137640452",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.42261,
+    "lon": 27.137503,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8137640453",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.422602,
+    "lon": 27.137464,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8137681945",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.42343,
+    "lon": 27.137573,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8560529275",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.914652,
+    "lon": 29.862131,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8560529276",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.913388,
+    "lon": 29.861608,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8560670957",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.96397,
+    "lon": 27.373308,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8560670971",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.949135,
+    "lon": 27.356916,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8560670977",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.917865,
+    "lon": 27.363154,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9690047733",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.732821,
+    "lon": 29.743489,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9690047734",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.739782,
+    "lon": 29.752929,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9690047736",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.740026,
+    "lon": 29.753167,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747786893",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.755563,
+    "lon": 29.10616,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747786894",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.7556,
+    "lon": 29.106002,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747839044",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.868782,
+    "lon": 28.271905,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747839045",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.868792,
+    "lon": 28.272008,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747858178",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.415741,
+    "lon": 28.834868,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747858179",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.415625,
+    "lon": 28.834894,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747915857",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.55878,
+    "lon": 29.058132,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747915858",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.558711,
+    "lon": 29.058235,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747919045",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.006181,
+    "lon": 28.321072,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747920125",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.79372,
+    "lon": 29.102539,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747920126",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.793747,
+    "lon": 29.102411,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747923232",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.547738,
+    "lon": 29.295152,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747923233",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.547715,
+    "lon": 29.295018,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747925483",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.891613,
+    "lon": 29.129193,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747925484",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.891548,
+    "lon": 29.12892,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747929195",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.574707,
+    "lon": 29.084856,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747929196",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.574595,
+    "lon": 29.084973,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747939727",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.994429,
+    "lon": 28.298146,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747939728",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.994292,
+    "lon": 28.298223,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747940231",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.459311,
+    "lon": 28.871415,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747940232",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.459199,
+    "lon": 28.871464,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9796234891",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.803618,
+    "lon": 28.104585,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9796234892",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.767348,
+    "lon": 27.798475,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9796234893",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.754208,
+    "lon": 27.666175,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9796234894",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.749905,
+    "lon": 27.657084,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9937799163",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.059789,
+    "lon": 28.330503,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9937855720",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.307142,
+    "lon": 28.045555,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9937855721",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.307251,
+    "lon": 28.045488,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976115764",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.858297,
+    "lon": 28.760309,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976115765",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.858371,
+    "lon": 28.760426,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976119195",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.09962,
+    "lon": 28.384067,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976123834",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.894075,
+    "lon": 29.128257,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976129621",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.952457,
+    "lon": 29.10854,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976132812",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.831409,
+    "lon": 29.124779,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976132813",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.831327,
+    "lon": 29.124892,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976144745",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.462018,
+    "lon": 28.879196,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976144746",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.461923,
+    "lon": 28.879279,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976155272",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.817255,
+    "lon": 28.800767,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976155273",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.817163,
+    "lon": 28.800661,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976166308",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.808048,
+    "lon": 28.810816,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9976166309",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.808033,
+    "lon": 28.810935,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10140079160",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.973346,
+    "lon": 28.686508,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10140079161",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.973352,
+    "lon": 28.686401,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10179199284",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.638212,
+    "lon": 29.389069,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10179199285",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.638073,
+    "lon": 29.389101,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10179242417",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.050891,
+    "lon": 30.23874,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315617899",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.365229,
+    "lon": 27.137034,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315617900",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.365256,
+    "lon": 27.137241,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315628539",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.467473,
+    "lon": 27.117243,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315628540",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.46739,
+    "lon": 27.117238,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315632599",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.418372,
+    "lon": 27.154623,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315632600",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.418442,
+    "lon": 27.154744,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315637017",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.382711,
+    "lon": 27.13486,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315637018",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.382715,
+    "lon": 27.134647,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315640139",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.395345,
+    "lon": 27.13683,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315640140",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.395232,
+    "lon": 27.136907,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315650708",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.4475,
+    "lon": 27.171491,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_10315652622",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 38.424312,
+    "lon": 27.146217,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10315652623",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 38.4242,
+    "lon": 27.146245,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_10315653661",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.429207,
+    "lon": 27.155697,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315653662",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.429306,
+    "lon": 27.155592,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315653680",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.851518,
+    "lon": 27.741487,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315653681",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.851628,
+    "lon": 27.74149,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315654058",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.467565,
+    "lon": 27.116233,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315654059",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.467462,
+    "lon": 27.116213,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315657891",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.435944,
+    "lon": 27.399952,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315659606",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.339495,
+    "lon": 27.13335,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315659607",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.339496,
+    "lon": 27.133482,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315673205",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.463241,
+    "lon": 27.163296,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315673206",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.463281,
+    "lon": 27.163416,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315673207",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.463317,
+    "lon": 27.163514,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315680709",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.448297,
+    "lon": 27.171089,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315686651",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.400793,
+    "lon": 27.07678,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315686652",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.400655,
+    "lon": 27.07671,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315697491",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.181983,
+    "lon": 28.444384,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315697492",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.182061,
+    "lon": 28.444343,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315708939",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.446951,
+    "lon": 27.290317,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315708940",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.447025,
+    "lon": 27.290179,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315710167",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.190427,
+    "lon": 27.358787,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315710168",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.190376,
+    "lon": 27.358936,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315711081",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.932909,
+    "lon": 27.362016,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315711082",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.932901,
+    "lon": 27.362139,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315716933",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.921918,
+    "lon": 27.362625,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315716934",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.921912,
+    "lon": 27.362473,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315722156",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.423483,
+    "lon": 27.431194,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315784602",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.795144,
+    "lon": 27.839353,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315784603",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.795157,
+    "lon": 27.839184,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315793807",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.157542,
+    "lon": 28.363055,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315793808",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.157597,
+    "lon": 28.362923,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315807192",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.856461,
+    "lon": 27.708618,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315807193",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.856353,
+    "lon": 27.708584,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315807636",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.048934,
+    "lon": 27.44556,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315807637",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.048862,
+    "lon": 27.445659,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315811703",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.233257,
+    "lon": 28.30448,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315811704",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.233153,
+    "lon": 28.30444,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315814455",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.969757,
+    "lon": 27.374562,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315814456",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.969732,
+    "lon": 27.374834,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315816828",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.873303,
+    "lon": 27.59178,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315816829",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.873196,
+    "lon": 27.591763,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315827143",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.355015,
+    "lon": 28.157921,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315827144",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.355077,
+    "lon": 28.157816,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315830163",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.848352,
+    "lon": 27.795098,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315830164",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.848188,
+    "lon": 27.795088,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315834239",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.134061,
+    "lon": 27.375167,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10315834240",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.133938,
+    "lon": 27.375119,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10597162985",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.183611,
+    "lon": 28.371673,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10597162986",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.183625,
+    "lon": 28.371803,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10597178351",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.687751,
+    "lon": 29.100901,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10597178352",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.687634,
+    "lon": 29.100852,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10597178576",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.632444,
+    "lon": 29.225586,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10597178577",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.632334,
+    "lon": 29.225569,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10697229161",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.9659,
+    "lon": 28.708317,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10697332833",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.615452,
+    "lon": 29.10969,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10697344991",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.591941,
+    "lon": 29.152332,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10697344992",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.607157,
+    "lon": 29.150848,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10729889717",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.446353,
+    "lon": 27.176219,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_10729889718",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.446261,
+    "lon": 27.176337,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_10729889719",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.4462,
+    "lon": 27.176378,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_11377655782",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.790342,
+    "lon": 29.085264,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11377655783",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.790182,
+    "lon": 29.085225,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11377655784",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.806455,
+    "lon": 29.071596,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11377655785",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.806332,
+    "lon": 29.071579,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11391840525",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.750462,
+    "lon": 29.081181,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11391840526",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.750321,
+    "lon": 29.081187,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11391840527",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.752119,
+    "lon": 29.05936,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11391840528",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.751981,
+    "lon": 29.059306,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11391862869",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.82121,
+    "lon": 29.049333,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11391862870",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.821079,
+    "lon": 29.049496,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11391862871",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 37.813657,
+    "lon": 29.038096,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_12403575442",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.654267,
+    "lon": 27.316139,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_12403644749",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 38.613058,
+    "lon": 27.377545,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_12403644750",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 38.647294,
+    "lon": 27.27383,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_12403644754",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 38.645734,
+    "lon": 27.44332,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_12422249940",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.616223,
+    "lon": 27.147581,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_12593530638",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.446068,
+    "lon": 27.176498,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_12968872207",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 38.645759,
+    "lon": 27.443175,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_13493152729",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 37.088939,
+    "lon": 27.481766,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_13493152730",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 37.08896,
+    "lon": 27.481667,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_13493152731",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 37.119965,
+    "lon": 27.533603,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_13493152732",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 37.119962,
+    "lon": 27.533719,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_13501500936",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.04226,
+    "lon": 27.329673,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13501500937",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.042166,
+    "lon": 27.329637,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13501500938",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.037981,
+    "lon": 27.308907,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13501500939",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.037843,
+    "lon": 27.309096,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13501500940",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.02726,
+    "lon": 27.288635,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13501500941",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.027302,
+    "lon": 27.289226,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14267339525",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 38.51536,
+    "lon": 27.945159,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_14267339526",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 38.515169,
+    "lon": 27.945189,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_14267339527",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 38.512467,
+    "lon": 27.918403,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_14267339528",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 38.512613,
+    "lon": 27.918403,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_14285164439",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.947884,
+    "lon": 27.369106,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_60063639",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.56442,
+    "lon": 31.921543,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_955166546",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.939595,
+    "lon": 30.650747,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_955166555",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.939268,
+    "lon": 30.650514,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_991763814",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.942447,
+    "lon": 30.902013,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_991824144",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.919311,
+    "lon": 31.048976,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1061411606",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.913328,
+    "lon": 30.715255,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1348475073",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 36.855465,
+    "lon": 30.813453,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_3243261963",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.99271,
+    "lon": 32.518873,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_4329541048",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 36.88318,
+    "lon": 30.657336,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_5467751693",
+    "name": "Radarlı Hız Kamerası",
+    "type": "RADAR",
+    "lat": 36.585866,
+    "lon": 31.883738,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736319358",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.524933,
+    "lon": 32.051076,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_5736319359",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.524801,
+    "lon": 32.050943,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_5736359473",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.665427,
+    "lon": 31.651949,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736359475",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.77359,
+    "lon": 31.483841,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736359476",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.801151,
+    "lon": 31.400706,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736359477",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.814642,
+    "lon": 31.367865,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736359478",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.814533,
+    "lon": 31.367778,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736359481",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.890732,
+    "lon": 31.226316,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736397049",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.919274,
+    "lon": 31.049828,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736397051",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.928205,
+    "lon": 30.987534,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736397052",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.944499,
+    "lon": 30.889192,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736397053",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.946365,
+    "lon": 30.865156,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_5736421427",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.936586,
+    "lon": 30.815922,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5736421428",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.93638,
+    "lon": 30.816136,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5737282447",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.920922,
+    "lon": 30.676323,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6510444161",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.893867,
+    "lon": 30.617122,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6510444162",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.893948,
+    "lon": 30.616929,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6573434001",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.90396,
+    "lon": 30.755216,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6573434003",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.912783,
+    "lon": 30.709292,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6581541715",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.911349,
+    "lon": 31.152373,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6581541716",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.91148,
+    "lon": 31.152403,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6587390509",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.924507,
+    "lon": 30.794815,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6587390514",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.950264,
+    "lon": 30.629066,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6587390515",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.911499,
+    "lon": 30.735797,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6587390516",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.922755,
+    "lon": 30.792385,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6834484315",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.840072,
+    "lon": 31.307588,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6834484328",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.839956,
+    "lon": 31.307524,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6834484333",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.915111,
+    "lon": 31.130001,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6834486301",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 36.944331,
+    "lon": 30.888848,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_6834486304",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.734292,
+    "lon": 31.539243,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6834486312",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.946161,
+    "lon": 30.865144,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_7533885016",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.617041,
+    "lon": 36.42438,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_8044448776",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 36.580118,
+    "lon": 30.538378,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_8878502597",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.648647,
+    "lon": 30.538172,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8878549155",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.64771,
+    "lon": 30.535894,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8878553530",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.519753,
+    "lon": 30.521689,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8878553531",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.476979,
+    "lon": 30.565167,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747862901",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.019831,
+    "lon": 30.508241,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9747862902",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.01973,
+    "lon": 30.508302,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10597178574",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.020635,
+    "lon": 30.514407,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10597178575",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.02048,
+    "lon": 30.514357,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13770222256",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.689247,
+    "lon": 34.429698,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13770222257",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.689136,
+    "lon": 34.429775,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13770290938",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.633615,
+    "lon": 34.344766,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13770290939",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.633667,
+    "lon": 34.344617,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14339518595",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.617146,
+    "lon": 36.424209,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_14339537737",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.683643,
+    "lon": 36.470462,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_14339542889",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.683601,
+    "lon": 36.470622,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_14339678468",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.258941,
+    "lon": 36.274146,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_14339710888",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.253226,
+    "lon": 36.326411,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_14339713238",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.253343,
+    "lon": 36.326425,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_14339714747",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.485752,
+    "lon": 36.364186,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14339728027",
+    "name": "Sabit Radar (72 km/s)",
+    "type": "RADAR",
+    "lat": 36.495814,
+    "lon": 36.188855,
+    "speedLimit": 72
+  },
+  {
+    "id": "osm_cam_14339728403",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.472454,
+    "lon": 36.346473,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14339729201",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 36.258818,
+    "lon": 36.27412,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_14339736665",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.485836,
+    "lon": 36.364059,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14339748527",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.167689,
+    "lon": 36.131121,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_14339748863",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.223275,
+    "lon": 36.128626,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_14339753819",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.472335,
+    "lon": 36.346608,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14339762933",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.22334,
+    "lon": 36.128496,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_14339767880",
+    "name": "Sabit Radar (72 km/s)",
+    "type": "RADAR",
+    "lat": 36.507812,
+    "lon": 36.178806,
+    "speedLimit": 72
+  },
+  {
+    "id": "osm_cam_14339771253",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.167789,
+    "lon": 36.131237,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_14339779243",
+    "name": "Sabit Radar (72 km/s)",
+    "type": "RADAR",
+    "lat": 36.495891,
+    "lon": 36.188948,
+    "speedLimit": 72
+  },
+  {
+    "id": "osm_cam_14339795238",
+    "name": "Sabit Radar (72 km/s)",
+    "type": "RADAR",
+    "lat": 36.507899,
+    "lon": 36.178886,
+    "speedLimit": 72
+  },
+  {
+    "id": "osm_cam_130041119",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.163718,
+    "lon": 44.41869,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_208856779",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.73923,
+    "lon": 44.690613,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_287885925",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.15821,
+    "lon": 44.540494,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_287885928",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.155252,
+    "lon": 44.540842,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_287892373",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.125662,
+    "lon": 44.493373,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_288952205",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.233527,
+    "lon": 44.549567,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_288954082",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.211867,
+    "lon": 44.562011,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_292949553",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.15636,
+    "lon": 44.473168,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_331497966",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.211578,
+    "lon": 44.538561,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_354434145",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.183228,
+    "lon": 44.480741,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_412353063",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 41.18503,
+    "lon": 44.888532,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_457493772",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.730302,
+    "lon": 44.866588,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_597102785",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.222897,
+    "lon": 44.454386,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_597103112",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.593955,
+    "lon": 44.355311,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_597103239",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.658116,
+    "lon": 44.300456,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_597103384",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.835624,
+    "lon": 44.281146,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_597695089",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.163638,
+    "lon": 44.418614,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_602698990",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 41.005326,
+    "lon": 44.404269,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_611406096",
+    "name": "Sabit Radar (40 km/s)",
+    "type": "RADAR",
+    "lat": 40.168423,
+    "lon": 44.525793,
+    "speedLimit": 40
+  },
+  {
+    "id": "osm_cam_632025891",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.181886,
+    "lon": 44.524064,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_635463443",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.212484,
+    "lon": 44.562118,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_703653339",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.19966,
+    "lon": 44.5073,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_983124830",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.243431,
+    "lon": 44.576066,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_983124868",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.246614,
+    "lon": 44.582074,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_983124944",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.246294,
+    "lon": 44.581761,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_986406475",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.144112,
+    "lon": 44.32705,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_1141147399",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.222842,
+    "lon": 44.454243,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1342686376",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.19646,
+    "lon": 44.517037,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1410205970",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.655843,
+    "lon": 44.075738,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1410205989",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.65651,
+    "lon": 44.08078,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1421784993",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.332921,
+    "lon": 44.368188,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1495549465",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.223444,
+    "lon": 44.559991,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1565977605",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.195204,
+    "lon": 44.538975,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1775782153",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.208309,
+    "lon": 44.494396,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1827774633",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.165272,
+    "lon": 44.338398,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_1876379933",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.67872,
+    "lon": 44.289326,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1888390756",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.956053,
+    "lon": 44.442285,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1890073921",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.289866,
+    "lon": 44.609645,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_1902258450",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.165476,
+    "lon": 44.3352,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1965740475",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.209705,
+    "lon": 44.534502,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1972401132",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.157454,
+    "lon": 44.461372,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1972401134",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.157548,
+    "lon": 44.461288,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_1972936528",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.312656,
+    "lon": 44.577212,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1973140981",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.30926,
+    "lon": 44.575532,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_1980753488",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.197904,
+    "lon": 44.511229,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2004508489",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.181028,
+    "lon": 44.459875,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2004508697",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.189553,
+    "lon": 44.475939,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2004508885",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.198717,
+    "lon": 44.462205,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2035436364",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.528847,
+    "lon": 44.781008,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2035518010",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.467466,
+    "lon": 44.737605,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_2178857499",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.28112,
+    "lon": 44.625037,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2219510105",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.202031,
+    "lon": 44.582039,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2240175285",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.140557,
+    "lon": 44.510699,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2242761559",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.652466,
+    "lon": 44.893811,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_2254360419",
+    "name": "Sabit Radar (40 km/s)",
+    "type": "RADAR",
+    "lat": 40.177067,
+    "lon": 44.528614,
+    "speedLimit": 40
+  },
+  {
+    "id": "osm_cam_2317707961",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.148475,
+    "lon": 44.470019,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2317707972",
+    "name": "Sabit Radar (40 km/s)",
+    "type": "RADAR",
+    "lat": 40.150292,
+    "lon": 44.473147,
+    "speedLimit": 40
+  },
+  {
+    "id": "osm_cam_2327075339",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.185336,
+    "lon": 44.502824,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2327176016",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.162369,
+    "lon": 44.44148,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2327176031",
+    "name": "Sabit Radar (40 km/s)",
+    "type": "RADAR",
+    "lat": 40.216032,
+    "lon": 44.555209,
+    "speedLimit": 40
+  },
+  {
+    "id": "osm_cam_2337651445",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.220312,
+    "lon": 44.531324,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2345485288",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.246765,
+    "lon": 44.425056,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2345485296",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.246794,
+    "lon": 44.425202,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2407257041",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.874769,
+    "lon": 43.8502,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2431058372",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 39.798295,
+    "lon": 44.769466,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2458144200",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.662174,
+    "lon": 43.884742,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2479786880",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.16121,
+    "lon": 44.294291,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_2502667016",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 41.591132,
+    "lon": 41.645787,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2559590034",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.161007,
+    "lon": 44.424999,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2559590035",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.165052,
+    "lon": 44.363439,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2704382102",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.019768,
+    "lon": 44.489034,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2738044092",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.492578,
+    "lon": 44.777861,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_2745881073",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.149794,
+    "lon": 44.164043,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2745881074",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.149929,
+    "lon": 44.163981,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2745881110",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.160621,
+    "lon": 44.425627,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2745881148",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.164923,
+    "lon": 44.36345,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2764889289",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.14523,
+    "lon": 44.510124,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2776273493",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.206123,
+    "lon": 44.506654,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2781170681",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.218318,
+    "lon": 44.49891,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2788521544",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.184201,
+    "lon": 44.626922,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2832387047",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 39.952042,
+    "lon": 44.540341,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2832387048",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 39.951844,
+    "lon": 44.540936,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2853656018",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.70631,
+    "lon": 44.850836,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_2916445324",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.188904,
+    "lon": 44.527812,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2925541673",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.09076,
+    "lon": 44.044943,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2925554205",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.847617,
+    "lon": 43.838142,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2925559966",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.840017,
+    "lon": 43.785202,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2951366425",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.227406,
+    "lon": 44.549315,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2951369093",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.383077,
+    "lon": 44.65533,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_2960584637",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.26093,
+    "lon": 44.609617,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2976955357",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.182859,
+    "lon": 44.562009,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_2976959156",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.15799,
+    "lon": 44.449548,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3006218946",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.518697,
+    "lon": 44.390099,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3006218947",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.585241,
+    "lon": 44.358792,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3006218948",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.656747,
+    "lon": 44.300833,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3006218955",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.720117,
+    "lon": 44.206236,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3006219023",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.838293,
+    "lon": 44.434252,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3006219126",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 41.22651,
+    "lon": 44.857677,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3192581992",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.76869,
+    "lon": 43.845538,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3222853654",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.296269,
+    "lon": 44.2924,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3331413578",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.204644,
+    "lon": 44.564217,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3382472008",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.630353,
+    "lon": 44.568541,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3382509275",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.607814,
+    "lon": 44.356633,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_3413163179",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.134286,
+    "lon": 44.500787,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3415474039",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.203349,
+    "lon": 44.530156,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3424399676",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.193086,
+    "lon": 44.485057,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3424399686",
+    "name": "Sabit Radar (40 km/s)",
+    "type": "RADAR",
+    "lat": 40.193514,
+    "lon": 44.489454,
+    "speedLimit": 40
+  },
+  {
+    "id": "osm_cam_3485352293",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.363362,
+    "lon": 38.33445,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3520247820",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.172887,
+    "lon": 44.493642,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3520247821",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.17298,
+    "lon": 44.493561,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3520247822",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.183409,
+    "lon": 44.52749,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3536688745",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 39.761772,
+    "lon": 44.805126,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3613297917",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.222983,
+    "lon": 44.575652,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3654727205",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.47551,
+    "lon": 44.741974,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_3687717718",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.292149,
+    "lon": 44.367829,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3696546192",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 41.335731,
+    "lon": 44.808192,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3711605881",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 41.599228,
+    "lon": 41.603398,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_3715913149",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.218774,
+    "lon": 44.496045,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3721912756",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.30284,
+    "lon": 44.618532,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_3722035926",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 39.744288,
+    "lon": 44.826422,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3735729787",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.150358,
+    "lon": 44.506374,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3779181656",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.132791,
+    "lon": 44.485639,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3779188162",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.136406,
+    "lon": 44.473026,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3798200671",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.156475,
+    "lon": 44.47323,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3824317473",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.183203,
+    "lon": 44.480669,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3824493932",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.193153,
+    "lon": 44.48498,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3824493939",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.196882,
+    "lon": 44.491264,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3830337104",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.1828,
+    "lon": 44.509845,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3835488428",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.199807,
+    "lon": 44.493798,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3836963489",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.177557,
+    "lon": 44.522602,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3890241121",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.165378,
+    "lon": 44.33524,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3903814249",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.136552,
+    "lon": 44.462296,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3913253971",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.178243,
+    "lon": 44.480544,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3913379130",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.347117,
+    "lon": 44.380439,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3913387525",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.384695,
+    "lon": 44.379626,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3963323866",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.310663,
+    "lon": 44.472632,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_3963323874",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.318596,
+    "lon": 44.485014,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_3963348082",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.168015,
+    "lon": 44.546869,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4091260896",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.178275,
+    "lon": 44.48067,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4113489888",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 39.910556,
+    "lon": 44.711538,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4113489889",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 39.92101,
+    "lon": 44.751374,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4181036351",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.198736,
+    "lon": 44.462355,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4194771997",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.157847,
+    "lon": 44.511095,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4200865058",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.780613,
+    "lon": 43.847484,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_4200866274",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.817682,
+    "lon": 43.83736,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4200866400",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.81987,
+    "lon": 43.820849,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_4227214348",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.69005,
+    "lon": 44.272566,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4227214349",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.703914,
+    "lon": 44.220139,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4227214350",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.823368,
+    "lon": 44.243844,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4228153889",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.2002,
+    "lon": 44.464731,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4230885941",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.203247,
+    "lon": 44.530075,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4242357382",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.195994,
+    "lon": 44.547576,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_4277726218",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.151948,
+    "lon": 44.516376,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4283672681",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.139816,
+    "lon": 44.517559,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4373250631",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.149795,
+    "lon": 44.474206,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_4406579553",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.194057,
+    "lon": 44.524878,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4423444517",
+    "name": "Sabit Radar (30 km/s)",
+    "type": "RADAR",
+    "lat": 40.183283,
+    "lon": 44.515102,
+    "speedLimit": 30
+  },
+  {
+    "id": "osm_cam_4471849296",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 39.742288,
+    "lon": 44.83268,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4557113566",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.132273,
+    "lon": 44.48504,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4695993515",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 41.112541,
+    "lon": 44.292826,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4695993537",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 41.019088,
+    "lon": 44.376726,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4716327794",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.825562,
+    "lon": 44.46763,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4716327799",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.870825,
+    "lon": 44.438876,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4769915718",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.15787,
+    "lon": 44.502313,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4795517962",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.220496,
+    "lon": 44.578469,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4810928089",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.200742,
+    "lon": 44.479788,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4890340367",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.223487,
+    "lon": 44.560105,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_4891351530",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.202724,
+    "lon": 44.555323,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4892324562",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.20459,
+    "lon": 44.56407,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4908459682",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.281162,
+    "lon": 44.624927,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4908971292",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.243688,
+    "lon": 44.576234,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_4947171592",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.164682,
+    "lon": 44.462335,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4947171593",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.164538,
+    "lon": 44.463198,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4953562663",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.168565,
+    "lon": 44.438461,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_4953562664",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.168493,
+    "lon": 44.438262,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5001203332",
+    "name": "Hız Kamerası",
+    "type": "RADAR",
+    "lat": 37.891015,
+    "lon": 39.984856,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5017653080",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.190969,
+    "lon": 44.465926,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5017653081",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.190871,
+    "lon": 44.466023,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5028511282",
+    "name": "EDS",
+    "type": "RADAR",
+    "lat": 37.573558,
+    "lon": 38.942721,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5028511284",
+    "name": "EDS",
+    "type": "RADAR",
+    "lat": 37.594577,
+    "lon": 38.974016,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5037605625",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.209575,
+    "lon": 44.493488,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5047465704",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.145252,
+    "lon": 44.510293,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5141771164",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.846398,
+    "lon": 43.837905,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5200073360",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.162462,
+    "lon": 44.473906,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_5200073365",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.114852,
+    "lon": 44.477634,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5200073367",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.140275,
+    "lon": 44.048137,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5200073368",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.139838,
+    "lon": 44.049643,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5220006396",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.070828,
+    "lon": 44.440701,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5254591312",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.756483,
+    "lon": 44.884349,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5282135451",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.15999,
+    "lon": 44.402637,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5282135475",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.162655,
+    "lon": 44.390058,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5282135476",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.162551,
+    "lon": 44.390014,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5288175340",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.218593,
+    "lon": 36.658787,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5299880416",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.099125,
+    "lon": 42.665702,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5368815351",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.208957,
+    "lon": 44.465428,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5370659189",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.20345,
+    "lon": 44.46174,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5371065967",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.203598,
+    "lon": 44.461587,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5373377300",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.024021,
+    "lon": 37.553086,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5391027540",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.204114,
+    "lon": 44.508365,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5391027541",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.203973,
+    "lon": 44.508277,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5391066416",
+    "name": "Sabit Radar (40 km/s)",
+    "type": "RADAR",
+    "lat": 40.204325,
+    "lon": 44.515451,
+    "speedLimit": 40
+  },
+  {
+    "id": "osm_cam_5454764452",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.624994,
+    "lon": 43.978648,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5467304802",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.310638,
+    "lon": 44.472766,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5482777969",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.219453,
+    "lon": 44.476428,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5500236366",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.653404,
+    "lon": 43.436942,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_5502010276",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.206274,
+    "lon": 44.529304,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5514692676",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.15779,
+    "lon": 44.511216,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5520293757",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RED_LIGHT",
+    "lat": 38.347641,
+    "lon": 38.293662,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_5658920065",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.238414,
+    "lon": 44.564844,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5714605579",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.159956,
+    "lon": 44.402706,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5746658010",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.16253,
+    "lon": 44.474338,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5771445453",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.731646,
+    "lon": 43.886623,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_5806060694",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.220306,
+    "lon": 44.531456,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_5806134714",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 40.23344,
+    "lon": 44.549636,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_5846967889",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.182578,
+    "lon": 44.562154,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6098777878",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.605343,
+    "lon": 44.361035,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6098777879",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.61009,
+    "lon": 44.351469,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6098794373",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.64938,
+    "lon": 44.514197,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6098794374",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.649253,
+    "lon": 44.514297,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6129431485",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.15802,
+    "lon": 44.502167,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6139214148",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.204893,
+    "lon": 44.555929,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6139214160",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.204972,
+    "lon": 44.555818,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6149413431",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.630198,
+    "lon": 44.568506,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6149415347",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.630452,
+    "lon": 44.573098,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6149415348",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.630311,
+    "lon": 44.573153,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6149435718",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.636709,
+    "lon": 44.510705,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6149435719",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.636694,
+    "lon": 44.510566,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6207266974",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.845333,
+    "lon": 43.061344,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6207266976",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.84543,
+    "lon": 43.061712,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6207271149",
+    "name": "Sabit Radar (100 km/s)",
+    "type": "RADAR",
+    "lat": 36.830842,
+    "lon": 43.095243,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_6212339526",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.64022,
+    "lon": 44.508641,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6212339527",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 36.64018,
+    "lon": 44.508516,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6306160391",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.644082,
+    "lon": 43.556701,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_6312979055",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.21839,
+    "lon": 44.499362,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6387348985",
+    "name": "كاميرا سرعه 80",
+    "type": "RADAR",
+    "lat": 36.731315,
+    "lon": 42.934632,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6398054016",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.183388,
+    "lon": 44.527396,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6419284779",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.134882,
+    "lon": 44.528217,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6434511035",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.174613,
+    "lon": 44.449665,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_6435498693",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.170281,
+    "lon": 44.446101,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6502625876",
+    "name": "Sabit Radar (100 km/s)",
+    "type": "RADAR",
+    "lat": 36.830682,
+    "lon": 43.095029,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_6644598546",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.919486,
+    "lon": 42.774814,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6644598552",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.919356,
+    "lon": 42.774715,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6644625295",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.96572,
+    "lon": 42.663853,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_6710232635",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.153826,
+    "lon": 44.65589,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6961555617",
+    "name": "Sabit Radar (110 km/s)",
+    "type": "RADAR",
+    "lat": 39.327136,
+    "lon": 44.158359,
+    "speedLimit": 110
+  },
+  {
+    "id": "osm_cam_6978661957",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.951814,
+    "lon": 42.725277,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6978661958",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.951945,
+    "lon": 42.725355,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6978661959",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.928942,
+    "lon": 42.7563,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6978661960",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.929097,
+    "lon": 42.756445,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6980248486",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.825998,
+    "lon": 43.121919,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_6989144749",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.150249,
+    "lon": 44.506275,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7002939803",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.140552,
+    "lon": 44.510893,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7003093314",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.130786,
+    "lon": 44.509757,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7003093315",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.130668,
+    "lon": 44.509916,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7289938628",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.848695,
+    "lon": 42.93476,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7289938630",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.848115,
+    "lon": 42.968367,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7289938631",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.848018,
+    "lon": 42.968118,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7289938675",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.98745,
+    "lon": 42.645674,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7289938676",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.994779,
+    "lon": 42.640612,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7289938677",
+    "name": "كامیرێت ڕێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.047418,
+    "lon": 42.647505,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7289938678",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.081193,
+    "lon": 42.657988,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7289938679",
+    "name": "كامیرێت ڕێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.059542,
+    "lon": 42.651398,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7289938681",
+    "name": "كامیرێت ڕێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.061942,
+    "lon": 42.652203,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7289938682",
+    "name": "كامیرێت ڕێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.061988,
+    "lon": 42.651809,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7289938683",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.091692,
+    "lon": 42.661323,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7291758902",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.846917,
+    "lon": 43.035355,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7291758903",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.862116,
+    "lon": 43.070435,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7418703143",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.134302,
+    "lon": 44.500892,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7439370899",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.973046,
+    "lon": 42.656305,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7447608522",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.796161,
+    "lon": 43.219888,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7528211845",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.148344,
+    "lon": 44.469947,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7528363639",
+    "name": "Sabit Radar (40 km/s)",
+    "type": "RADAR",
+    "lat": 40.150193,
+    "lon": 44.473177,
+    "speedLimit": 40
+  },
+  {
+    "id": "osm_cam_7545029198",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.136609,
+    "lon": 44.472601,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7595364138",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.16796,
+    "lon": 44.546959,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7596234101",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.158205,
+    "lon": 44.54064,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_7763440401",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.992499,
+    "lon": 42.642115,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7763440402",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.992471,
+    "lon": 42.641801,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7763451823",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.835367,
+    "lon": 42.918075,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_7763451824",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.837289,
+    "lon": 42.917301,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_7763470360",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.081199,
+    "lon": 42.657578,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7763470362",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.104088,
+    "lon": 42.669854,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_7763470363",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.105609,
+    "lon": 42.670435,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_7763470365",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.13167,
+    "lon": 42.67746,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7763502686",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.823614,
+    "lon": 43.109198,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_7763502687",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.847591,
+    "lon": 43.056995,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7768479956",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.122915,
+    "lon": 42.678184,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7768479957",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.122955,
+    "lon": 42.677988,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7768479958",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.105582,
+    "lon": 42.670602,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7768479959",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.104121,
+    "lon": 42.669657,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7795536155",
+    "name": "رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.784856,
+    "lon": 42.889158,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_7795536156",
+    "name": "رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.784952,
+    "lon": 42.889646,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_7818023528",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.658363,
+    "lon": 43.303115,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023530",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.658594,
+    "lon": 43.30317,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023531",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.656331,
+    "lon": 43.313514,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023532",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.656534,
+    "lon": 43.31364,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023534",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.651181,
+    "lon": 43.390365,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023535",
+    "name": "Sabit Radar (80 km/s)",
+    "type": "RADAR",
+    "lat": 36.651371,
+    "lon": 43.390179,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023536",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.653201,
+    "lon": 43.436767,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7818023537",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.644286,
+    "lon": 43.464194,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023538",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.644087,
+    "lon": 43.464058,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023539",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 36.637582,
+    "lon": 43.524954,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_7818023540",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 36.637779,
+    "lon": 43.528776,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_7818023541",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.638613,
+    "lon": 43.538691,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7818023542",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.638779,
+    "lon": 43.538611,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7818023543",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.644275,
+    "lon": 43.556495,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7818023544",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.640014,
+    "lon": 43.573533,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7818023545",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.639764,
+    "lon": 43.573366,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_7827748803",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.86817,
+    "lon": 43.102826,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_7827748804",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.906829,
+    "lon": 43.136654,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_7827748805",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.906753,
+    "lon": 43.136776,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8173107055",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 37.145904,
+    "lon": 42.661283,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8816510706",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.144328,
+    "lon": 44.533738,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8818078250",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.131561,
+    "lon": 44.533928,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8818078251",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.139197,
+    "lon": 44.536415,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8818078314",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.146243,
+    "lon": 44.515916,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8829514721",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 37.152903,
+    "lon": 42.66255,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8914183954",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.164071,
+    "lon": 44.408202,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8914183955",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.16399,
+    "lon": 44.408207,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8914197452",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.162209,
+    "lon": 44.395688,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8914197453",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.162094,
+    "lon": 44.393427,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8914242440",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.174208,
+    "lon": 43.952598,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_8914270713",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.16562,
+    "lon": 44.25298,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8914270714",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.165154,
+    "lon": 44.250903,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8914339607",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.160164,
+    "lon": 44.221736,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8914339608",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.159622,
+    "lon": 44.219423,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_8914436528",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.143114,
+    "lon": 44.10994,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8914436529",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.143019,
+    "lon": 44.109389,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_8914600252",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.580811,
+    "lon": 44.676941,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9084238470",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.142726,
+    "lon": 44.115957,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_9084319661",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RADAR",
+    "lat": 40.165381,
+    "lon": 44.338406,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_9084334122",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.16488,
+    "lon": 44.361077,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_9385386829",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.04281,
+    "lon": 42.646844,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_9798211614",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.743506,
+    "lon": 43.34989,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9803608273",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.890886,
+    "lon": 39.984814,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_9905451078",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.846917,
+    "lon": 42.996002,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_9905451079",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.846756,
+    "lon": 42.995868,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_9905501620",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.846808,
+    "lon": 43.02666,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_9905501621",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.846686,
+    "lon": 43.02654,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_9968056271",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.740446,
+    "lon": 44.848889,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_9987489791",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.115047,
+    "lon": 44.477693,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_10008910036",
+    "name": "Radar 60",
+    "type": "RADAR",
+    "lat": 40.100016,
+    "lon": 43.951941,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10008948394",
+    "name": "Radar 60",
+    "type": "RADAR",
+    "lat": 40.131779,
+    "lon": 44.00952,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10056586874",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.942915,
+    "lon": 40.051859,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10056586875",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.942945,
+    "lon": 40.05194,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10057276860",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.494388,
+    "lon": 41.5316,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10057276861",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.494371,
+    "lon": 41.531694,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10090592901",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.212205,
+    "lon": 36.681239,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10090592902",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.212071,
+    "lon": 36.681143,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10119430628",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.209221,
+    "lon": 44.452973,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_10648644059",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.572104,
+    "lon": 41.571906,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_10650781202",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 41.572332,
+    "lon": 41.571926,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_10881657707",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 37.152951,
+    "lon": 42.662749,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_10962495196",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.848971,
+    "lon": 42.931691,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_10962495197",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.897529,
+    "lon": 42.803643,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_10962495200",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.897599,
+    "lon": 42.803811,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_11073600194",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.209025,
+    "lon": 44.465407,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11088864943",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.024974,
+    "lon": 37.52242,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11127595751",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.188799,
+    "lon": 44.51553,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11278063982",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 37.188843,
+    "lon": 42.958087,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11278067793",
+    "name": "كاميرا السرعة 80",
+    "type": "RADAR",
+    "lat": 37.181719,
+    "lon": 42.893694,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11348413285",
+    "name": "كاميرا السرعة 60",
+    "type": "RADAR",
+    "lat": 37.167364,
+    "lon": 42.685262,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11348446082",
+    "name": "كاميرا السرعة 60",
+    "type": "RADAR",
+    "lat": 37.135569,
+    "lon": 42.684245,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11348446083",
+    "name": "كاميرا السرعة 60",
+    "type": "RADAR",
+    "lat": 37.135634,
+    "lon": 42.684151,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11348487233",
+    "name": "كاميرا السرعة 80",
+    "type": "RADAR",
+    "lat": 37.180786,
+    "lon": 42.883186,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11466652819",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.857279,
+    "lon": 42.966996,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11466652820",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.857403,
+    "lon": 42.966892,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11466652821",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.861268,
+    "lon": 42.976979,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11466652822",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.861269,
+    "lon": 42.976864,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11466652823",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.849488,
+    "lon": 43.046086,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11466652824",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.849343,
+    "lon": 43.046211,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11466652825",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.84779,
+    "lon": 43.05717,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11466652826",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.836523,
+    "lon": 43.082513,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11466652827",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.836309,
+    "lon": 43.08237,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11466652828",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.868936,
+    "lon": 42.942657,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11466652829",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.868807,
+    "lon": 42.942563,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11648951447",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.136614,
+    "lon": 44.46221,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11703524034",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.021412,
+    "lon": 37.540388,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11703548287",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 41.021318,
+    "lon": 37.540428,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11940083440",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.848771,
+    "lon": 42.93877,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_11949577158",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.157536,
+    "lon": 42.711679,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_11949577159",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 37.157427,
+    "lon": 42.711783,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_11949607412",
+    "name": "كاميرا السرعة 60",
+    "type": "RADAR",
+    "lat": 37.167264,
+    "lon": 42.685195,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_12061898376",
+    "name": "كامیرێت ڕێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.047375,
+    "lon": 42.647978,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_12061898377",
+    "name": "كامیرێت ڕێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.041341,
+    "lon": 42.646928,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_12061898378",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.132821,
+    "lon": 42.677456,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_12093139948",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.535429,
+    "lon": 44.876073,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_12093265523",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.273046,
+    "lon": 44.599193,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_12093274640",
+    "name": "Sabit Radar (90 km/s)",
+    "type": "RADAR",
+    "lat": 40.473431,
+    "lon": 44.747772,
+    "speedLimit": 90
+  },
+  {
+    "id": "osm_cam_12534098798",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.855083,
+    "lon": 42.948454,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_12549694712",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 40.528448,
+    "lon": 44.766884,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_12596396162",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.042364,
+    "lon": 42.646856,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12596396163",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.042842,
+    "lon": 42.64695,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_12596396164",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.042823,
+    "lon": 42.647125,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_12596396165",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.042361,
+    "lon": 42.64706,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_12596396166",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 37.042449,
+    "lon": 42.647124,
+    "speedLimit": 20
+  },
+  {
+    "id": "osm_cam_12745009409",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.987385,
+    "lon": 42.645516,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12745009410",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.9656,
+    "lon": 42.663801,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12750327397",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.85916,
+    "lon": 42.859409,
+    "speedLimit": 80
+  },
+  {
+    "id": "osm_cam_12784327128",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.852261,
+    "lon": 42.910646,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327129",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.85263,
+    "lon": 42.905416,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327130",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.855981,
+    "lon": 42.869618,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327131",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.856207,
+    "lon": 42.867565,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327132",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.866516,
+    "lon": 42.836901,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327133",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.866486,
+    "lon": 42.836914,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327134",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.880437,
+    "lon": 42.822049,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327135",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.88041,
+    "lon": 42.822064,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327136",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.889902,
+    "lon": 42.811939,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327137",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.889865,
+    "lon": 42.811957,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327138",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.916944,
+    "lon": 42.779392,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327139",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.916922,
+    "lon": 42.779429,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327140",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.94174,
+    "lon": 42.73974,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327141",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.941704,
+    "lon": 42.739764,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327142",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.961954,
+    "lon": 42.700701,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12784327143",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چوونێ",
+    "type": "RADAR",
+    "lat": 36.961944,
+    "lon": 42.700744,
+    "speedLimit": 100
+  },
+  {
+    "id": "osm_cam_12954451880",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.855083,
+    "lon": 42.948552,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_12954451881",
+    "name": "كامیرێت رێڤه‌به‌ریا هاتن و چونی",
+    "type": "RADAR",
+    "lat": 36.854946,
+    "lon": 42.947785,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_13046839828",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.968486,
+    "lon": 41.065474,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13049636576",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.850732,
+    "lon": 44.156782,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13049671356",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.837725,
+    "lon": 44.322656,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689019769",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.722432,
+    "lon": 39.289831,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689019770",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.722496,
+    "lon": 39.289729,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689024408",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.749569,
+    "lon": 39.356774,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689024409",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.749679,
+    "lon": 39.356702,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689056684",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.488157,
+    "lon": 42.183545,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689056685",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.488302,
+    "lon": 42.183478,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689057499",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.60414,
+    "lon": 38.989605,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689057500",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.604287,
+    "lon": 38.989563,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689072007",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.912198,
+    "lon": 40.095333,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689072008",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.912303,
+    "lon": 40.095317,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689081844",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.269843,
+    "lon": 38.795456,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689081845",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.269835,
+    "lon": 38.795291,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689082201",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.57023,
+    "lon": 38.939677,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689082202",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.570319,
+    "lon": 38.939544,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689104572",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.741562,
+    "lon": 41.532338,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689104573",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.741694,
+    "lon": 41.532379,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689104574",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.795584,
+    "lon": 41.497198,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689104575",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.795583,
+    "lon": 41.497077,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689107827",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.568622,
+    "lon": 42.06444,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689107828",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.568524,
+    "lon": 42.064516,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689107829",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.590014,
+    "lon": 41.990921,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689107830",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.589909,
+    "lon": 41.990854,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689129345",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.968585,
+    "lon": 41.065516,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689160304",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.517981,
+    "lon": 42.251377,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689160305",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.518105,
+    "lon": 42.251323,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689160306",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.459977,
+    "lon": 42.316384,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689160307",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.460009,
+    "lon": 42.316487,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689221509",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.316894,
+    "lon": 43.173592,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689221510",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.316738,
+    "lon": 43.173682,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689221511",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.397793,
+    "lon": 43.196272,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689221512",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.397864,
+    "lon": 43.196168,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689389935",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.704946,
+    "lon": 40.431508,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689389936",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.705041,
+    "lon": 40.431663,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689426695",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.346859,
+    "lon": 40.671239,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689426696",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.346961,
+    "lon": 40.671297,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689426697",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.344157,
+    "lon": 40.678573,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689426698",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.344273,
+    "lon": 40.678648,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689426699",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.340445,
+    "lon": 40.683369,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13689426700",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.34055,
+    "lon": 40.68347,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13694042143",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.231668,
+    "lon": 39.793121,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13694042144",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.231758,
+    "lon": 39.793257,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13694159153",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.982931,
+    "lon": 40.148047,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13694159154",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 37.982851,
+    "lon": 40.147958,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_13728674243",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.730265,
+    "lon": 43.863508,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_13728674244",
+    "name": "Sabit Radar (60 km/s)",
+    "type": "RADAR",
+    "lat": 36.733091,
+    "lon": 43.875101,
+    "speedLimit": 60
+  },
+  {
+    "id": "osm_cam_14079376665",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 40.758629,
+    "lon": 43.835001,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14311454034",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.344617,
+    "lon": 38.411409,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_14311454035",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.34115,
+    "lon": 38.424826,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_14311454036",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.346532,
+    "lon": 38.404158,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_14311454037",
+    "name": "Sabit Radar (82 km/s)",
+    "type": "RADAR",
+    "lat": 38.348896,
+    "lon": 38.379897,
+    "speedLimit": 82
+  },
+  {
+    "id": "osm_cam_14318076802",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RED_LIGHT",
+    "lat": 38.335019,
+    "lon": 38.280197,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_14318076803",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RED_LIGHT",
+    "lat": 38.337094,
+    "lon": 38.275574,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_14318076804",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RED_LIGHT",
+    "lat": 38.323409,
+    "lon": 38.282602,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_14318076805",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RED_LIGHT",
+    "lat": 38.340961,
+    "lon": 38.302642,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_14318076806",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RED_LIGHT",
+    "lat": 38.341732,
+    "lon": 38.31112,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_14318076807",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RED_LIGHT",
+    "lat": 38.362817,
+    "lon": 38.334398,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_14318113405",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.450989,
+    "lon": 38.357497,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318118236",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.302944,
+    "lon": 38.250506,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318143835",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.33206,
+    "lon": 38.484956,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318143836",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.332181,
+    "lon": 38.484953,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318143837",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.333237,
+    "lon": 38.198219,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318143838",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.333182,
+    "lon": 38.198341,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318143839",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.340705,
+    "lon": 38.201194,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318143840",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.340603,
+    "lon": 38.201035,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318143841",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.389089,
+    "lon": 38.165282,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318143842",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.389206,
+    "lon": 38.165295,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14318157228",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.363355,
+    "lon": 38.334564,
+    "speedLimit": 70
+  },
+  {
+    "id": "osm_cam_14321655694",
+    "name": "Sabit Radar (50 km/s)",
+    "type": "RED_LIGHT",
+    "lat": 38.348604,
+    "lon": 38.317943,
+    "speedLimit": 50
+  },
+  {
+    "id": "osm_cam_14333596075",
+    "name": "Sabit Radar (70 km/s)",
+    "type": "RADAR",
+    "lat": 38.309551,
+    "lon": 38.12478,
+    "speedLimit": 70
+  }
+]
