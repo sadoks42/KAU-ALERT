@@ -32,6 +32,7 @@ import com.google.android.gms.location.Priority
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
+import kotlin.math.abs
 
 class TrackingService : Service() {
 
@@ -490,7 +491,7 @@ class TrackingService : Service() {
 
     private var lastStatus = "BEKLEMEDE"
     private var lastCorridorName = "Aktif EDS Koridoru Yok"
-    private var lastLimitInfo = "Kayıtlı 26 yön hazır"
+    private var lastLimitInfo = "Kayıtlı yönler hazır"
     private var lastRemDistText = "Kalan: -- km"
     private var lastRemTimeText = "Güvenli Süre: --:--"
     private var lastCurrentSpeed = 0
@@ -884,24 +885,41 @@ class TrackingService : Service() {
         nearestCorridorName = corridors.firstOrNull()?.name ?: "Yeni İstanbul Cad."
 
         spotCameras.clear()
-        try {
-            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val camArr = JSONArray(prefs.getString(KEY_SPOT_CAMERAS, "[]") ?: "[]")
-            for (i in 0 until camArr.length()) {
-                val o = camArr.getJSONObject(i)
-                spotCameras.add(
-                    SpotCamera(
-                        id = o.getString("id"),
-                        name = o.getString("name"),
-                        type = o.optString("type", "RADAR"),
-                        lat = o.getDouble("lat"),
-                        lon = o.getDouble("lon"),
-                        speedLimit = o.optInt("speedLimit", 70)
-                    )
-                )
+        val seenCamIds = mutableSetOf<String>()
+        fun addUniqueCameras(camJsonStr: String) {
+            try {
+                val camArr = JSONArray(camJsonStr)
+                for (i in 0 until camArr.length()) {
+                    val o = camArr.getJSONObject(i)
+                    val camId = o.getString("id")
+                    if (seenCamIds.add(camId)) {
+                        spotCameras.add(
+                            SpotCamera(
+                                id = camId,
+                                name = o.getString("name"),
+                                type = o.optString("type", "RADAR"),
+                                lat = o.getDouble("lat"),
+                                lon = o.getDouble("lon"),
+                                speedLimit = o.optInt("speedLimit", 70)
+                            )
+                        )
+                    }
+                }
+            } catch (_: Exception) {
             }
+        }
+
+        // 1. Önce Türkiye geneli sabit radar/EDS kameralarını (assets/spot_cameras_tr.json) yükle
+        try {
+            val builtInCamStr = assets.open("spot_cameras_tr.json").bufferedReader().use { it.readText() }
+            addUniqueCameras(builtInCamStr)
         } catch (_: Exception) {
         }
+
+        // 2. Ardından kullanıcının kendi eklediği kameraları birleştir
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        addUniqueCameras(prefs.getString(KEY_SPOT_CAMERAS, "[]") ?: "[]")
+
         loadedSpotCameras = spotCameras.toList()
     }
 
@@ -1025,7 +1043,12 @@ class TrackingService : Service() {
     }
 
     private fun checkSpotCameras(location: Location, currentSpeedKmh: Int, now: Long) {
+        val myLat = location.latitude
+        val myLon = location.longitude
         for (cam in spotCameras) {
+            // Hızlı koordinat kutusu filtresi (yaklaşık 500m dışındakileri anında atlar)
+            if (abs(cam.lat - myLat) > 0.005 || abs(cam.lon - myLon) > 0.006) continue
+
             val camLoc = Location("").apply {
                 latitude = cam.lat
                 longitude = cam.lon
