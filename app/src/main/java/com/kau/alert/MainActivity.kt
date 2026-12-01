@@ -60,7 +60,7 @@ import org.json.JSONObject
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.cachemanager.CacheManager
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
@@ -103,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_SAVED_PLANS = "saved_route_plans"
         private const val KEY_CORRIDOR_GEOM_CACHE = "corridor_road_geom_cache_v2"
         private const val KEY_LAST_CRASH = "last_crash_trace"
+        private const val MAP_DRAW_RADIUS_KM = 50.0
     }
 
     private lateinit var viewDashboard: ScrollView
@@ -209,6 +210,7 @@ class MainActivity : AppCompatActivity() {
     private var autoFollowCamera = true
     private var isNightMapMode = true
     private var lastRenderedCorridorStateKey = ""
+    private var lastDrawnFilterCenter: GeoPoint? = null
     private var lastGaugeRenderKey = ""
     private var currentVehicleLocation: Location? = null
 
@@ -724,9 +726,7 @@ class MainActivity : AppCompatActivity() {
                 mainHandler.postDelayed({
                     if (isFinishing || isDestroyed || viewMapCockpit.visibility != View.VISIBLE) return@postDelayed
                     try {
-                        if (corridorOverlays.isEmpty()) {
-                            drawCorridorsOnMap()
-                        }
+                        drawCorridorsOnMap()
                         drawSpotCamerasOnMap()
                         (TrackingService.lastLocation ?: currentVehicleLocation)?.let { updateVehicleOnMap(it) }
                         onMapReady?.invoke()
@@ -794,7 +794,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupMap() {
-        mapView.setTileSource(TileSourceFactory.MAPNIK)
+        val cacheFriendlySource = XYTileSource(
+            "KAUpilotMap",
+            0,
+            19,
+            256,
+            ".png",
+            arrayOf(
+                "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
+                "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
+                "https://c.basemaps.cartocdn.com/rastertiles/voyager/"
+            )
+        )
+        mapView.setTileSource(cacheFriendlySource)
         mapView.setUseDataConnection(true)
         mapView.setMultiTouchControls(true)
         mapView.controller.setZoom(16.5)
@@ -804,6 +816,8 @@ class MainActivity : AppCompatActivity() {
         mapView.setOnTouchListener { _, event ->
             if (event.action == MotionEvent.ACTION_MOVE) {
                 autoFollowCamera = false
+            } else if (event.action == MotionEvent.ACTION_UP) {
+                refreshCorridorOverlaysIfNeeded()
             }
             false
         }
@@ -1101,6 +1115,37 @@ class MainActivity : AppCompatActivity() {
         return diff
     }
 
+    private fun getMapFilterCenter(): GeoPoint {
+        if (!autoFollowCamera) {
+            val c = mapView.mapCenter
+            if (c != null && (c.latitude != 0.0 || c.longitude != 0.0)) {
+                return GeoPoint(c.latitude, c.longitude)
+            }
+        }
+        val loc = TrackingService.lastLocation ?: currentVehicleLocation
+        if (loc != null) {
+            return GeoPoint(loc.latitude, loc.longitude)
+        }
+        val c = mapView.mapCenter
+        return if (c != null && (c.latitude != 0.0 || c.longitude != 0.0)) {
+            GeoPoint(c.latitude, c.longitude)
+        } else {
+            GeoPoint(37.962944, 32.514722)
+        }
+    }
+
+    private fun isWithinRadiusKm(
+        centerLat: Double,
+        centerLon: Double,
+        targetLat: Double,
+        targetLon: Double,
+        radiusKm: Double = MAP_DRAW_RADIUS_KM
+    ): Boolean {
+        val results = FloatArray(1)
+        Location.distanceBetween(centerLat, centerLon, targetLat, targetLon, results)
+        return results[0] <= (radiusKm * 1000.0).toFloat()
+    }
+
     private fun updateVehicleOnMap(location: Location) {
         if (isFinishing || isDestroyed) return
         currentVehicleLocation = location
@@ -1319,24 +1364,35 @@ class MainActivity : AppCompatActivity() {
             return TrackingService.loadedSpotCameras
         }
         val list = mutableListOf<TrackingService.SpotCamera>()
-        try {
-            val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
-            val arr = JSONArray(prefs.getString(TrackingService.KEY_SPOT_CAMERAS, "[]") ?: "[]")
-            for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                list.add(
-                    TrackingService.SpotCamera(
-                        id = o.getString("id"),
-                        name = o.getString("name"),
-                        type = o.optString("type", "RADAR"),
-                        lat = o.getDouble("lat"),
-                        lon = o.getDouble("lon"),
-                        speedLimit = o.optInt("speedLimit", 70)
-                    )
-                )
+        val seenIds = mutableSetOf<String>()
+        fun addUniqueCams(camJsonStr: String) {
+            try {
+                val arr = JSONArray(camJsonStr)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val id = o.getString("id")
+                    if (seenIds.add(id)) {
+                        list.add(
+                            TrackingService.SpotCamera(
+                                id = id,
+                                name = o.getString("name"),
+                                type = o.optString("type", "RADAR"),
+                                lat = o.getDouble("lat"),
+                                lon = o.getDouble("lon"),
+                                speedLimit = o.optInt("speedLimit", 70)
+                            )
+                        )
+                    }
+                }
+            } catch (_: Exception) {
             }
+        }
+        try {
+            addUniqueCams(assets.open("spot_cameras_tr.json").bufferedReader().use { it.readText() })
         } catch (_: Exception) {
         }
+        val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+        addUniqueCams(prefs.getString(TrackingService.KEY_SPOT_CAMERAS, "[]") ?: "[]")
         return list
     }
 
@@ -1357,10 +1413,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshCorridorOverlaysIfNeeded() {
+        val center = getMapFilterCenter()
+        val prevCenter = lastDrawnFilterCenter
+        val movedFar = prevCenter == null || !isWithinRadiusKm(
+            prevCenter.latitude,
+            prevCenter.longitude,
+            center.latitude,
+            center.longitude,
+            15.0
+        )
         val key = "${TrackingService.currentActiveCorridorId}_${TrackingService.isCurrentDanger}_${TrackingService.loadedCorridors.size}_${corridorRoadCache.size}"
-        if (key != lastRenderedCorridorStateKey) {
+        if (key != lastRenderedCorridorStateKey || movedFar) {
             lastRenderedCorridorStateKey = key
             drawCorridorsOnMap()
+            drawSpotCamerasOnMap()
         }
     }
 
@@ -1372,10 +1438,16 @@ class MainActivity : AppCompatActivity() {
         val cams = getSpotCamerasList()
         if (cams.isEmpty()) return
 
+        val center = getMapFilterCenter()
+        val nearbyCams = cams.filter {
+            isWithinRadiusKm(center.latitude, center.longitude, it.lat, it.lon, MAP_DRAW_RADIUS_KM)
+        }
+        if (nearbyCams.isEmpty()) return
+
         val radarIcon = createSpotCameraDrawable(isRedLight = false)
         val lightIcon = createSpotCameraDrawable(isRedLight = true)
 
-        for (cam in cams) {
+        for (cam in nearbyCams) {
             val m = Marker(mapView).apply {
                 position = GeoPoint(cam.lat, cam.lon)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
@@ -1399,15 +1471,26 @@ class MainActivity : AppCompatActivity() {
 
             val activeId = TrackingService.currentActiveCorridorId
             val isDanger = TrackingService.isCurrentDanger
-            val corridors = getAllCorridorsForMap()
+            val allCorridors = getAllCorridorsForMap()
 
             updateCorridorMenuSubtitle()
+
+            val center = getMapFilterCenter()
+            lastDrawnFilterCenter = center
+
+            // Harita performansı için sadece 50 km çevresindeki koridorları çiz
+            val nearbyCorridors = allCorridors.filter {
+                !it.isManual && (
+                    it.id == activeId ||
+                    isWithinRadiusKm(center.latitude, center.longitude, it.startLat, it.startLon, MAP_DRAW_RADIUS_KM) ||
+                    isWithinRadiusKm(center.latitude, center.longitude, it.endLat, it.endLon, MAP_DRAW_RADIUS_KM)
+                )
+            }
 
             val entryIcon = createEdsTriangleDrawable(isEntry = true)
             val exitIcon = createEdsTriangleDrawable(isEntry = false)
 
-            for (c in corridors) {
-                if (c.isManual) continue
+            for (c in nearbyCorridors) {
                 val startPt = GeoPoint(c.startLat, c.startLon)
                 val endPt = GeoPoint(c.endLat, c.endLon)
                 val roadPoints = corridorRoadCache[c.id] ?: listOf(startPt, endPt)
@@ -1454,7 +1537,7 @@ class MainActivity : AppCompatActivity() {
                 corridorMarkers.add(endMarker)
             }
             mapView.invalidate()
-            fetchMissingCorridorRoadGeometries(corridors)
+            fetchMissingCorridorRoadGeometries(nearbyCorridors)
         } catch (_: Throwable) {
         }
     }
@@ -1704,6 +1787,8 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
                 mapView.controller.setCenter(geoPoints.first())
             }
+            drawCorridorsOnMap()
+            drawSpotCamerasOnMap()
             mapView.invalidate()
         }
     }
@@ -1906,6 +1991,7 @@ class MainActivity : AppCompatActivity() {
             val loc = TrackingService.lastLocation ?: currentVehicleLocation
             if (loc != null) {
                 updateVehicleOnMap(loc)
+                refreshCorridorOverlaysIfNeeded()
             } else {
                 Toast.makeText(this, "GPS konumu bekleniyor...", Toast.LENGTH_SHORT).show()
             }
@@ -2500,13 +2586,14 @@ class MainActivity : AppCompatActivity() {
                         val cIdx = which - 2
                         if (cIdx in corridors.indices) {
                             val c = corridors[cIdx]
-                            // Çökmeyi önlemek için önce diyaloğu kapatıp 150ms sonra haritaya geç
                             mainHandler.postDelayed({
                                 if (isFinishing || isDestroyed) return@postDelayed
                                 switchScreen(viewMapCockpit) {
                                     autoFollowCamera = false
                                     mapView.controller.setZoom(14.5)
                                     mapView.controller.setCenter(GeoPoint(c.startLat, c.startLon))
+                                    drawCorridorsOnMap()
+                                    drawSpotCamerasOnMap()
                                 }
                             }, 150L)
                         }
@@ -2860,10 +2947,27 @@ class MainActivity : AppCompatActivity() {
         }
         try {
             val cacheManager = CacheManager(mapView)
-            // Konya Merkez - Yeni İstanbul Cad - Ilgın ve Aksaray çıkış koridoru kapsama alanı
             val bbox = BoundingBox(38.36, 33.98, 37.84, 31.92)
             Toast.makeText(this, "Konya & EDS güzergah haritası önbelleğe indiriliyor...", Toast.LENGTH_LONG).show()
-            cacheManager.downloadAreaAsync(this, bbox, 11, 14)
+            cacheManager.downloadAreaAsync(this, bbox, 11, 14, object : CacheManager.CacheManagerCallback {
+                override fun onTaskComplete() {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(this@MainActivity, "Çevrimdışı harita önbelleği tamamlandı!", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+                override fun onTaskFailed(errors: Int) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(this@MainActivity, "Harita önbelleği tamamlandı ($errors kare atlandı).", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                override fun updateProgress(progress: Int, currentZoomLevel: Int, zoomMin: Int, zoomMax: Int) {}
+                override fun downloadStarted() {}
+                override fun setPossibleTilesInArea(total: Int) {}
+            })
         } catch (e: Exception) {
             Toast.makeText(this, "Önbellek indirme hatası: ${e.message}", Toast.LENGTH_SHORT).show()
         }
