@@ -6,7 +6,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -157,22 +156,70 @@ class TrackingService : Service() {
             return listOf(
                 Corridor(
                     id = "yeni_istanbul_afyon_yonu",
-                    name = "Yeni İstanbul Cad. (Afyon Yönü)",
+                    name = "Yeni İstanbul Cad. (Afyon Yönü Ana Hat)",
                     startLat = 37.962944,
                     startLon = 32.514722,
                     endLat = 38.004389,
                     endLon = 32.520139,
                     distanceKm = 4.65,
+                    limits = limits82,
+                    overpassExitLat = 37.992667,
+                    overpassExitLon = 32.518528,
+                    overpassExitDistKm = 3.32
+                ),
+                Corridor(
+                    id = "yeni_istanbul_afyon_1_ara_cikis",
+                    name = "Yeni İstanbul Cad. (Afyon 1. Ara Çıkış)",
+                    startLat = 37.962944,
+                    startLon = 32.514722,
+                    endLat = 37.992667,
+                    endLon = 32.518528,
+                    distanceKm = 3.32,
+                    limits = limits82,
+                    isOverpassBranch = true
+                ),
+                Corridor(
+                    id = "yeni_istanbul_afyon_2_ara_giris",
+                    name = "Yeni İstanbul Cad. (Afyon 2. Ara Giriş - Çıkış)",
+                    startLat = 37.996528,
+                    startLon = 32.519389,
+                    endLat = 38.004389,
+                    endLon = 32.520139,
+                    distanceKm = 0.88,
                     limits = limits82
                 ),
                 Corridor(
                     id = "yeni_istanbul_adana_yonu",
-                    name = "Yeni İstanbul Cad. (Adana Yönü)",
+                    name = "Yeni İstanbul Cad. (Adana Yönü Ana Hat)",
                     startLat = 38.004389,
                     startLon = 32.520139,
                     endLat = 37.962944,
                     endLon = 32.514722,
                     distanceKm = 4.65,
+                    limits = limits82,
+                    overpassExitLat = 37.996583,
+                    overpassExitLon = 32.519028,
+                    overpassExitDistKm = 0.88
+                ),
+                Corridor(
+                    id = "yeni_istanbul_adana_2_ara_cikis",
+                    name = "Yeni İstanbul Cad. (Adana 2. Ara Çıkış)",
+                    startLat = 38.004389,
+                    startLon = 32.520139,
+                    endLat = 37.996583,
+                    endLon = 32.519028,
+                    distanceKm = 0.88,
+                    limits = limits82,
+                    isOverpassBranch = true
+                ),
+                Corridor(
+                    id = "yeni_istanbul_adana_1_ara_giris",
+                    name = "Yeni İstanbul Cad. (Adana 1. Ara Giriş - Çıkış)",
+                    startLat = 37.992639,
+                    startLon = 32.518861,
+                    endLat = 37.962944,
+                    endLon = 32.514722,
+                    distanceKm = 3.32,
                     limits = limits82
                 ),
                 Corridor(
@@ -443,7 +490,7 @@ class TrackingService : Service() {
 
     private var lastStatus = "BEKLEMEDE"
     private var lastCorridorName = "Aktif EDS Koridoru Yok"
-    private var lastLimitInfo = "Kayıtlı 22 yön hazır"
+    private var lastLimitInfo = "Kayıtlı 26 yön hazır"
     private var lastRemDistText = "Kalan: -- km"
     private var lastRemTimeText = "Güvenli Süre: --:--"
     private var lastCurrentSpeed = 0
@@ -1076,7 +1123,6 @@ class TrackingService : Service() {
                         var angleDiff = Math.abs((bearingToEntry - corridorBearing) % 360f)
                         if (angleDiff > 180f) angleDiff = 360f - angleDiff
 
-                        // Sadece giriş direğine doğru yaklaşırken uyar (ters şerittekini uyarma)
                         if (angleDiff <= 65f) {
                             preWarnedCorridorTimestamps[c.id] = now
                             val lim = c.limits[currentVehicleType] ?: c.limits["otomobil"] ?: 82
@@ -1150,12 +1196,12 @@ class TrackingService : Service() {
                         overpassBypassedForCurrentRun = true
                         pendingOverpassCrossMillis = 0L
                     } else {
-                        val branchDist = if (c.overpassExitDistKm > 0.05) c.overpassExitDistKm else 0.56
+                        val branchDist = if (c.overpassExitDistKm > 0.05) c.overpassExitDistKm else 0.88
                         finishCorridorWithCustomDistance(
                             c,
                             branchDist,
                             pendingOverpassElapsedSec,
-                            "1. Üst Geçit Çıkışı"
+                            "Ara Üst Geçit Çıkışı"
                         )
                         return
                     }
@@ -1189,7 +1235,6 @@ class TrackingService : Service() {
                 finishCorridor(c, elapsedSec)
                 return
             }
-            // Virajlı uzun yollarda gerçek asfalt mesafesi oranıyla kalan km hesabı
             val straightTotalMeters = startLoc.distanceTo(endLoc).coerceAtLeast(100f)
             val progressRatio = (1.0 - (distToEndMeters / straightTotalMeters)).coerceIn(0.0, 1.0)
             traveledKm = c.distanceKm * progressRatio
@@ -1225,7 +1270,6 @@ class TrackingService : Service() {
             wasOverSpeed = true
             if (now - lastWarningMillis >= 15_000L) {
                 lastWarningMillis = now
-                // Kalan mesafe çok azaldıysa veya hız çok yükseldiyse kurtarıcı bekleme süresi de söyle
                 val timeDeficitSec = ((traveledKm / safeLimit) * 3600.0 - elapsedSec).toInt().coerceAtLeast(0)
                 if (remainingKm < 1.2 && timeDeficitSec >= 10) {
                     speak("Dikkat gardaşım! Ceza riski yüksek. Cezasız çıkış için hızını $targetSpeed kilometreye düşür veya kenarda $timeDeficitSec saniye bekle.")
