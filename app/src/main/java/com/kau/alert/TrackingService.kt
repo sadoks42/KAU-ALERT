@@ -1,27 +1,17 @@
-package com.kau.alert
+package com.kaupilot.eds
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.bluetooth.BluetoothDevice
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
-import android.content.pm.PackageManager
-import android.content.pm.ServiceInfo
 import android.location.Location
-import android.media.AudioAttributes
 import android.os.Build
-import android.os.Bundle
-import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.speech.tts.TextToSpeech
-import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
@@ -31,1390 +21,619 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
+import kotlin.math.sqrt
 
-class TrackingService : Service() {
+data class EdsCorridor(
+    val id: String,
+    val name: String,
+    val startLat: Double,
+    val startLon: Double,
+    val endLat: Double,
+    val endLon: Double,
+    val distanceKm: Double,
+    val limits: Map<String, Int>,
+    val overpassExitLat: Double? = null,
+    val overpassExitLon: Double? = null,
+    val overpassDistanceKm: Double? = null
+)
 
-    data class Corridor(
-        val id: String,
-        val name: String,
-        val startLat: Double,
-        val startLon: Double,
-        val endLat: Double,
-        val endLon: Double,
-        val distanceKm: Double,
-        val limits: Map<String, Int>,
-        val isManual: Boolean = false,
-        val overpassExitLat: Double = 0.0,
-        val overpassExitLon: Double = 0.0,
-        val overpassExitDistKm: Double = 0.0,
-        val isOverpassBranch: Boolean = false
-    )
+data class SpotCamera(
+    val id: String,
+    val name: String,
+    val type: String, // "RADAR" veya "RED_LIGHT"
+    val lat: Double,
+    val lon: Double,
+    val speedLimit: Int
+)
 
-    data class SpotCamera(
-        val id: String,
-        val name: String,
-        val type: String, // "RADAR" veya "RED_LIGHT"
-        val lat: Double,
-        val lon: Double,
-        val speedLimit: Int
-    )
+class TrackingService : Service(), TextToSpeech.OnInitListener {
 
     companion object {
-        const val ACTION_START = "com.kau.alert.ACTION_START"
-        const val ACTION_STOP = "com.kau.alert.ACTION_STOP"
-        const val ACTION_TOGGLE_PAUSE = "com.kau.alert.ACTION_TOGGLE_PAUSE"
-        const val ACTION_START_MANUAL = "com.kau.alert.ACTION_START_MANUAL"
-        const val ACTION_SET_VEHICLE = "com.kau.alert.ACTION_SET_VEHICLE"
-        const val ACTION_SET_AUTO_START = "com.kau.alert.ACTION_SET_AUTO_START"
-        const val ACTION_RELOAD_CORRIDORS = "com.kau.alert.ACTION_RELOAD_CORRIDORS"
-        const val ACTION_RELOAD_LPG = "com.kau.alert.ACTION_RELOAD_LPG"
-        const val ACTION_SPEAK = "com.kau.alert.ACTION_SPEAK"
-        const val ACTION_UI_UPDATE = "com.kau.alert.ACTION_UI_UPDATE"
-        const val ACTION_TRIP_FINISHED = "com.kau.alert.ACTION_TRIP_FINISHED"
-        const val ACTION_LOW_FUEL_ALERT = "com.kau.alert.ACTION_LOW_FUEL_ALERT"
-
-        const val PREFS_NAME = "kau_alert_prefs"
-        const val KEY_CUSTOM_CORRIDORS = "custom_corridors"
-        const val KEY_SPOT_CAMERAS = "spot_cameras_v1"
-        const val KEY_BT_AUTO_DEVICE = "bt_auto_device_name"
-        const val KEY_BT_AUTO_ENABLED = "bt_auto_enabled"
-        const val KEY_LIVE_REC_START_LAT = "live_rec_start_lat"
-        const val KEY_LIVE_REC_START_LON = "live_rec_start_lon"
-        const val KEY_LIVE_REC_START_TIME = "live_rec_start_time"
-
-        const val KEY_SAFETY_MARGIN = "safety_margin"
-        const val KEY_VOICE_ENABLED = "voice_enabled"
-        const val KEY_NIGHT_MODE = "night_mode"
-        const val KEY_AUTO_START = "auto_start"
-        const val KEY_VEHICLE_TYPE = "vehicle_type"
-        const val KEY_TRIP_HISTORY = "trip_history"
-        const val KEY_SEARCH_HISTORY = "search_history"
-
-        const val KEY_LPG_TANK_LITERS = "lpg_tank_liters"
-        const val KEY_LPG_REMAINING_LITERS = "lpg_remaining_liters"
-        const val KEY_LPG_WARN_KM = "lpg_warn_km"
-        const val KEY_LPG_LOW_WARNED = "lpg_low_warned"
-        const val LPG_CITY_KM_PER_LITER = 10.0
-        const val LPG_HIGHWAY_KM_PER_LITER = 12.0
-
-        private const val CHANNEL_ID = "kau_alert_tracking_channel"
-        private const val NOTIFICATION_ID = 4201
+        const val ACTION_START = "com.kaupilot.eds.ACTION_START"
+        const val ACTION_STOP = "com.kaupilot.eds.ACTION_STOP"
+        const val ACTION_UPDATE = "com.kaupilot.eds.ACTION_UPDATE"
+        const val CHANNEL_ID = "kaupilot_eds_channel"
+        const val NOTIFICATION_ID = 1001
 
         @Volatile
         var isRunning: Boolean = false
 
         @Volatile
-        var isPaused: Boolean = false
+        var isInActiveCorridor: Boolean = false
 
-        @Volatile
-        var lastLocation: Location? = null
+        val DEFAULT_LIMITS = mapOf(
+            "otomobil" to 82,
+            "kamyonet" to 70,
+            "otobus" to 70,
+            "kamyon" to 60,
+            "motosiklet" to 82
+        )
 
-        @Volatile
-        var currentVehicleType: String = "otomobil"
+        val BUILTIN_KONYA_CORRIDORS = listOf(
+            EdsCorridor("kny_1", "Adana Çevre Yolu (Sedirler -> Ereğli Yolu)", 37.8617, 32.5364, 37.8485, 32.5782, 4.10, DEFAULT_LIMITS),
+            EdsCorridor("kny_2", "Adana Çevre Yolu (Ereğli Yolu -> Sedirler)", 37.8488, 32.5780, 37.8620, 32.5362, 4.10, DEFAULT_LIMITS),
+            EdsCorridor("kny_3", "Antalya Çevre Yolu (Meram -> Dutlukır)", 37.8391, 32.4785, 37.8112, 32.4561, 3.65, DEFAULT_LIMITS),
+            EdsCorridor("kny_4", "Antalya Çevre Yolu (Dutlukır -> Meram)", 37.8115, 32.4564, 37.8394, 32.4788, 3.65, DEFAULT_LIMITS),
+            EdsCorridor("kny_5", "İstanbul Yolu (Otogar -> Bosna Hersek)", 37.9512, 32.5078, 38.0156, 32.5194, 7.25, DEFAULT_LIMITS),
+            EdsCorridor("kny_6", "İstanbul Yolu (Bosna Hersek -> Otogar)", 38.0154, 32.5191, 37.9510, 32.5075, 7.25, DEFAULT_LIMITS),
+            EdsCorridor("kny_7", "Ankara Yolu (Büsan -> Havaalanı Kavşağı)", 37.9255, 32.5482, 37.9788, 32.5671, 6.15, DEFAULT_LIMITS),
+            EdsCorridor("kny_8", "Ankara Yolu (Havaalanı Kavşağı -> Büsan)", 37.9785, 32.5668, 37.9252, 32.5479, 6.15, DEFAULT_LIMITS),
+            EdsCorridor("kny_9", "Yeni İstanbul Cad. (Aydınlıkevler -> Otogar)", 37.9024, 32.4956, 37.9498, 32.5072, 5.40, DEFAULT_LIMITS),
+            EdsCorridor("kny_10", "Yeni İstanbul Cad. (Otogar -> Aydınlıkevler)", 37.9495, 32.5069, 37.9021, 32.4953, 5.40, DEFAULT_LIMITS),
+            EdsCorridor("kny_11", "Fetih Caddesi (Karatay -> Ahmet Özcan)", 37.8742, 32.5168, 37.8529, 32.5094, 2.50, mapOf("otomobil" to 70, "kamyonet" to 60, "otobus" to 60, "kamyon" to 50, "motosiklet" to 70)),
+            EdsCorridor("kny_12", "Fetih Caddesi (Ahmet Özcan -> Karatay)", 37.8531, 32.5097, 37.8745, 32.5171, 2.50, mapOf("otomobil" to 70, "kamyonet" to 60, "otobus" to 60, "kamyon" to 50, "motosiklet" to 70)),
+            EdsCorridor("kny_13", "Karaman Yolu (Çevre Yolu -> Kaşınhanı)", 37.8240, 32.5065, 37.7521, 32.5210, 8.10, DEFAULT_LIMITS),
+            EdsCorridor("kny_14", "Karaman Yolu (Kaşınhanı -> Çevre Yolu)", 37.7524, 32.5213, 37.8243, 32.5068, 8.10, DEFAULT_LIMITS),
+            EdsCorridor("kny_15", "Ereğli Yolu (Çevre Yolu -> Tatlıcak)", 37.8482, 32.5810, 37.8345, 32.6480, 6.10, DEFAULT_LIMITS),
+            EdsCorridor("kny_16", "Ereğli Yolu (Tatlıcak -> Çevre Yolu)", 37.8348, 32.6478, 37.8485, 32.5808, 6.10, DEFAULT_LIMITS),
+            EdsCorridor("kny_17", "Aksaray Yolu (Aslım -> Tömek)", 37.9120, 32.5890, 37.9590, 32.6710, 8.90, mapOf("otomobil" to 110, "kamyonet" to 90, "otobus" to 90, "kamyon" to 85, "motosiklet" to 100)),
+            EdsCorridor("kny_18", "Aksaray Yolu (Tömek -> Aslım)", 37.9588, 32.6708, 37.9118, 32.5888, 8.90, mapOf("otomobil" to 110, "kamyonet" to 90, "otobus" to 90, "kamyon" to 85, "motosiklet" to 100)),
+            EdsCorridor("kny_19", "Beyşehir Çevre Yolu (Sille -> Tıp Fakültesi)", 37.8965, 32.4632, 37.8768, 32.4355, 3.30, DEFAULT_LIMITS),
+            EdsCorridor("kny_20", "Beyşehir Çevre Yolu (Tıp Fakültesi -> Sille)", 37.8770, 32.4358, 37.8968, 32.4635, 3.30, DEFAULT_LIMITS),
+            EdsCorridor("kny_21", "Yeni Meram Caddesi (Yaka -> Konevi)", 37.8542, 32.4412, 37.8685, 32.4789, 3.70, mapOf("otomobil" to 70, "kamyonet" to 60, "otobus" to 60, "kamyon" to 50, "motosiklet" to 70)),
+            EdsCorridor("kny_22", "Yeni Meram Caddesi (Konevi -> Yaka)", 37.8683, 32.4787, 37.8540, 32.4410, 3.70, mapOf("otomobil" to 70, "kamyonet" to 60, "otobus" to 60, "kamyon" to 50, "motosiklet" to 70)),
+            EdsCorridor("kny_23", "Alparslan Türkeş Cad. (Yazır -> Sancak)", 37.9654, 32.4945, 37.9882, 32.5089, 2.85, mapOf("otomobil" to 70, "kamyonet" to 60, "otobus" to 60, "kamyon" to 50, "motosiklet" to 70)),
+            EdsCorridor("kny_24", "Alparslan Türkeş Cad. (Sancak -> Yazır)", 37.9880, 32.5087, 37.9652, 32.4943, 2.85, mapOf("otomobil" to 70, "kamyonet" to 60, "otobus" to 60, "kamyon" to 50, "motosiklet" to 70)),
+            EdsCorridor(
+                "kny_25",
+                "Konya-Ankara Yolu (Ortak Giriş -> Alt/Üst Geçit Ayrımı)",
+                37.9420, 32.5540,
+                37.9910, 32.5730,
+                5.70,
+                DEFAULT_LIMITS,
+                overpassExitLat = 37.9650,
+                overpassExitLon = 32.5645,
+                overpassDistanceKm = 2.65
+            ),
+            EdsCorridor("kny_26", "Vatan Caddesi (Nalçacı -> Millet Bahçesi)", 37.8825, 32.4910, 37.8712, 32.4968, 1.40, mapOf("otomobil" to 50, "kamyonet" to 50, "otobus" to 50, "kamyon" to 40, "motosiklet" to 50))
+        )
 
-        @Volatile
-        var autoStartEnabled: Boolean = true
+        fun getActiveProfileId(context: Context): String {
+            val prefs = context.getSharedPreferences("kaupilot_prefs", Context.MODE_PRIVATE)
+            return prefs.getString("active_profile_id", "default_driver") ?: "default_driver"
+        }
 
-        @Volatile
-        var loadedCorridors: List<Corridor> = emptyList()
+        fun loadAllCorridors(context: Context): List<EdsCorridor> {
+            val result = mutableListOf<EdsCorridor>()
+            val seenIds = mutableSetOf<String>()
 
-        @Volatile
-        var loadedSpotCameras: List<SpotCamera> = emptyList()
+            for (c in BUILTIN_KONYA_CORRIDORS) {
+                result.add(c)
+                seenIds.add(c.id)
+            }
 
-        @Volatile
-        var currentActiveCorridorId: String? = null
+            // Asset koridorları (Konya + 9 komşu il)
+            try {
+                val jsonText = context.assets.open("corridors.json").bufferedReader().use { it.readText() }
+                parseCorridorJsonArray(JSONArray(jsonText), result, seenIds)
+            } catch (_: Exception) {
+            }
 
-        @Volatile
-        var isCurrentDanger: Boolean = false
+            // Aktif profile özel canlı kaydedilen koridorlar
+            try {
+                val prefs = context.getSharedPreferences("kaupilot_prefs", Context.MODE_PRIVATE)
+                val profileId = getActiveProfileId(context)
+                val customJson = prefs.getString("custom_corridors_$profileId", "[]") ?: "[]"
+                parseCorridorJsonArray(JSONArray(customJson), result, seenIds)
+            } catch (_: Exception) {
+            }
 
-        @Volatile
-        var pendingFinishedTripJson: String? = null
+            return result
+        }
 
-        fun getBuiltInCorridors(): List<Corridor> {
-            val limits82 = mapOf(
-                "otomobil" to 82,
-                "kamyonet" to 70,
-                "otobus" to 70,
-                "kamyon" to 60,
-                "motosiklet" to 82
-            )
-            val limits70 = mapOf(
-                "otomobil" to 70,
-                "kamyonet" to 60,
-                "otobus" to 60,
-                "kamyon" to 50,
-                "motosiklet" to 70
-            )
-            val limits110 = mapOf(
-                "otomobil" to 110,
-                "kamyonet" to 90,
-                "otobus" to 90,
-                "kamyon" to 85,
-                "motosiklet" to 100
-            )
-            return listOf(
-                Corridor(
-                    id = "yeni_istanbul_afyon_yonu",
-                    name = "Yeni İstanbul Cad. (Afyon Yönü Ana Hat)",
-                    startLat = 37.962944,
-                    startLon = 32.514722,
-                    endLat = 38.004389,
-                    endLon = 32.520139,
-                    distanceKm = 4.65,
-                    limits = limits82,
-                    overpassExitLat = 37.992667,
-                    overpassExitLon = 32.518528,
-                    overpassExitDistKm = 3.32
-                ),
-                Corridor(
-                    id = "yeni_istanbul_afyon_1_ara_cikis",
-                    name = "Yeni İstanbul Cad. (Afyon 1. Ara Çıkış)",
-                    startLat = 37.962944,
-                    startLon = 32.514722,
-                    endLat = 37.992667,
-                    endLon = 32.518528,
-                    distanceKm = 3.32,
-                    limits = limits82,
-                    isOverpassBranch = true
-                ),
-                Corridor(
-                    id = "yeni_istanbul_afyon_2_ara_giris",
-                    name = "Yeni İstanbul Cad. (Afyon 2. Ara Giriş - Çıkış)",
-                    startLat = 37.996528,
-                    startLon = 32.519389,
-                    endLat = 38.004389,
-                    endLon = 32.520139,
-                    distanceKm = 0.88,
-                    limits = limits82
-                ),
-                Corridor(
-                    id = "yeni_istanbul_adana_yonu",
-                    name = "Yeni İstanbul Cad. (Adana Yönü Ana Hat)",
-                    startLat = 38.004389,
-                    startLon = 32.520139,
-                    endLat = 37.962944,
-                    endLon = 32.514722,
-                    distanceKm = 4.65,
-                    limits = limits82,
-                    overpassExitLat = 37.996583,
-                    overpassExitLon = 32.519028,
-                    overpassExitDistKm = 0.88
-                ),
-                Corridor(
-                    id = "yeni_istanbul_adana_2_ara_cikis",
-                    name = "Yeni İstanbul Cad. (Adana 2. Ara Çıkış)",
-                    startLat = 38.004389,
-                    startLon = 32.520139,
-                    endLat = 37.996583,
-                    endLon = 32.519028,
-                    distanceKm = 0.88,
-                    limits = limits82,
-                    isOverpassBranch = true
-                ),
-                Corridor(
-                    id = "yeni_istanbul_adana_1_ara_giris",
-                    name = "Yeni İstanbul Cad. (Adana 1. Ara Giriş - Çıkış)",
-                    startLat = 37.992639,
-                    startLon = 32.518861,
-                    endLat = 37.962944,
-                    endLon = 32.514722,
-                    distanceKm = 3.32,
-                    limits = limits82
-                ),
-                Corridor(
-                    id = "koridor_2_gidis",
-                    name = "EDS Koridor 2 (Gidiş Yönü)",
-                    startLat = 37.939806,
-                    startLon = 32.511583,
-                    endLat = 37.922500,
-                    endLon = 32.508250,
-                    distanceKm = 1.95,
-                    limits = limits70
-                ),
-                Corridor(
-                    id = "koridor_2_donus",
-                    name = "EDS Koridor 2 (Dönüş Yönü)",
-                    startLat = 37.922500,
-                    startLon = 32.508250,
-                    endLat = 37.939806,
-                    endLon = 32.511583,
-                    distanceKm = 1.95,
-                    limits = limits70
-                ),
-                Corridor(
-                    id = "koridor_3_gidis",
-                    name = "EDS Koridor 3 (Gidiş Yönü)",
-                    startLat = 37.915139,
-                    startLon = 32.505472,
-                    endLat = 37.906056,
-                    endLon = 32.495778,
-                    distanceKm = 1.32,
-                    limits = limits70
-                ),
-                Corridor(
-                    id = "koridor_3_donus",
-                    name = "EDS Koridor 3 (Dönüş Yönü)",
-                    startLat = 37.906056,
-                    startLon = 32.495778,
-                    endLat = 37.915139,
-                    endLon = 32.505472,
-                    distanceKm = 1.32,
-                    limits = limits70
-                ),
-                Corridor(
-                    id = "ilgin_yolu_1_afyon",
-                    name = "Ilgın Yolu 1. Etap (Afyon Yönü)",
-                    startLat = 38.050528,
-                    startLon = 32.516667,
-                    endLat = 38.231389,
-                    endLon = 32.252583,
-                    distanceKm = 31.20,
-                    limits = limits110
-                ),
-                Corridor(
-                    id = "ilgin_yolu_1_konya",
-                    name = "Ilgın Yolu 1. Etap (Konya Yönü)",
-                    startLat = 38.231250,
-                    startLon = 32.252472,
-                    endLat = 38.050528,
-                    endLon = 32.516667,
-                    distanceKm = 31.20,
-                    limits = limits110
-                ),
-                Corridor(
-                    id = "ilgin_yolu_2_afyon",
-                    name = "Ilgın Yolu 2. Etap (Afyon Yönü)",
-                    startLat = 38.243778,
-                    startLon = 32.184028,
-                    endLat = 38.284000,
-                    endLon = 31.955444,
-                    distanceKm = 20.80,
-                    limits = limits110
-                ),
-                Corridor(
-                    id = "ilgin_yolu_2_konya",
-                    name = "Ilgın Yolu 2. Etap (Konya Yönü)",
-                    startLat = 38.283889,
-                    startLon = 31.955500,
-                    endLat = 38.243778,
-                    endLon = 32.184028,
-                    distanceKm = 20.80,
-                    limits = limits110
-                ),
-                Corridor(
-                    id = "konya_sultanhani_aksaray",
-                    name = "Konya - Sultanhanı Yolu (Sultanhanı Yönü)",
-                    startLat = 37.965639,
-                    startLon = 32.657694,
-                    endLat = 38.249611,
-                    endLon = 33.524722,
-                    distanceKm = 83.40,
-                    limits = limits110
-                ),
-                Corridor(
-                    id = "konya_sultanhani_konya",
-                    name = "Konya - Sultanhanı Yolu (Konya Yönü)",
-                    startLat = 38.249833,
-                    startLon = 33.524722,
-                    endLat = 37.965639,
-                    endLon = 32.657694,
-                    distanceKm = 83.40,
-                    limits = limits110
-                ),
-                Corridor(
-                    id = "sultanhani_aksaray_aksaray",
-                    name = "Sultanhanı - Aksaray Yolu (Aksaray Yönü)",
-                    startLat = 38.252194,
-                    startLon = 33.566917,
-                    endLat = 38.341417,
-                    endLon = 33.947083,
-                    distanceKm = 35.10,
-                    limits = limits110
-                ),
-                Corridor(
-                    id = "sultanhani_aksaray_sultanhani",
-                    name = "Sultanhanı - Aksaray Yolu (Sultanhanı Yönü)",
-                    startLat = 38.341500,
-                    startLon = 33.946944,
-                    endLat = 38.252333,
-                    endLon = 33.566917,
-                    distanceKm = 35.10,
-                    limits = limits110
-                ),
-                Corridor(
-                    id = "konya_adana_ana_hat",
-                    name = "Konya - Adana Yolu (Ana Hat)",
-                    startLat = 37.898528,
-                    startLon = 32.536583,
-                    endLat = 37.870472,
-                    endLon = 32.548083,
-                    distanceKm = 3.35,
-                    limits = limits70,
-                    overpassExitLat = 37.893889,
-                    overpassExitLon = 32.538722,
-                    overpassExitDistKm = 0.56
-                ),
-                Corridor(
-                    id = "konya_adana_1_ust_cikis",
-                    name = "Konya - Adana Yolu (1. Üst Geçit Çıkışı)",
-                    startLat = 37.898528,
-                    startLon = 32.536583,
-                    endLat = 37.893889,
-                    endLon = 32.538722,
-                    distanceKm = 0.56,
-                    limits = limits70,
-                    isOverpassBranch = true
-                ),
-                Corridor(
-                    id = "konya_adana_1_ust_giris",
-                    name = "Konya - Adana Yolu (1. Üst Geçit Giriş - Çıkış)",
-                    startLat = 37.890000,
-                    startLon = 32.540583,
-                    endLat = 37.870472,
-                    endLon = 32.548083,
-                    distanceKm = 2.32,
-                    limits = limits70
-                ),
-                Corridor(
-                    id = "adana_konya_ana_hat",
-                    name = "Adana - Konya Yolu (Ana Hat)",
-                    startLat = 37.870472,
-                    startLon = 32.548083,
-                    endLat = 37.898528,
-                    endLon = 32.536583,
-                    distanceKm = 3.35,
-                    limits = limits70,
-                    overpassExitLat = 37.890000,
-                    overpassExitLon = 32.540583,
-                    overpassExitDistKm = 2.32
-                ),
-                Corridor(
-                    id = "adana_konya_1_ust_cikis",
-                    name = "Adana - Konya Yolu (1. Üst Geçit Çıkışı)",
-                    startLat = 37.870472,
-                    startLon = 32.548083,
-                    endLat = 37.890000,
-                    endLon = 32.540583,
-                    distanceKm = 2.32,
-                    limits = limits70,
-                    isOverpassBranch = true
-                ),
-                Corridor(
-                    id = "adana_konya_1_ust_giris",
-                    name = "Adana - Konya Yolu (1. Üst Geçit Giriş - Çıkış)",
-                    startLat = 37.893889,
-                    startLon = 32.538722,
-                    endLat = 37.898528,
-                    endLon = 32.536583,
-                    distanceKm = 0.56,
-                    limits = limits70
-                ),
-                Corridor(
-                    id = "aliya_begovic_organize",
-                    name = "Aliya İzzetbegoviç Cad. (Organize Yönü)",
-                    startLat = 38.023639,
-                    startLon = 32.525306,
-                    endLat = 37.999639,
-                    endLon = 32.576917,
-                    distanceKm = 5.35,
-                    limits = limits82
-                ),
-                Corridor(
-                    id = "aliya_begovic_merkez",
-                    name = "Aliya İzzetbegoviç Cad. (Merkez Yönü)",
-                    startLat = 37.999639,
-                    startLon = 32.576917,
-                    endLat = 38.023639,
-                    endLon = 32.525306,
-                    distanceKm = 5.35,
-                    limits = limits82
-                )
-            )
+        private fun parseCorridorJsonArray(arr: JSONArray, out: MutableList<EdsCorridor>, seenIds: MutableSet<String>) {
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val id = obj.optString("id", "cor_$i")
+                if (seenIds.contains(id)) continue
+                val name = obj.optString("name", "EDS Koridoru")
+                val sLat = obj.optDouble("startLat", Double.NaN)
+                val sLon = obj.optDouble("startLon", Double.NaN)
+                val eLat = obj.optDouble("endLat", Double.NaN)
+                val eLon = obj.optDouble("endLon", Double.NaN)
+                val distKm = obj.optDouble("distanceKm", 0.0)
+                if (sLat.isNaN() || sLon.isNaN() || eLat.isNaN() || eLon.isNaN() || distKm <= 0.05) continue
+
+                val limitsObj = obj.optJSONObject("limits")
+                val limits = mutableMapOf<String, Int>()
+                if (limitsObj != null) {
+                    for (k in limitsObj.keys()) {
+                        limits[k] = limitsObj.optInt(k, 82)
+                    }
+                }
+                if (limits.isEmpty()) limits.putAll(DEFAULT_LIMITS)
+
+                val opLat = if (obj.has("overpassExitLat")) obj.optDouble("overpassExitLat") else null
+                val opLon = if (obj.has("overpassExitLon")) obj.optDouble("overpassExitLon") else null
+                val opDist = if (obj.has("overpassDistanceKm")) obj.optDouble("overpassDistanceKm") else null
+
+                out.add(EdsCorridor(id, name, sLat, sLon, eLat, eLon, distKm, limits, opLat, opLon, opDist))
+                seenIds.add(id)
+            }
+        }
+
+        fun loadAllSpotCameras(context: Context): List<SpotCamera> {
+            val result = mutableListOf<SpotCamera>()
+            val seenIds = mutableSetOf<String>()
+
+            try {
+                val jsonText = context.assets.open("spot_cameras_tr.json").bufferedReader().use { it.readText() }
+                parseCameraJsonArray(JSONArray(jsonText), result, seenIds)
+            } catch (_: Exception) {
+            }
+
+            try {
+                val prefs = context.getSharedPreferences("kaupilot_prefs", Context.MODE_PRIVATE)
+                val profileId = getActiveProfileId(context)
+                val customJson = prefs.getString("custom_cameras_$profileId", "[]") ?: "[]"
+                parseCameraJsonArray(JSONArray(customJson), result, seenIds)
+            } catch (_: Exception) {
+            }
+
+            return result
+        }
+
+        private fun parseCameraJsonArray(arr: JSONArray, out: MutableList<SpotCamera>, seenIds: MutableSet<String>) {
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val id = obj.optString("id", "cam_$i")
+                if (seenIds.contains(id)) continue
+                val name = obj.optString("name", "Sabit Kamera")
+                val type = obj.optString("type", "RADAR")
+                val lat = obj.optDouble("lat", Double.NaN)
+                val lon = obj.optDouble("lon", Double.NaN)
+                val limit = obj.optInt("speedLimit", 70)
+                if (lat.isNaN() || lon.isNaN()) continue
+                out.add(SpotCamera(id, name, type, lat, lon, limit))
+                seenIds.add(id)
+            }
+        }
+
+        fun haversineMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Float {
+            val r = 6371000.0
+            val p1 = Math.toRadians(lat1)
+            val p2 = Math.toRadians(lat2)
+            val dp = Math.toRadians(lat2 - lat1)
+            val dl = Math.toRadians(lon2 - lon1)
+            val a = sin(dp / 2) * sin(dp / 2) + cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2)
+            return (2 * r * atan2(sqrt(a), sqrt(1 - a))).toFloat()
+        }
+
+        fun bearingDegrees(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Float {
+            val p1 = Math.toRadians(lat1)
+            val p2 = Math.toRadians(lat2)
+            val dl = Math.toRadians(lon2 - lon1)
+            val y = sin(dl) * cos(p2)
+            val x = cos(p1) * sin(p2) - sin(p1) * cos(p2) * cos(dl)
+            val deg = Math.toDegrees(atan2(y, x))
+            return ((deg + 360.0) % 360.0).toFloat()
+        }
+
+        fun angularDiffDegrees(a: Float, b: Float): Float {
+            val diff = abs(a - b) % 360f
+            return if (diff > 180f) 360f - diff else diff
         }
     }
 
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
-    private lateinit var locationCallback: LocationCallback
+    private lateinit var fusedClient: FusedLocationProviderClient
+    private var locationCallback: LocationCallback? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
-    private var pendingSpeechText: String? = null
 
-    private val corridors = mutableListOf<Corridor>()
-    private val spotCameras = mutableListOf<SpotCamera>()
-    private var activeCorridor: Corridor? = null
-    private var entryTimeMillis: Long = 0L
-    private var lastTrackLocation: Location? = null
-    private var manualTraveledKm: Double = 0.0
+    private var corridors: List<EdsCorridor> = emptyList()
+    private var spotCameras: List<SpotCamera> = emptyList()
 
-    // 500m ön uyarı ve sabit kamera uyarı hafızası
-    private val preWarnedCorridorTimestamps = mutableMapOf<String, Long>()
-    private val warnedSpotCameraTimestamps = mutableMapOf<String, Long>()
+    private var activeCorridor: EdsCorridor? = null
+    private var corridorEntryMillis: Long = 0L
+    private var speedSumKmh: Double = 0.0
+    private var speedSampleCount: Int = 0
+    private var lastOverspeedVoiceMillis: Long = 0L
+    private var lastCorridorEndMillis: Long = 0L
 
-    // Alt geçit / üst geçit 150 metre doğrulama durumu
-    private var pendingOverpassCrossMillis: Long = 0L
-    private var pendingOverpassElapsedSec: Double = 0.0
-    private var overpassBypassedForCurrentRun: Boolean = false
+    // Alt geçit / üst geçit ayrımı için takip değişkenleri
+    private var minOverpassDistMeters: Float = Float.MAX_VALUE
+    private var enteredOverpassZoneMillis: Long = 0L
 
-    private var lastWarningMillis: Long = 0L
-    private var wasOverSpeed: Boolean = false
-    private var recentlyFinishedId: String? = null
-    private var recentlyFinishedMillis: Long = 0L
+    // Kamera uyarı tekrar koruması ve yaklaşma takibi
+    private val alertedCamerasMillis = mutableMapOf<String, Long>()
+    private val lastCameraDistanceMap = mutableMapOf<String, Float>()
 
-    private var trackingStartMillis: Long = 0L
-    private var movingMillis: Long = 0L
-    private var stoppedMillis: Long = 0L
-    private var lastTimerTickMillis: Long = 0L
-    private var lastTripLocation: Location? = null
-
-    private var maxSpeedKmh: Int = 0
-    private var totalDistanceKm: Double = 0.0
-    private var cityDistanceKm: Double = 0.0
-    private var highwayDistanceKm: Double = 0.0
-    private var violationCount: Int = 0
-
-    private val tripBreadcrumbs = mutableListOf<Pair<Double, Double>>()
-    private var lastBreadcrumbLocation: Location? = null
-
-    private var lpgRemainingLiters: Double = 26.0
-    private var lpgWarnKm: Int = 40
-    private var lpgLowWarned: Boolean = false
-    private var lpgUnsavedKmAccumulator: Double = 0.0
-
-    private var nearestCorridorName: String = "Yeni İstanbul Cad."
-    private var nearestCorridorDistKm: Double = 0.0
-    private var currentOfficialLimit: Int = 82
-    private var currentTargetSpeed: Int = 78
-
-    private val timerHandler = Handler(Looper.getMainLooper())
-
-    private var lastStatus = "BEKLEMEDE"
-    private var lastCorridorName = "Aktif EDS Koridoru Yok"
-    private var lastLimitInfo = "Kayıtlı yönler hazır"
-    private var lastRemDistText = "Kalan: -- km"
-    private var lastRemTimeText = "Güvenli Süre: --:--"
-    private var lastCurrentSpeed = 0
-    private var lastDisplayAvgSpeed = 0
-    private var lastOverallAvgSpeed = 0
-    private var lastIsDanger = false
-
-    // Oto teyp Bluetooth bağlantı dinleyicisi
-    private val btReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            if (!prefs.getBoolean(KEY_BT_AUTO_ENABLED, false)) return
-            val targetName = prefs.getString(KEY_BT_AUTO_DEVICE, "") ?: ""
-            if (targetName.isBlank()) return
-
-            @Suppress("DEPRECATION")
-            val device: BluetoothDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                intent?.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
-            } else {
-                intent?.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
-            }
-            val devName = try {
-                device?.name ?: ""
-            } catch (_: SecurityException) {
-                ""
-            }
-            if (!devName.equals(targetName, ignoreCase = true)) return
-
-            when (intent?.action) {
-                BluetoothDevice.ACTION_ACL_CONNECTED -> {
-                    if (!isRunning) {
-                        speak("Oto teyp bağlantısı algılandı, sürüş takibi otomatik başlatılıyor.")
-                        startForegroundTracking()
-                    }
-                }
-                BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
-                    if (isRunning) {
-                        stopTracking()
-                    }
-                }
-            }
-        }
-    }
-
-    private val timerRunnable = object : Runnable {
-        override fun run() {
-            if (!isRunning) return
-            val now = System.currentTimeMillis()
-            val delta = (now - lastTimerTickMillis).coerceAtLeast(0L)
-            lastTimerTickMillis = now
-
-            if (!isPaused) {
-                val speedKmh = lastLocation?.let { if (it.hasSpeed()) it.speed * 3.6f else 0f } ?: 0f
-                if (speedKmh >= 3.0f) {
-                    movingMillis += delta
-                } else {
-                    stoppedMillis += delta
-                }
-            }
-
-            sendCurrentStateBroadcast()
-            timerHandler.postDelayed(this, 1000L)
-        }
-    }
+    // Son geçerli konum (hız/yön hesabı için)
+    private var prevValidLocation: Location? = null
 
     override fun onCreate() {
         super.onCreate()
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        initTtsEngine(tryGoogleFirst = true)
         createNotificationChannel()
-        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        autoStartEnabled = prefs.getBoolean(KEY_AUTO_START, true)
-        currentVehicleType = prefs.getString(KEY_VEHICLE_TYPE, "otomobil") ?: "otomobil"
-        loadLpgState()
-        loadAllCorridors()
+        fusedClient = LocationServices.getFusedLocationProviderClient(this)
+        tts = TextToSpeech(this, this)
+        reloadDatabases()
+    }
 
-        try {
-            val btFilter = IntentFilter().apply {
-                addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
-                addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                registerReceiver(btReceiver, btFilter, Context.RECEIVER_EXPORTED)
-            } else {
-                registerReceiver(btReceiver, btFilter)
-            }
-        } catch (_: Exception) {
-        }
+    private fun reloadDatabases() {
+        corridors = loadAllCorridors(this)
+        spotCameras = loadAllSpotCameras(this)
+    }
 
-        locationCallback = object : LocationCallback() {
-            override fun onLocationResult(result: LocationResult) {
-                val loc = result.lastLocation ?: return
-                lastLocation = loc
-                try {
-                    processLocation(loc)
-                } catch (_: Exception) {
-                }
-            }
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            val res = tts?.setLanguage(Locale("tr", "TR"))
+            ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+            tts?.setSpeechRate(1.06f)
         }
     }
 
-    private fun loadLpgState() {
-        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        lpgRemainingLiters = prefs.getFloat(KEY_LPG_REMAINING_LITERS, 26.0f).toDouble().coerceAtLeast(0.0)
-        lpgWarnKm = prefs.getInt(KEY_LPG_WARN_KM, 40).coerceIn(10, 150)
-        lpgLowWarned = prefs.getBoolean(KEY_LPG_LOW_WARNED, false)
-    }
-
-    private fun saveLpgState() {
-        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-            .putFloat(KEY_LPG_REMAINING_LITERS, lpgRemainingLiters.toFloat())
-            .putBoolean(KEY_LPG_LOW_WARNED, lpgLowWarned)
-            .apply()
-    }
-
-    private fun initTtsEngine(tryGoogleFirst: Boolean) {
-        val listener = TextToSpeech.OnInitListener { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                configureTtsAudioAndLanguage()
-            } else if (tryGoogleFirst) {
-                initTtsEngine(tryGoogleFirst = false)
-            }
-        }
-        tts = if (tryGoogleFirst) {
-            TextToSpeech(this, listener, "com.google.android.tts")
-        } else {
-            TextToSpeech(this, listener)
-        }
-    }
-
-    private fun configureTtsAudioAndLanguage() {
-        tts?.setAudioAttributes(
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
-        )
-        var res = tts?.setLanguage(Locale("tr", "TR"))
-        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-            res = tts?.setLanguage(Locale.getDefault())
-        }
-        ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
-        if (ttsReady) {
-            val queued = pendingSpeechText
-            pendingSpeechText = null
-            if (!queued.isNullOrBlank()) {
-                speak(queued)
-            }
-        }
-    }
-
-    private fun isVoiceEnabled(): Boolean {
-        return getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_VOICE_ENABLED, true)
-    }
-
-    private fun getSafetyMargin(): Int {
-        return getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_SAFETY_MARGIN, 4)
-            .coerceIn(0, 15)
-    }
-
-    private fun speak(text: String) {
-        if (!isVoiceEnabled()) return
-        if (!ttsReady || tts == null) {
-            pendingSpeechText = text
-            return
-        }
-        val params = Bundle().apply {
-            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
-        }
-        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, "kau_tts_${System.currentTimeMillis()}")
+    private fun speakShort(text: String) {
+        val prefs = getSharedPreferences("kaupilot_prefs", Context.MODE_PRIVATE)
+        val profileId = getActiveProfileId(this)
+        val voiceEnabled = prefs.getBoolean("voice_enabled_$profileId", prefs.getBoolean("voice_enabled", true))
+        if (!voiceEnabled || !ttsReady) return
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "kaupilot_eds_tts")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START -> startForegroundTracking()
-            ACTION_STOP -> stopTracking()
-            ACTION_TOGGLE_PAUSE -> togglePauseState()
-            ACTION_SET_VEHICLE -> {
-                currentVehicleType = intent.getStringExtra("vehicleType") ?: "otomobil"
-                getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .edit().putString(KEY_VEHICLE_TYPE, currentVehicleType).apply()
-                sendCurrentStateBroadcast()
+            ACTION_STOP -> {
+                stopTrackingCleanly()
+                return START_NOT_STICKY
             }
-            ACTION_SET_AUTO_START -> {
-                autoStartEnabled = intent.getBooleanExtra("autoStart", true)
-                getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .edit().putBoolean(KEY_AUTO_START, autoStartEnabled).apply()
-                sendCurrentStateBroadcast()
-            }
-            ACTION_RELOAD_CORRIDORS -> {
-                loadAllCorridors()
-                sendCurrentStateBroadcast()
-            }
-            ACTION_RELOAD_LPG -> {
-                loadLpgState()
-                sendCurrentStateBroadcast()
-            }
-            ACTION_SPEAK -> {
-                val msg = intent.getStringExtra("text")
-                if (!msg.isNullOrBlank()) speak(msg)
-            }
-            ACTION_START_MANUAL -> {
-                val distKm = intent.getDoubleExtra("distanceKm", 0.0)
-                val limitKmh = intent.getIntExtra("limitKmh", 82)
-                if (distKm > 0.05 && limitKmh > 10) {
-                    if (!isRunning) {
-                        startForegroundTracking()
-                    }
-                    isPaused = false
-                    val manual = Corridor(
-                        id = "manual_${System.currentTimeMillis()}",
-                        name = "Manuel Koridor (${String.format(Locale.US, "%.1f", distKm)} km)",
-                        startLat = 0.0,
-                        startLon = 0.0,
-                        endLat = 0.0,
-                        endLon = 0.0,
-                        distanceKm = distKm,
-                        limits = mapOf(currentVehicleType to limitKmh),
-                        isManual = true
-                    )
-                    enterCorridor(manual)
+            else -> {
+                reloadDatabases()
+                if (!isRunning) {
+                    isRunning = true
+                    startForeground(NOTIFICATION_ID, buildNotification("KAUpilot EDS Takibi Aktif"))
+                    startLocationUpdates()
                 }
             }
         }
         return START_STICKY
     }
 
-    private fun togglePauseState() {
-        if (!isRunning) return
-        isPaused = !isPaused
-        lastTripLocation = null
-        lastTrackLocation = lastLocation
-        if (isPaused) {
-            saveLpgState()
-            speak("Sürüş molası verildi.")
-            updateNotification("Mola Verildi | Mesafe: ${String.format(Locale.US, "%.1f", totalDistanceKm)} km")
-        } else {
-            speak("Mola sonlandırıldı, sürüş takibi devam ediyor.")
-        }
-        sendCurrentStateBroadcast()
-    }
-
-    private fun startForegroundTracking() {
-        if (isRunning) return
-        val notification = buildNotification("EDS koridorları taranıyor...")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
-        isRunning = true
-        isPaused = false
-        val now = System.currentTimeMillis()
-        trackingStartMillis = now
-        lastTimerTickMillis = now
-        movingMillis = 0L
-        stoppedMillis = 0L
-        lastTripLocation = lastLocation
-
-        maxSpeedKmh = 0
-        totalDistanceKm = 0.0
-        cityDistanceKm = 0.0
-        highwayDistanceKm = 0.0
-        violationCount = 0
-        lpgUnsavedKmAccumulator = 0.0
-        loadLpgState()
-
-        tripBreadcrumbs.clear()
-        lastBreadcrumbLocation = null
-        lastLocation?.let { loc ->
-            tripBreadcrumbs.add(loc.latitude to loc.longitude)
-            lastBreadcrumbLocation = loc
-        }
-
-        timerHandler.removeCallbacks(timerRunnable)
-        timerHandler.postDelayed(timerRunnable, 1000L)
-
-        requestLocationUpdates()
-        speak("K A U pilot sürüş takibi başlatıldı.")
-        updateStateAndBroadcast(
-            status = "AKTİF",
-            corridorName = "Koridor dışı",
-            limitInfo = "Kayıtlı ${corridors.size} yön izleniyor",
-            remainingDistText = "Kalan: -- km",
-            remainingTimeText = "Güvenli Süre: --:--",
-            currentSpeed = 0,
-            displayAvgSpeed = 0,
-            overallAvgSpeed = 0,
-            isDanger = false
-        )
-    }
-
-    private fun stopTracking() {
-        saveLpgState()
-
-        if (totalDistanceKm >= 0.30) {
-            val now = System.currentTimeMillis()
-            val totalMs = if (trackingStartMillis > 0L) (now - trackingStartMillis).coerceAtLeast(0L) else 0L
-            val avgSpeed = if (movingMillis > 3000L && totalDistanceKm > 0.02) {
-                (totalDistanceKm / (movingMillis / 3_600_000.0)).toInt()
-            } else {
-                lastOverallAvgSpeed
-            }
-            val ptsArr = JSONArray()
-            for (pt in tripBreadcrumbs) {
-                ptsArr.put(JSONArray().apply {
-                    put(pt.first)
-                    put(pt.second)
-                })
-            }
-            val tripObj = JSONObject().apply {
-                put("id", "trip_$now")
-                put("timestamp", now)
-                put("distanceKm", String.format(Locale.US, "%.2f", totalDistanceKm).toDouble())
-                put("cityKm", String.format(Locale.US, "%.2f", cityDistanceKm).toDouble())
-                put("highwayKm", String.format(Locale.US, "%.2f", highwayDistanceKm).toDouble())
-                put("durationMs", totalMs)
-                put("movingMs", movingMillis)
-                put("stoppedMs", stoppedMillis)
-                put("avgSpeed", avgSpeed)
-                put("maxSpeed", maxSpeedKmh)
-                put("violations", violationCount)
-                put("points", ptsArr)
-            }
-            pendingFinishedTripJson = tripObj.toString()
-            sendBroadcast(Intent(ACTION_TRIP_FINISHED).apply { setPackage(packageName) })
-        }
-
+    private fun stopTrackingCleanly() {
         isRunning = false
-        isPaused = false
+        isInActiveCorridor = false
         activeCorridor = null
-        currentActiveCorridorId = null
-        isCurrentDanger = false
-        pendingOverpassCrossMillis = 0L
-        overpassBypassedForCurrentRun = false
-        timerHandler.removeCallbacks(timerRunnable)
-        fusedLocationClient.removeLocationUpdates(locationCallback)
-        speak("Sürüş takibi durduruldu.")
-        updateStateAndBroadcast(
-            status = "BEKLEMEDE",
-            corridorName = "Koridor dışı",
-            limitInfo = "Kayıtlı ${corridors.size} yön hazır",
-            remainingDistText = "Kalan: -- km",
-            remainingTimeText = "Güvenli Süre: --:--",
-            currentSpeed = 0,
-            displayAvgSpeed = 0,
-            overallAvgSpeed = 0,
-            isDanger = false
-        )
-        stopForeground(STOP_FOREGROUND_REMOVE)
+        minOverpassDistMeters = Float.MAX_VALUE
+        enteredOverpassZoneMillis = 0L
+        try {
+            locationCallback?.let { fusedClient.removeLocationUpdates(it) }
+        } catch (_: Exception) {
+        }
+        try {
+            tts?.stop()
+        } catch (_: Exception) {
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
         stopSelf()
     }
 
-    private fun requestLocationUpdates() {
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
+    private fun startLocationUpdates() {
+        val req = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L)
+            .setMinUpdateIntervalMillis(800L)
+            .setMinUpdateDistanceMeters(2f)
+            .build()
+
+        locationCallback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                val loc = result.lastLocation ?: return
+                processLocation(loc)
+            }
+        }
+
+        try {
+            fusedClient.requestLocationUpdates(req, locationCallback!!, Looper.getMainLooper())
+        } catch (_: SecurityException) {
+            stopTrackingCleanly()
+        }
+    }
+
+    private fun getEffectiveSpeedLimit(corridor: EdsCorridor): Int {
+        val prefs = getSharedPreferences("kaupilot_prefs", Context.MODE_PRIVATE)
+        val profileId = getActiveProfileId(this)
+        val vehicleType = prefs.getString("vehicle_type_$profileId", prefs.getString("vehicle_type", "otomobil")) ?: "otomobil"
+        val tolerancePct = prefs.getInt("tolerance_pct_$profileId", prefs.getInt("tolerance_pct", 10))
+        val baseLimit = corridor.limits[vehicleType] ?: corridor.limits["otomobil"] ?: 82
+        return (baseLimit * (1.0 + tolerancePct / 100.0)).toInt()
+    }
+
+    private fun resolveVehicleBearing(loc: Location): Float? {
+        if (loc.hasBearing() && loc.speed >= 2.2f) {
+            return loc.bearing
+        }
+        val prev = prevValidLocation ?: return null
+        val moved = prev.distanceTo(loc)
+        return if (moved >= 5f) {
+            bearingDegrees(prev.latitude, prev.longitude, loc.latitude, loc.longitude)
+        } else {
+            null
+        }
+    }
+
+    private fun processLocation(loc: Location) {
+        // Tünel / alt geçit içindeki düşük doğruluklu GPS sıçramalarını filtrele
+        if (loc.hasAccuracy() && loc.accuracy > 38f) {
             return
         }
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L)
-            .setMinUpdateIntervalMillis(1000L)
-            .build()
-        fusedLocationClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
-    }
 
-    private fun loadAllCorridors() {
-        corridors.clear()
-        val seenIds = mutableSetOf<String>()
-        fun addUnique(list: List<Corridor>) {
-            for (c in list) {
-                if (seenIds.add(c.id)) {
-                    corridors.add(c)
-                }
-            }
-        }
-        try {
-            val jsonStr = assets.open("corridors.json").bufferedReader().use { it.readText() }
-            addUnique(parseCorridorJson(jsonStr))
-        } catch (_: Exception) {
-        }
-        addUnique(getBuiltInCorridors())
-        try {
-            val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val customStr = prefs.getString(KEY_CUSTOM_CORRIDORS, "[]") ?: "[]"
-            addUnique(parseCorridorJson(customStr))
-        } catch (_: Exception) {
-        }
-        loadedCorridors = corridors.toList()
-        nearestCorridorName = corridors.firstOrNull()?.name ?: "Yeni İstanbul Cad."
+        val currentSpeedKmh = if (loc.hasSpeed()) loc.speed * 3.6 else 0.0
+        val vehicleBearing = resolveVehicleBearing(loc)
+        val now = System.currentTimeMillis()
 
-        spotCameras.clear()
-        val seenCamIds = mutableSetOf<String>()
-        fun addUniqueCameras(camJsonStr: String) {
-            try {
-                val camArr = JSONArray(camJsonStr)
-                for (i in 0 until camArr.length()) {
-                    val o = camArr.getJSONObject(i)
-                    val camId = o.getString("id")
-                    if (seenCamIds.add(camId)) {
-                        spotCameras.add(
-                            SpotCamera(
-                                id = camId,
-                                name = o.getString("name"),
-                                type = o.optString("type", "RADAR"),
-                                lat = o.getDouble("lat"),
-                                lon = o.getDouble("lon"),
-                                speedLimit = o.optInt("speedLimit", 70)
-                            )
-                        )
+        // 1) Sabit Radar ve Kırmızı Işık Kamerası Kontrolü (Sadece gidiş yönünde ve yaklaşırken)
+        checkSpotCameras(loc, vehicleBearing, currentSpeedKmh, now)
+
+        // 2) Aktif EDS Koridoru Takibi
+        val current = activeCorridor
+        if (current == null) {
+            isInActiveCorridor = false
+            // Yeni biten koridorun hemen tekrar tetiklenmesini önle
+            if (now - lastCorridorEndMillis > 12_000L) {
+                for (c in corridors) {
+                    val distToStart = haversineMeters(loc.latitude, loc.longitude, c.startLat, c.startLon)
+                    if (distToStart <= 42f) {
+                        val corridorBearing = bearingDegrees(c.startLat, c.startLon, c.endLat, c.endLon)
+                        val bearingOk = vehicleBearing == null || angularDiffDegrees(vehicleBearing, corridorBearing) <= 50f
+                        if (bearingOk) {
+                            enterCorridor(c, currentSpeedKmh, now)
+                            break
+                        }
                     }
                 }
-            } catch (_: Exception) {
             }
-        }
+        } else {
+            isInActiveCorridor = true
+            speedSumKmh += currentSpeedKmh
+            speedSampleCount += 1
 
-        // 1. Önce Türkiye geneli sabit radar/EDS kameralarını (assets/spot_cameras_tr.json) yükle
-        try {
-            val builtInCamStr = assets.open("spot_cameras_tr.json").bufferedReader().use { it.readText() }
-            addUniqueCameras(builtInCamStr)
-        } catch (_: Exception) {
-        }
+            val elapsedSec = max(1.0, (now - corridorEntryMillis) / 1000.0)
+            val avgSpeedKmh = if (speedSampleCount > 0) speedSumKmh / speedSampleCount else currentSpeedKmh
+            val effectiveLimit = getEffectiveSpeedLimit(current)
 
-        // 2. Ardından kullanıcının kendi eklediği kameraları birleştir
-        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        addUniqueCameras(prefs.getString(KEY_SPOT_CAMERAS, "[]") ?: "[]")
-
-        loadedSpotCameras = spotCameras.toList()
-    }
-
-    private fun parseCorridorJson(jsonStr: String): List<Corridor> {
-        val result = mutableListOf<Corridor>()
-        val array = JSONArray(jsonStr)
-        for (i in 0 until array.length()) {
-            val obj = array.getJSONObject(i)
-            val limitsObj = obj.optJSONObject("limits") ?: JSONObject()
-            val limitsMap = mutableMapOf<String, Int>()
-            limitsObj.keys().forEach { key ->
-                limitsMap[key] = limitsObj.getInt(key)
+            // Ortalama hız uyarısı (az ve öz, 22 sn aralıkla)
+            if (avgSpeedKmh > effectiveLimit && now - lastOverspeedVoiceMillis > 22_000L) {
+                lastOverspeedVoiceMillis = now
+                speakShort("Ortalama hız yüksek, yavaşlayın.")
             }
-            result.add(
-                Corridor(
-                    id = obj.getString("id"),
-                    name = obj.getString("name"),
-                    startLat = obj.getDouble("startLat"),
-                    startLon = obj.getDouble("startLon"),
-                    endLat = obj.getDouble("endLat"),
-                    endLon = obj.getDouble("endLon"),
-                    distanceKm = obj.getDouble("distanceKm"),
-                    limits = limitsMap,
-                    overpassExitLat = obj.optDouble("overpassExitLat", 0.0),
-                    overpassExitLon = obj.optDouble("overpassExitLon", 0.0),
-                    overpassExitDistKm = obj.optDouble("overpassExitDistKm", 0.0),
-                    isOverpassBranch = obj.optBoolean("isOverpassBranch", false)
+
+            // Alt geçit / Üst geçit ayrımı kontrolü
+            val opLat = current.overpassExitLat
+            val opLon = current.overpassExitLon
+            val opDistKm = current.overpassDistanceKm
+            if (opLat != null && opLon != null && opDistKm != null) {
+                val distToOverpass = haversineMeters(loc.latitude, loc.longitude, opLat, opLon)
+                if (distToOverpass < minOverpassDistMeters) {
+                    minOverpassDistMeters = distToOverpass
+                }
+                if (distToOverpass <= 45f && enteredOverpassZoneMillis == 0L) {
+                    enteredOverpassZoneMillis = now
+                }
+
+                // Sadece araç gerçekten üst geçit çıkışına sapıp ana hattan ayrıldıysa koridoru bitir.
+                // Alt geçitten düz devam eden araç ana bitiş noktasına (endLat/endLon) doğru ilerler.
+                if (enteredOverpassZoneMillis > 0L && distToOverpass >= 145f) {
+                    val mainLineBearing = bearingDegrees(opLat, opLon, current.endLat, current.endLon)
+                    val bearingFromOverpass = bearingDegrees(opLat, opLon, loc.latitude, loc.longitude)
+                    val divergingFromMainLine = angularDiffDegrees(mainLineBearing, bearingFromOverpass) >= 42f
+                    val headingAwayFromMain = vehicleBearing != null &&
+                        angularDiffDegrees(vehicleBearing, mainLineBearing) >= 42f
+
+                    if (divergingFromMainLine && headingAwayFromMain) {
+                        finishCorridor(current, opDistKm, avgSpeedKmh, effectiveLimit, "Üst Geçit Çıkışı", now)
+                        prevValidLocation = loc
+                        return
+                    } else {
+                        // Alt geçitten düz devam edildi -> üst geçit tetiklemesini sıfırla, ana koridorda kal!
+                        enteredOverpassZoneMillis = 0L
+                        minOverpassDistMeters = Float.MAX_VALUE
+                    }
+                }
+            }
+
+            // Ana koridor bitiş kontrolü
+            val distToEnd = haversineMeters(loc.latitude, loc.longitude, current.endLat, current.endLon)
+            if (distToEnd <= 45f && elapsedSec >= 8.0) {
+                finishCorridor(current, current.distanceKm, avgSpeedKmh, effectiveLimit, "EDS Çıkışı", now)
+            } else {
+                val remKm = max(0.0, current.distanceKm - ((avgSpeedKmh * elapsedSec) / 3600.0))
+                broadcastUpdate(
+                    corridorName = current.name,
+                    inCorridor = true,
+                    currentSpeed = currentSpeedKmh,
+                    avgSpeed = avgSpeedKmh,
+                    effectiveLimit = effectiveLimit,
+                    remainingKm = remKm
                 )
+            }
+        }
+
+        if (activeCorridor == null) {
+            broadcastUpdate(
+                corridorName = "Aktif EDS Yok",
+                inCorridor = false,
+                currentSpeed = currentSpeedKmh,
+                avgSpeed = 0.0,
+                effectiveLimit = 82,
+                remainingKm = 0.0
             )
         }
-        return result
+
+        prevValidLocation = loc
     }
 
-    private fun enterCorridor(corridor: Corridor) {
-        activeCorridor = corridor
-        currentActiveCorridorId = corridor.id
-        entryTimeMillis = System.currentTimeMillis()
-        lastTrackLocation = lastLocation
-        manualTraveledKm = 0.0
-        lastWarningMillis = 0L
-        wasOverSpeed = false
-        pendingOverpassCrossMillis = 0L
-        pendingOverpassElapsedSec = 0.0
-        overpassBypassedForCurrentRun = false
+    private fun checkSpotCameras(loc: Location, vehicleBearing: Float?, currentSpeedKmh: Double, now: Long) {
+        if (currentSpeedKmh < 12.0) return
 
-        val officialLimit = corridor.limits[currentVehicleType] ?: corridor.limits["otomobil"] ?: 82
-        val safeLimit = (officialLimit - getSafetyMargin()).coerceAtLeast(20)
-        currentOfficialLimit = officialLimit
-        currentTargetSpeed = safeLimit
-        val safeRequiredSec = (corridor.distanceKm / safeLimit) * 3600.0
-
-        val distSpeech = String.format(Locale.US, "%.1f", corridor.distanceKm).replace(".", " nokta ")
-        val min = (safeRequiredSec.toInt()) / 60
-        val sec = (safeRequiredSec.toInt()) % 60
-        speak("EDS hız koridoruna girdin gardaşım. ${corridor.name}, mesafe $distSpeech kilometre, güvenli geçiş süresi $min dakika $sec saniye.")
-    }
-
-    private fun finishCorridorWithCustomDistance(
-        corridor: Corridor,
-        effectiveDistanceKm: Double,
-        elapsedSec: Double,
-        customLabel: String? = null
-    ) {
-        val officialLimit = corridor.limits[currentVehicleType] ?: corridor.limits["otomobil"] ?: 82
-        val officialMinSec = (effectiveDistanceKm / officialLimit) * 3600.0
-        val labelNote = if (customLabel != null) " ($customLabel)" else ""
-
-        if (elapsedSec >= officialMinSec) {
-            speak("EDS hız koridoru bitti gardaşım$labelNote, geçiş süresi güvenli.")
-        } else {
-            violationCount++
-            speak("EDS hız koridoru bitti gardaşım$labelNote, ortalama hız yasal sınırın üzerinde kaldı.")
-        }
-
-        recentlyFinishedId = corridor.id
-        recentlyFinishedMillis = System.currentTimeMillis()
-        activeCorridor = null
-        currentActiveCorridorId = null
-        isCurrentDanger = false
-        wasOverSpeed = false
-        pendingOverpassCrossMillis = 0L
-        overpassBypassedForCurrentRun = false
-    }
-
-    private fun finishCorridor(corridor: Corridor, elapsedSec: Double) {
-        finishCorridorWithCustomDistance(corridor, corridor.distanceKm, elapsedSec, null)
-    }
-
-    private fun recordBreadcrumbIfNeeded(location: Location) {
-        if (tripBreadcrumbs.size >= 1500) return
-        val last = lastBreadcrumbLocation
-        if (last == null || last.distanceTo(location) >= 40f) {
-            tripBreadcrumbs.add(location.latitude to location.longitude)
-            lastBreadcrumbLocation = location
-        }
-    }
-
-    private fun deductLpgFuel(stepKm: Double, isHighway: Boolean) {
-        val kmPerLiter = if (isHighway) LPG_HIGHWAY_KM_PER_LITER else LPG_CITY_KM_PER_LITER
-        val consumedLiters = stepKm / kmPerLiter
-        lpgRemainingLiters = (lpgRemainingLiters - consumedLiters).coerceAtLeast(0.0)
-        lpgUnsavedKmAccumulator += stepKm
-        if (lpgUnsavedKmAccumulator >= 0.25) {
-            lpgUnsavedKmAccumulator = 0.0
-            saveLpgState()
-        }
-
-        val estCityKm = (lpgRemainingLiters * LPG_CITY_KM_PER_LITER).toInt()
-        val estHighwayKm = (lpgRemainingLiters * LPG_HIGHWAY_KM_PER_LITER).toInt()
-        if (!lpgLowWarned && estCityKm <= lpgWarnKm) {
-            lpgLowWarned = true
-            saveLpgState()
-            speak("Dikkat gardaşım, LPG yakıtın azaldı. Şehir içi tahmini menzil $estCityKm kilometre kaldı.")
-            sendBroadcast(Intent(ACTION_LOW_FUEL_ALERT).apply {
-                setPackage(packageName)
-                putExtra("remainingLiters", lpgRemainingLiters)
-                putExtra("cityKm", estCityKm)
-                putExtra("highwayKm", estHighwayKm)
-            })
-        }
-    }
-
-    private fun checkSpotCameras(location: Location, currentSpeedKmh: Int, now: Long) {
-        val myLat = location.latitude
-        val myLon = location.longitude
         for (cam in spotCameras) {
-            // Hızlı koordinat kutusu filtresi (yaklaşık 500m dışındakileri anında atlar)
-            if (abs(cam.lat - myLat) > 0.005 || abs(cam.lon - myLon) > 0.006) continue
+            val dist = haversineMeters(loc.latitude, loc.longitude, cam.lat, cam.lon)
+            val prevDist = lastCameraDistanceMap[cam.id]
+            lastCameraDistanceMap[cam.id] = dist
 
-            val camLoc = Location("").apply {
-                latitude = cam.lat
-                longitude = cam.lon
+            if (dist > 450f) continue
+
+            // Kamerayı geçip uzaklaşıyorsa kesinlikle uyarma
+            if (prevDist != null && dist > prevDist + 3f) {
+                continue
             }
-            val dist = location.distanceTo(camLoc)
-            if (dist in 60f..350f) {
-                val lastWarn = warnedSpotCameraTimestamps[cam.id] ?: 0L
-                if (now - lastWarn > 90_000L) {
-                    warnedSpotCameraTimestamps[cam.id] = now
-                    if (cam.type == "RED_LIGHT") {
-                        speak("Dikkat gardaşım, 300 metre ileride kırmızı ışık kamerası var: ${cam.name}.")
-                    } else {
-                        val speedNote = if (currentSpeedKmh > cam.speedLimit) {
-                            "Hızını ${cam.speedLimit} kilometreye düşür."
-                        } else {
-                            "Hız sınırı ${cam.speedLimit} kilometre."
-                        }
-                        speak("Dikkat gardaşım, 300 metre ileride sabit radar var: ${cam.name}. $speedNote")
-                    }
+
+            // Aracın gidiş açısı kameraya doğru değilse (ters şerit / yan yol) kesinlikle uyarma
+            val bearingToCam = bearingDegrees(loc.latitude, loc.longitude, cam.lat, cam.lon)
+            if (vehicleBearing != null && angularDiffDegrees(vehicleBearing, bearingToCam) > 42f) {
+                continue
+            }
+
+            // Kamera önümüzde (35m - 340m) ve son 90 saniyede uyarılmadıysa tek sefer kısa uyar
+            val lastWarn = alertedCamerasMillis[cam.id] ?: 0L
+            if (dist in 35f..340f && now - lastWarn > 90_000L) {
+                alertedCamerasMillis[cam.id] = now
+                val distRounded = ((dist.toInt() + 25) / 50) * 50
+                val msg = if (cam.type == "RED_LIGHT") {
+                    "$distRounded metre kırmızı ışık kamerası."
+                } else {
+                    "$distRounded metre sabit radar, limit ${cam.speedLimit}."
                 }
+                speakShort(msg)
+                break
             }
         }
     }
 
-    private fun processLocation(location: Location) {
-        if (isPaused) {
-            sendCurrentStateBroadcast()
-            return
-        }
+    private fun enterCorridor(corridor: EdsCorridor, initialSpeedKmh: Double, now: Long) {
+        activeCorridor = corridor
+        isInActiveCorridor = true
+        corridorEntryMillis = now
+        speedSumKmh = initialSpeedKmh
+        speedSampleCount = 1
+        lastOverspeedVoiceMillis = 0L
+        minOverpassDistMeters = Float.MAX_VALUE
+        enteredOverpassZoneMillis = 0L
 
-        val now = System.currentTimeMillis()
-        if (recentlyFinishedId != null && now - recentlyFinishedMillis > 45_000L) {
-            recentlyFinishedId = null
-        }
-
-        val currentSpeedKmh = if (location.hasSpeed()) (location.speed * 3.6f).toInt() else 0
-        if (currentSpeedKmh > maxSpeedKmh && currentSpeedKmh < 260) {
-            maxSpeedKmh = currentSpeedKmh
-        }
-
-        checkSpotCameras(location, currentSpeedKmh, now)
-        recordBreadcrumbIfNeeded(location)
-
-        lastTripLocation?.let { prev ->
-            val stepMeters = prev.distanceTo(location)
-            if (stepMeters in 1.5f..250f) {
-                val stepKm = stepMeters / 1000.0
-                totalDistanceKm += stepKm
-                val isHighway = currentSpeedKmh >= 75
-                if (isHighway) {
-                    highwayDistanceKm += stepKm
-                } else {
-                    cityDistanceKm += stepKm
-                }
-                deductLpgFuel(stepKm, isHighway)
-            }
-        }
-        lastTripLocation = location
-
-        val overallAvg = if (movingMillis > 3000L && totalDistanceKm > 0.02) {
-            (totalDistanceKm / (movingMillis / 3_600_000.0)).toInt()
-        } else {
-            currentSpeedKmh
-        }
-
-        val current = activeCorridor
-
-        if (current == null) {
-            var closestCorridor: Corridor? = null
-            var minDistMeters = Float.MAX_VALUE
-
-            for (c in corridors) {
-                if (c.isOverpassBranch) continue
-                if (c.id == recentlyFinishedId) continue
-                val startLoc = Location("").apply {
-                    latitude = c.startLat
-                    longitude = c.startLon
-                }
-                val dist = location.distanceTo(startLoc)
-                if (dist < minDistMeters) {
-                    minDistMeters = dist
-                    closestCorridor = c
-                }
-
-                // 500 METRE KALA EDS ÖN UYARISI (Yön doğrulaması ile)
-                if (dist in 380f..520f && currentSpeedKmh >= 20) {
-                    val lastPre = preWarnedCorridorTimestamps[c.id] ?: 0L
-                    if (now - lastPre > 120_000L) {
-                        val endLoc = Location("").apply {
-                            latitude = c.endLat
-                            longitude = c.endLon
-                        }
-                        val bearingToEntry = location.bearingTo(startLoc)
-                        val corridorBearing = startLoc.bearingTo(endLoc)
-                        var angleDiff = Math.abs((bearingToEntry - corridorBearing) % 360f)
-                        if (angleDiff > 180f) angleDiff = 360f - angleDiff
-
-                        if (angleDiff <= 65f) {
-                            preWarnedCorridorTimestamps[c.id] = now
-                            val lim = c.limits[currentVehicleType] ?: c.limits["otomobil"] ?: 82
-                            speak("İleride E D S hız koridoru var gardaşım: ${c.name}, hız sınırı $lim kilometre.")
-                        }
-                    }
-                }
-
-                if (autoStartEnabled && dist <= 55f) {
-                    enterCorridor(c)
-                    break
-                }
-            }
-
-            if (closestCorridor != null) {
-                nearestCorridorName = closestCorridor.name
-                nearestCorridorDistKm = (minDistMeters / 1000.0).coerceAtLeast(0.0)
-                val lim = closestCorridor.limits[currentVehicleType] ?: closestCorridor.limits["otomobil"] ?: 82
-                currentOfficialLimit = lim
-                currentTargetSpeed = (lim - getSafetyMargin()).coerceAtLeast(20)
-            }
-
-            if (activeCorridor == null) {
-                updateNotification("Aktif | Anlık: $currentSpeedKmh km/s • Ort: $overallAvg km/s")
-                updateStateAndBroadcast(
-                    status = "AKTİF",
-                    corridorName = "Koridor dışı",
-                    limitInfo = "Yakındaki: $nearestCorridorName (${String.format(Locale.US, "%.1f", nearestCorridorDistKm)} km)",
-                    remainingDistText = "Kalan: -- km",
-                    remainingTimeText = "Güvenli Süre: --:--",
-                    currentSpeed = currentSpeedKmh,
-                    displayAvgSpeed = overallAvg,
-                    overallAvgSpeed = overallAvg,
-                    isDanger = false
-                )
-                return
-            }
-        }
-
-        val c = activeCorridor ?: return
-        val elapsedSec = (now - entryTimeMillis) / 1000.0
-
-        // ALT GEÇİT / ÜST GEÇİT 150 METRE YOL AYRIMI KONTROLÜ
-        if (c.overpassExitLat != 0.0 && !overpassBypassedForCurrentRun) {
-            val opLoc = Location("").apply {
-                latitude = c.overpassExitLat
-                longitude = c.overpassExitLon
-            }
-            val distToOverpass = location.distanceTo(opLoc)
-
-            if (pendingOverpassCrossMillis == 0L) {
-                if (distToOverpass <= 45f && elapsedSec > 8.0) {
-                    pendingOverpassCrossMillis = now
-                    pendingOverpassElapsedSec = elapsedSec
-                }
-            } else {
-                if (distToOverpass >= 140f) {
-                    val mainEndLoc = Location("").apply {
-                        latitude = c.endLat
-                        longitude = c.endLon
-                    }
-                    val totalMainDist = Location("").apply {
-                        latitude = c.startLat
-                        longitude = c.startLon
-                    }.distanceTo(mainEndLoc)
-                    val overpassToEndDist = opLoc.distanceTo(mainEndLoc)
-                    val expectedDistIfOnMainRoad = overpassToEndDist - 140f
-                    val actualDistToMainEnd = location.distanceTo(mainEndLoc)
-
-                    if (actualDistToMainEnd <= expectedDistIfOnMainRoad + 45f && totalMainDist > 300f) {
-                        overpassBypassedForCurrentRun = true
-                        pendingOverpassCrossMillis = 0L
-                    } else {
-                        val branchDist = if (c.overpassExitDistKm > 0.05) c.overpassExitDistKm else 0.88
-                        finishCorridorWithCustomDistance(
-                            c,
-                            branchDist,
-                            pendingOverpassElapsedSec,
-                            "Ara Üst Geçit Çıkışı"
-                        )
-                        return
-                    }
-                }
-            }
-        }
-
-        val remainingKm: Double
-        val traveledKm: Double
-
-        if (c.isManual) {
-            val deltaKm = (lastTrackLocation?.distanceTo(location)?.div(1000.0)) ?: 0.0
-            manualTraveledKm += deltaKm
-            traveledKm = manualTraveledKm
-            remainingKm = (c.distanceKm - traveledKm).coerceAtLeast(0.0)
-            if (remainingKm <= 0.02 && elapsedSec > 5.0) {
-                finishCorridor(c, elapsedSec)
-                return
-            }
-        } else {
-            val startLoc = Location("").apply {
-                latitude = c.startLat
-                longitude = c.startLon
-            }
-            val endLoc = Location("").apply {
-                latitude = c.endLat
-                longitude = c.endLon
-            }
-            val distToEndMeters = location.distanceTo(endLoc)
-            if (distToEndMeters <= 55f && elapsedSec > 10.0) {
-                finishCorridor(c, elapsedSec)
-                return
-            }
-            val straightTotalMeters = startLoc.distanceTo(endLoc).coerceAtLeast(100f)
-            val progressRatio = (1.0 - (distToEndMeters / straightTotalMeters)).coerceIn(0.0, 1.0)
-            traveledKm = c.distanceKm * progressRatio
-            remainingKm = (c.distanceKm - traveledKm).coerceAtLeast(0.0)
-        }
-        lastTrackLocation = location
-
-        val officialLimit = c.limits[currentVehicleType] ?: c.limits["otomobil"] ?: 82
-        val safeLimit = (officialLimit - getSafetyMargin()).coerceAtLeast(20)
-        val safeRequiredSec = (c.distanceKm / safeLimit) * 3600.0
-        val remainingSafeSec = safeRequiredSec - elapsedSec
-
-        val corridorAvgSpeed = if (elapsedSec > 2.0 && traveledKm > 0.02) {
-            (traveledKm / (elapsedSec / 3600.0)).toInt()
-        } else {
-            currentSpeedKmh
-        }
-
-        val targetSpeed = if (remainingSafeSec <= 1.0) {
-            safeLimit
-        } else {
-            val needed = (remainingKm / (remainingSafeSec / 3600.0)).toInt()
-            if (needed < safeLimit) needed.coerceAtLeast(10) else safeLimit
-        }
-
-        currentOfficialLimit = officialLimit
-        currentTargetSpeed = targetSpeed
-
-        val isOverSafe = corridorAvgSpeed > safeLimit || (targetSpeed < safeLimit && currentSpeedKmh > targetSpeed + 1)
-        isCurrentDanger = isOverSafe
-
-        if (isOverSafe) {
-            wasOverSpeed = true
-            if (now - lastWarningMillis >= 15_000L) {
-                lastWarningMillis = now
-                val timeDeficitSec = ((traveledKm / safeLimit) * 3600.0 - elapsedSec).toInt().coerceAtLeast(0)
-                if (remainingKm < 1.2 && timeDeficitSec >= 10) {
-                    speak("Dikkat gardaşım! Ceza riski yüksek. Cezasız çıkış için hızını $targetSpeed kilometreye düşür veya kenarda $timeDeficitSec saniye bekle.")
-                } else {
-                    speak("Dikkat gardaşım! Biraz daha böyle devam edersen ceza yersin. Cezasız çıkış için hızını $targetSpeed kilometreye düşür.")
-                }
-            }
-        } else if (wasOverSpeed && corridorAvgSpeed <= safeLimit && currentSpeedKmh <= targetSpeed) {
-            wasOverSpeed = false
-            speak("Ortalama hız güvenli seviyeye indi, bu hızı koruyabilirsin.")
-        }
-
-        val remSecInt = remainingSafeSec.coerceAtLeast(0.0).toInt()
-        val remTimeFormatted = String.format(Locale.US, "%02d:%02d", remSecInt / 60, remSecInt % 60)
-        val remDistFormatted = String.format(Locale.US, "Kalan: %.2f km", remainingKm)
-
-        updateNotification("${c.name} | Ort: $corridorAvgSpeed | Önerilen: $targetSpeed km/s")
-        updateStateAndBroadcast(
-            status = if (isOverSafe) "LİMİT AŞILDI" else "KORİDORDA",
-            corridorName = c.name,
-            limitInfo = "Resmi: $officialLimit km/s • Güvenli: $safeLimit km/s",
-            remainingDistText = remDistFormatted,
-            remainingTimeText = "Güvenli Kalan: $remTimeFormatted",
-            currentSpeed = currentSpeedKmh,
-            displayAvgSpeed = corridorAvgSpeed,
-            overallAvgSpeed = overallAvg,
-            isDanger = isOverSafe
-        )
+        val limit = getEffectiveSpeedLimit(corridor)
+        speakShort("EDS girişi, limit $limit.")
+        updateNotification("EDS Aktif: ${corridor.name} | Limit: $limit km/s")
     }
 
-    private fun updateStateAndBroadcast(
-        status: String,
-        corridorName: String,
-        limitInfo: String,
-        remainingDistText: String,
-        remainingTimeText: String,
-        currentSpeed: Int,
-        displayAvgSpeed: Int,
-        overallAvgSpeed: Int,
-        isDanger: Boolean
+    private fun finishCorridor(
+        corridor: EdsCorridor,
+        measuredDistanceKm: Double,
+        avgSpeedKmh: Double,
+        effectiveLimit: Int,
+        exitLabel: String,
+        now: Long
     ) {
-        lastStatus = status
-        lastCorridorName = corridorName
-        lastLimitInfo = limitInfo
-        lastRemDistText = remainingDistText
-        lastRemTimeText = remainingTimeText
-        lastCurrentSpeed = currentSpeed
-        lastDisplayAvgSpeed = displayAvgSpeed
-        lastOverallAvgSpeed = overallAvgSpeed
-        lastIsDanger = isDanger
-        sendCurrentStateBroadcast()
+        val statusText = if (avgSpeedKmh <= effectiveLimit) "Temiz Geçiş" else "Limit Aşıldı"
+        speakShort("$exitLabel. Ortalama hız ${avgSpeedKmh.toInt()}.")
+
+        saveTripHistoryForActiveProfile(
+            corridorName = "${corridor.name} ($exitLabel)",
+            distanceKm = measuredDistanceKm,
+            avgSpeed = avgSpeedKmh,
+            limit = effectiveLimit,
+            status = statusText
+        )
+
+        activeCorridor = null
+        isInActiveCorridor = false
+        lastCorridorEndMillis = now
+        minOverpassDistMeters = Float.MAX_VALUE
+        enteredOverpassZoneMillis = 0L
+        updateNotification("KAUpilot EDS Takibi Aktif")
     }
 
-    private fun sendCurrentStateBroadcast() {
-        val totalMs = if (isRunning && trackingStartMillis > 0L) {
-            (System.currentTimeMillis() - trackingStartMillis).coerceAtLeast(0L)
-        } else {
-            0L
+    private fun saveTripHistoryForActiveProfile(
+        corridorName: String,
+        distanceKm: Double,
+        avgSpeed: Double,
+        limit: Int,
+        status: String
+    ) {
+        try {
+            val prefs = getSharedPreferences("kaupilot_prefs", Context.MODE_PRIVATE)
+            val profileId = getActiveProfileId(this)
+            val key = "trip_history_$profileId"
+            val arr = JSONArray(prefs.getString(key, "[]") ?: "[]")
+
+            val dateStr = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale("tr", "TR")).format(Date())
+            val obj = JSONObject().apply {
+                put("date", dateStr)
+                put("corridor", corridorName)
+                put("distanceKm", String.format(Locale.US, "%.2f", distanceKm))
+                put("avgSpeed", avgSpeed.toInt())
+                put("limit", limit)
+                put("status", status)
+            }
+
+            val updated = JSONArray()
+            updated.put(obj)
+            val maxItems = minOf(arr.length(), 49)
+            for (i in 0 until maxItems) {
+                updated.put(arr.get(i))
+            }
+            prefs.edit().putString(key, updated.toString()).apply()
+        } catch (_: Exception) {
         }
-        val intent = Intent(ACTION_UI_UPDATE).apply {
+    }
+
+    private fun broadcastUpdate(
+        corridorName: String,
+        inCorridor: Boolean,
+        currentSpeed: Double,
+        avgSpeed: Double,
+        effectiveLimit: Int,
+        remainingKm: Double
+    ) {
+        val intent = Intent(ACTION_UPDATE).apply {
             setPackage(packageName)
-            putExtra("isRunning", isRunning)
-            putExtra("isPaused", isPaused)
-            putExtra("isInsideCorridor", activeCorridor != null)
-            putExtra("status", if (isPaused) "MOLADA" else lastStatus)
-            putExtra("corridorName", lastCorridorName)
-            putExtra("limitInfo", lastLimitInfo)
-            putExtra("remainingDistText", lastRemDistText)
-            putExtra("remainingTimeText", lastRemTimeText)
-            putExtra("currentSpeed", lastCurrentSpeed)
-            putExtra("displayAvgSpeed", lastDisplayAvgSpeed)
-            putExtra("overallAvgSpeed", lastOverallAvgSpeed)
-            putExtra("maxSpeed", maxSpeedKmh)
-            putExtra("targetSpeed", currentTargetSpeed)
-            putExtra("officialLimit", currentOfficialLimit)
-            putExtra("isDanger", lastIsDanger)
-
-            putExtra("totalDistanceKm", totalDistanceKm)
-            putExtra("cityDistanceKm", cityDistanceKm)
-            putExtra("highwayDistanceKm", highwayDistanceKm)
-            putExtra("violationCount", violationCount)
-
-            putExtra("nearestCorridorName", nearestCorridorName)
-            putExtra("nearestCorridorDistKm", nearestCorridorDistKm)
-
-            putExtra("totalTimeText", formatShortDuration(totalMs))
-            putExtra("clockTimeText", formatClockDuration(totalMs))
-            putExtra("movingTimeText", formatClockDuration(if (isRunning) movingMillis else 0L))
-            putExtra("stoppedTimeText", formatClockDuration(if (isRunning) stoppedMillis else 0L))
-
-            putExtra("lpgRemainingLiters", lpgRemainingLiters)
-            putExtra("lpgCityKm", (lpgRemainingLiters * LPG_CITY_KM_PER_LITER).toInt())
-            putExtra("lpgHighwayKm", (lpgRemainingLiters * LPG_HIGHWAY_KM_PER_LITER).toInt())
+            putExtra("corridor_name", corridorName)
+            putExtra("in_corridor", inCorridor)
+            putExtra("current_speed", currentSpeed)
+            putExtra("avg_speed", avgSpeed)
+            putExtra("effective_limit", effectiveLimit)
+            putExtra("remaining_km", remainingKm)
         }
         sendBroadcast(intent)
-    }
-
-    private fun formatShortDuration(millis: Long): String {
-        val totalSec = millis / 1000L
-        val h = totalSec / 3600L
-        val m = (totalSec % 3600L) / 60L
-        val s = totalSec % 60L
-        return if (h > 0) "${h} sa ${m} dk" else "${m} dk ${s} sn"
-    }
-
-    private fun formatClockDuration(millis: Long): String {
-        val totalSec = millis / 1000L
-        val h = totalSec / 3600L
-        val m = (totalSec % 3600L) / 60L
-        val s = totalSec % 60L
-        return String.format(Locale.US, "%02d:%02d:%02d", h, m, s)
     }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "KAUpilot EDS Takip Servisi",
+                "KAUpilot EDS Sürüş Takibi",
                 NotificationManager.IMPORTANCE_LOW
             )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.createNotificationChannel(channel)
         }
     }
 
@@ -1427,7 +646,7 @@ class TrackingService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("KAUpilot Aktif")
+            .setContentTitle("KAUpilot")
             .setContentText(contentText)
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setContentIntent(pendingIntent)
@@ -1436,24 +655,24 @@ class TrackingService : Service() {
     }
 
     private fun updateNotification(contentText: String) {
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.notify(NOTIFICATION_ID, buildNotification(contentText))
+        val nm = getSystemService(NotificationManager::class.java)
+        nm?.notify(NOTIFICATION_ID, buildNotification(contentText))
     }
-
-    override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
         isRunning = false
-        isPaused = false
-        saveLpgState()
+        isInActiveCorridor = false
         try {
-            unregisterReceiver(btReceiver)
+            locationCallback?.let { fusedClient.removeLocationUpdates(it) }
         } catch (_: Exception) {
         }
-        timerHandler.removeCallbacks(timerRunnable)
-        fusedLocationClient.removeLocationUpdates(locationCallback)
-        tts?.stop()
-        tts?.shutdown()
+        try {
+            tts?.stop()
+            tts?.shutdown()
+        } catch (_: Exception) {
+        }
         super.onDestroy()
     }
+
+    override fun onBind(intent: Intent?): IBinder? = null
 }
