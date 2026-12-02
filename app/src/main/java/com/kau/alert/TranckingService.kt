@@ -33,6 +33,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 class TrackingService : Service() {
 
@@ -58,7 +60,8 @@ class TrackingService : Service() {
         val type: String, // "RADAR" veya "RED_LIGHT"
         val lat: Double,
         val lon: Double,
-        val speedLimit: Int
+        val speedLimit: Int,
+        val bearing: Float = -1f // Opsiyonel kamera yönü (0-360), -1 ise tüm yönler
     )
 
     companion object {
@@ -523,7 +526,7 @@ class TrackingService : Service() {
             when (intent?.action) {
                 BluetoothDevice.ACTION_ACL_CONNECTED -> {
                     if (!isRunning) {
-                        speak("Oto teyp bağlantısı algılandı, sürüş takibi otomatik başlatılıyor.")
+                        speak("Oto teyp bağlandı, sürüş takibi başladı.")
                         startForegroundTracking()
                     }
                 }
@@ -731,7 +734,7 @@ class TrackingService : Service() {
             speak("Sürüş molası verildi.")
             updateNotification("Mola Verildi | Mesafe: ${String.format(Locale.US, "%.1f", totalDistanceKm)} km")
         } else {
-            speak("Mola sonlandırıldı, sürüş takibi devam ediyor.")
+            speak("Mola bitti, takip devam ediyor.")
         }
         sendCurrentStateBroadcast()
     }
@@ -772,7 +775,7 @@ class TrackingService : Service() {
         timerHandler.postDelayed(timerRunnable, 1000L)
 
         requestLocationUpdates()
-        speak("K A U pilot sürüş takibi başlatıldı.")
+        speak("Sürüş takibi başlatıldı.")
         updateStateAndBroadcast(
             status = "AKTİF",
             corridorName = "Koridor dışı",
@@ -900,7 +903,8 @@ class TrackingService : Service() {
                                 type = o.optString("type", "RADAR"),
                                 lat = o.getDouble("lat"),
                                 lon = o.getDouble("lon"),
-                                speedLimit = o.optInt("speedLimit", 70)
+                                speedLimit = o.optInt("speedLimit", 70),
+                                bearing = o.optDouble("bearing", -1.0).toFloat()
                             )
                         )
                     }
@@ -971,10 +975,9 @@ class TrackingService : Service() {
         currentTargetSpeed = safeLimit
         val safeRequiredSec = (corridor.distanceKm / safeLimit) * 3600.0
 
-        val distSpeech = String.format(Locale.US, "%.1f", corridor.distanceKm).replace(".", " nokta ")
         val min = (safeRequiredSec.toInt()) / 60
         val sec = (safeRequiredSec.toInt()) % 60
-        speak("EDS hız koridoruna girdin gardaşım. ${corridor.name}, mesafe $distSpeech kilometre, güvenli geçiş süresi $min dakika $sec saniye.")
+        speak("EDS koridoruna girildi. Sınır $officialLimit, güvenli süre $min dakika $sec saniye.")
     }
 
     private fun finishCorridorWithCustomDistance(
@@ -985,13 +988,13 @@ class TrackingService : Service() {
     ) {
         val officialLimit = corridor.limits[currentVehicleType] ?: corridor.limits["otomobil"] ?: 82
         val officialMinSec = (effectiveDistanceKm / officialLimit) * 3600.0
-        val labelNote = if (customLabel != null) " ($customLabel)" else ""
+        val labelNote = if (customLabel != null) ", $customLabel" else ""
 
         if (elapsedSec >= officialMinSec) {
-            speak("EDS hız koridoru bitti gardaşım$labelNote, geçiş süresi güvenli.")
+            speak("EDS koridoru bitti$labelNote, geçiş güvenli.")
         } else {
             violationCount++
-            speak("EDS hız koridoru bitti gardaşım$labelNote, ortalama hız yasal sınırın üzerinde kaldı.")
+            speak("EDS koridoru bitti$labelNote, ortalama hız sınırı aşıldı.")
         }
 
         recentlyFinishedId = corridor.id
@@ -1032,7 +1035,7 @@ class TrackingService : Service() {
         if (!lpgLowWarned && estCityKm <= lpgWarnKm) {
             lpgLowWarned = true
             saveLpgState()
-            speak("Dikkat gardaşım, LPG yakıtın azaldı. Şehir içi tahmini menzil $estCityKm kilometre kaldı.")
+            speak("LPG yakıtı azaldı. Kalan menzil $estCityKm kilometre.")
             sendBroadcast(Intent(ACTION_LOW_FUEL_ALERT).apply {
                 setPackage(packageName)
                 putExtra("remainingLiters", lpgRemainingLiters)
@@ -1040,6 +1043,28 @@ class TrackingService : Service() {
                 putExtra("highwayKm", estHighwayKm)
             })
         }
+    }
+
+    private fun normalizeAngleDiff(a: Float, b: Float): Float {
+        var diff = abs((a - b) % 360f)
+        if (diff > 180f) diff = 360f - diff
+        return diff
+    }
+
+    // Araç konumunun koridor ekseninden dik uzaklığı (metre) - Alt/üst geçit ve paralel yan yol ayrımı için
+    private fun crossTrackDistanceMeters(loc: Location, c: Corridor): Float {
+        val startLoc = Location("").apply {
+            latitude = c.startLat
+            longitude = c.startLon
+        }
+        val endLoc = Location("").apply {
+            latitude = c.endLat
+            longitude = c.endLon
+        }
+        val distStartToLoc = startLoc.distanceTo(loc).toDouble()
+        val bearingStartToLoc = Math.toRadians(startLoc.bearingTo(loc).toDouble())
+        val bearingStartToEnd = Math.toRadians(startLoc.bearingTo(endLoc).toDouble())
+        return abs(distStartToLoc * sin(bearingStartToLoc - bearingStartToEnd)).toFloat()
     }
 
     private fun checkSpotCameras(location: Location, currentSpeedKmh: Int, now: Long) {
@@ -1055,18 +1080,26 @@ class TrackingService : Service() {
             }
             val dist = location.distanceTo(camLoc)
             if (dist in 60f..350f) {
+                // YÖN KONTROLÜ: Ters şeritteki veya uzaklaşılan kamerayı sustur
+                if (location.hasBearing() && currentSpeedKmh >= 10) {
+                    val bearingToCam = location.bearingTo(camLoc)
+                    // 1. Kamera aracın önünde olmalı (gidiş yönü ile kamera konumu arası <= 50 derece)
+                    if (normalizeAngleDiff(location.bearing, bearingToCam) > 50f) continue
+                    // 2. Kameranın kendi yönü tanımlıysa aynı yöne bakmalı
+                    if (cam.bearing >= 0f && normalizeAngleDiff(location.bearing, cam.bearing) > 55f) continue
+                }
+
                 val lastWarn = warnedSpotCameraTimestamps[cam.id] ?: 0L
                 if (now - lastWarn > 90_000L) {
                     warnedSpotCameraTimestamps[cam.id] = now
                     if (cam.type == "RED_LIGHT") {
-                        speak("Dikkat gardaşım, 300 metre ileride kırmızı ışık kamerası var: ${cam.name}.")
+                        speak("300 metre ileride kırmızı ışık kamerası.")
                     } else {
-                        val speedNote = if (currentSpeedKmh > cam.speedLimit) {
-                            "Hızını ${cam.speedLimit} kilometreye düşür."
+                        if (currentSpeedKmh > cam.speedLimit) {
+                            speak("300 metre ileride sabit radar. Hızını ${cam.speedLimit} kilometreye düşür.")
                         } else {
-                            "Hız sınırı ${cam.speedLimit} kilometre."
+                            speak("300 metre ileride sabit radar, sınır ${cam.speedLimit}.")
                         }
-                        speak("Dikkat gardaşım, 300 metre ileride sabit radar var: ${cam.name}. $speedNote")
                     }
                 }
             }
@@ -1127,36 +1160,42 @@ class TrackingService : Service() {
                     latitude = c.startLat
                     longitude = c.startLon
                 }
+                val endLoc = Location("").apply {
+                    latitude = c.endLat
+                    longitude = c.endLon
+                }
                 val dist = location.distanceTo(startLoc)
                 if (dist < minDistMeters) {
                     minDistMeters = dist
                     closestCorridor = c
                 }
 
+                val corridorBearing = startLoc.bearingTo(endLoc)
+
                 // 500 METRE KALA EDS ÖN UYARISI (Yön doğrulaması ile)
                 if (dist in 380f..520f && currentSpeedKmh >= 20) {
                     val lastPre = preWarnedCorridorTimestamps[c.id] ?: 0L
                     if (now - lastPre > 120_000L) {
-                        val endLoc = Location("").apply {
-                            latitude = c.endLat
-                            longitude = c.endLon
-                        }
                         val bearingToEntry = location.bearingTo(startLoc)
-                        val corridorBearing = startLoc.bearingTo(endLoc)
-                        var angleDiff = Math.abs((bearingToEntry - corridorBearing) % 360f)
-                        if (angleDiff > 180f) angleDiff = 360f - angleDiff
+                        val angleDiff = normalizeAngleDiff(bearingToEntry, corridorBearing)
+                        val headingMatch = !location.hasBearing() || normalizeAngleDiff(location.bearing, corridorBearing) <= 60f
 
-                        if (angleDiff <= 65f) {
+                        if (angleDiff <= 60f && headingMatch) {
                             preWarnedCorridorTimestamps[c.id] = now
                             val lim = c.limits[currentVehicleType] ?: c.limits["otomobil"] ?: 82
-                            speak("İleride E D S hız koridoru var gardaşım: ${c.name}, hız sınırı $lim kilometre.")
+                            speak("İleride EDS koridoru, hız sınırı $lim.")
                         }
                     }
                 }
 
+                // KORİDOR GİRİŞİ: Ters şeritten geçerken yanlışlıkla koridora sokmamak için gidiş açısı kontrolü
                 if (autoStartEnabled && dist <= 55f) {
-                    enterCorridor(c)
-                    break
+                    val headingOk = !location.hasBearing() || currentSpeedKmh < 12 ||
+                        normalizeAngleDiff(location.bearing, corridorBearing) <= 65f
+                    if (headingOk) {
+                        enterCorridor(c)
+                        break
+                    }
                 }
             }
 
@@ -1188,7 +1227,7 @@ class TrackingService : Service() {
         val c = activeCorridor ?: return
         val elapsedSec = (now - entryTimeMillis) / 1000.0
 
-        // ALT GEÇİT / ÜST GEÇİT 150 METRE YOL AYRIMI KONTROLÜ
+        // ALT GEÇİT / ÜST GEÇİT 150 METRE YOL AYRIMI VE EKSEN SAPMA KONTROLÜ
         if (c.overpassExitLat != 0.0 && !overpassBypassedForCurrentRun) {
             val opLoc = Location("").apply {
                 latitude = c.overpassExitLat
@@ -1202,7 +1241,9 @@ class TrackingService : Service() {
                     pendingOverpassElapsedSec = elapsedSec
                 }
             } else {
-                if (distToOverpass >= 140f) {
+                val crossTrack = crossTrackDistanceMeters(location, c)
+                // Üst geçit koluna sapıldıysa (eksenden >55m uzaklaşma) veya 140m ileride ana hattan ayrıldıysa hemen bitir
+                if (crossTrack > 55f || distToOverpass >= 140f) {
                     val mainEndLoc = Location("").apply {
                         latitude = c.endLat
                         longitude = c.endLon
@@ -1215,7 +1256,7 @@ class TrackingService : Service() {
                     val expectedDistIfOnMainRoad = overpassToEndDist - 140f
                     val actualDistToMainEnd = location.distanceTo(mainEndLoc)
 
-                    if (actualDistToMainEnd <= expectedDistIfOnMainRoad + 45f && totalMainDist > 300f) {
+                    if (crossTrack <= 55f && actualDistToMainEnd <= expectedDistIfOnMainRoad + 45f && totalMainDist > 300f) {
                         overpassBypassedForCurrentRun = true
                         pendingOverpassCrossMillis = 0L
                     } else {
@@ -1224,7 +1265,7 @@ class TrackingService : Service() {
                             c,
                             branchDist,
                             pendingOverpassElapsedSec,
-                            "Ara Üst Geçit Çıkışı"
+                            "Ara Çıkış"
                         )
                         return
                     }
@@ -1295,14 +1336,14 @@ class TrackingService : Service() {
                 lastWarningMillis = now
                 val timeDeficitSec = ((traveledKm / safeLimit) * 3600.0 - elapsedSec).toInt().coerceAtLeast(0)
                 if (remainingKm < 1.2 && timeDeficitSec >= 10) {
-                    speak("Dikkat gardaşım! Ceza riski yüksek. Cezasız çıkış için hızını $targetSpeed kilometreye düşür veya kenarda $timeDeficitSec saniye bekle.")
+                    speak("Ceza riski yüksek. Hızını $targetSpeed kilometreye düşür veya $timeDeficitSec saniye bekle.")
                 } else {
-                    speak("Dikkat gardaşım! Biraz daha böyle devam edersen ceza yersin. Cezasız çıkış için hızını $targetSpeed kilometreye düşür.")
+                    speak("Ortalama hız yüksek. Hızını $targetSpeed kilometreye düşür.")
                 }
             }
         } else if (wasOverSpeed && corridorAvgSpeed <= safeLimit && currentSpeedKmh <= targetSpeed) {
             wasOverSpeed = false
-            speak("Ortalama hız güvenli seviyeye indi, bu hızı koruyabilirsin.")
+            speak("Ortalama hız güvenli.")
         }
 
         val remSecInt = remainingSafeSec.coerceAtLeast(0.0).toInt()
