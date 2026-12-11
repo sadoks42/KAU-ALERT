@@ -765,6 +765,8 @@ class TrackingService : Service() {
         violationCount = 0
         lpgUnsavedKmAccumulator = 0.0
         loadLpgState()
+        tripLpgStartLiters = lpgRemainingLiters
+
 
         tripBreadcrumbs.clear()
         lastBreadcrumbLocation = null
@@ -821,6 +823,10 @@ class TrackingService : Service() {
                 put("avgSpeed", avgSpeed)
                 put("maxSpeed", maxSpeedKmh)
                 put("violations", violationCount)
+                val usedLpg = (tripLpgStartLiters - lpgRemainingLiters).coerceAtLeast(0.0)
+                put("lpgUsedLiters", String.format(Locale.US, "%.2f", usedLpg).toDouble())
+                put("vehicleType", currentVehicleType)
+
                 put("points", ptsArr)
             }
             pendingFinishedTripJson = tripObj.toString()
