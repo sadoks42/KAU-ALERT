@@ -80,6 +80,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 class MainActivity : AppCompatActivity() {
@@ -108,6 +109,7 @@ class MainActivity : AppCompatActivity() {
         private const val KEY_PROFILE_PLATE = "local_profile_plate"
         private const val KEY_PROFILE_CAR = "local_profile_car"
         private const val MAP_DRAW_RADIUS_KM = 50.0
+        private const val WEATHER_REFRESH_MS = 15 * 60 * 1000L
     }
 
     private lateinit var viewDashboard: ScrollView
@@ -120,6 +122,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ivAppBadge: ImageView
     private lateinit var tvDashTitle: TextView
     private lateinit var tvDashSubtitle: TextView
+    private lateinit var tvDashWeather: TextView
     private lateinit var btnDashStatusPill: TextView
     private lateinit var rowVehicleSelector: LinearLayout
     private lateinit var tvDashVehicleName: TextView
@@ -173,6 +176,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnMapThemeToggle: TextView
     private lateinit var btnMapRecenter: TextView
     private lateinit var btnMapFuelPopup: TextView
+    private lateinit var tvMapWeather: TextView
     private lateinit var tvRoadLimitBadge: TextView
 
     private lateinit var tvSideCorridorStatus: TextView
@@ -217,6 +221,14 @@ class MainActivity : AppCompatActivity() {
     private var lastDrawnFilterCenter: GeoPoint? = null
     private var lastGaugeRenderKey = ""
     private var currentVehicleLocation: Location? = null
+
+    @Volatile
+    private var isFetchingWeather = false
+    private var lastWeatherFetchTime = 0L
+    private var lastWeatherLat = 0.0
+    private var lastWeatherLon = 0.0
+    private var icingAlertSpokenThisSession = false
+    private var lastWeatherSummaryText = "Hava durumu güncelleniyor..."
 
     private var smoothedBearing = 0f
     private var hasInitialBearing = false
@@ -454,6 +466,7 @@ class MainActivity : AppCompatActivity() {
         tvSideStopTime.text = "Mola: ${stoppedTimeText.takeLast(5)}"
 
         TrackingService.lastLocation?.let { loc ->
+            fetchWeatherIfNeeded(loc.latitude, loc.longitude)
             if (loc.time != lastMapLocationTime) {
                 lastMapLocationTime = loc.time
                 if (viewMapCockpit.visibility == View.VISIBLE) {
@@ -535,6 +548,7 @@ class MainActivity : AppCompatActivity() {
         syncActionButtonsUI()
 
         requestInitialPermissionsIfNeeded()
+        fetchWeatherIfNeeded(37.962944, 32.514722)
     }
 
     private fun requestInitialPermissionsIfNeeded() {
@@ -651,6 +665,7 @@ class MainActivity : AppCompatActivity() {
         ivAppBadge = findViewById(R.id.ivAppBadge)
         tvDashTitle = findViewById(R.id.tvDashTitle)
         tvDashSubtitle = findViewById(R.id.tvDashSubtitle)
+        tvDashWeather = findViewById(R.id.tvDashWeather)
         btnDashStatusPill = findViewById(R.id.btnDashStatusPill)
         rowVehicleSelector = findViewById(R.id.rowVehicleSelector)
         tvDashVehicleName = findViewById(R.id.tvDashVehicleName)
@@ -704,6 +719,7 @@ class MainActivity : AppCompatActivity() {
         btnMapThemeToggle = findViewById(R.id.btnMapThemeToggle)
         btnMapRecenter = findViewById(R.id.btnMapRecenter)
         btnMapFuelPopup = findViewById(R.id.btnMapFuelPopup)
+        tvMapWeather = findViewById(R.id.tvMapWeather)
         tvRoadLimitBadge = findViewById(R.id.tvRoadLimitBadge)
 
         tvSideCorridorStatus = findViewById(R.id.tvSideCorridorStatus)
@@ -719,6 +735,103 @@ class MainActivity : AppCompatActivity() {
         tvSideStopTime = findViewById(R.id.tvSideStopTime)
         btnSidePause = findViewById(R.id.btnSidePause)
         btnSideStop = findViewById(R.id.btnSideStop)
+    }
+
+    private fun fetchWeatherIfNeeded(lat: Double, lon: Double, force: Boolean = false) {
+        if (isFetchingWeather || !isNetworkAvailable()) return
+        val now = System.currentTimeMillis()
+        val movedFar = lastWeatherLat == 0.0 || !isWithinRadiusKm(lastWeatherLat, lastWeatherLon, lat, lon, 15.0)
+        if (!force && now - lastWeatherFetchTime < WEATHER_REFRESH_MS && !movedFar) return
+
+        isFetchingWeather = true
+        Thread {
+            try {
+                val urlStr = String.format(
+                    Locale.US,
+                    "https://api.open-meteo.com/v1/forecast?latitude=%.5f&longitude=%.5f&current_weather=true",
+                    lat,
+                    lon
+                )
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    setRequestProperty("User-Agent", "KAUpilot-Turkey-Nav/7.0")
+                    connectTimeout = 7000
+                    readTimeout = 7000
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val cw = JSONObject(body).optJSONObject("current_weather")
+                    if (cw != null) {
+                        val temp = cw.optDouble("temperature", Double.NaN)
+                        val code = cw.optInt("weathercode", 0)
+                        if (!temp.isNaN()) {
+                            val tempInt = temp.roundToInt()
+                            val icon = mapWeatherCodeToIcon(code)
+                            val desc = mapWeatherCodeToDesc(code)
+                            val badgeText = "$icon ${tempInt}°C"
+                            val isColdRisk = temp <= 3.0
+
+                            lastWeatherFetchTime = System.currentTimeMillis()
+                            lastWeatherLat = lat
+                            lastWeatherLon = lon
+                            lastWeatherSummaryText = if (isColdRisk) {
+                                "$icon ${tempInt}°C ($desc) • ⚠ Gizli buzlanma riski!"
+                            } else {
+                                "$icon ${tempInt}°C ($desc)"
+                            }
+
+                            runOnUiThread {
+                                if (isFinishing || isDestroyed) return@runOnUiThread
+                                tvDashWeather.text = badgeText
+                                tvMapWeather.text = badgeText
+                                if (isColdRisk) {
+                                    tvDashWeather.setTextColor(Color.parseColor("#38BDF8"))
+                                    tvMapWeather.setTextColor(Color.parseColor("#38BDF8"))
+                                    if (!icingAlertSpokenThisSession) {
+                                        icingAlertSpokenThisSession = true
+                                        speakTurkish("Dikkat, hava sıcaklığı $tempInt derece. Yolda gizli buzlanma riski olabilir.")
+                                    }
+                                } else {
+                                    tvDashWeather.setTextColor(Color.parseColor("#F8FAFC"))
+                                    tvMapWeather.setTextColor(Color.parseColor("#F8FAFC"))
+                                }
+                                if (force) {
+                                    Toast.makeText(this, lastWeatherSummaryText, Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            } finally {
+                isFetchingWeather = false
+            }
+        }.start()
+    }
+
+    private fun mapWeatherCodeToIcon(code: Int): String {
+        return when (code) {
+            0 -> "☀️"
+            1, 2, 3 -> "⛅"
+            45, 48 -> "🌫️"
+            51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82 -> "🌧️"
+            71, 73, 75, 77, 85, 86 -> "❄️"
+            95, 96, 99 -> "⛈️"
+            else -> "🌡️"
+        }
+    }
+
+    private fun mapWeatherCodeToDesc(code: Int): String {
+        return when (code) {
+            0 -> "Açık"
+            1, 2, 3 -> "Parçalı Bulutlu"
+            45, 48 -> "Sisli"
+            51, 53, 55, 61, 63, 65, 80, 81, 82 -> "Yağmurlu"
+            56, 57, 66, 67 -> "Dondurucu Yağmur"
+            71, 73, 75, 77, 85, 86 -> "Karlı"
+            95, 96, 99 -> "Fırtınalı"
+            else -> "Normal"
+        }
     }
 
     private fun safelyPauseMapBeforeLeaving() {
@@ -1571,7 +1684,10 @@ class MainActivity : AppCompatActivity() {
         stopPreviewLocationUpdates()
 
         fusedLocationClient.lastLocation.addOnSuccessListener { loc ->
-            if (loc != null && !isFinishing && !isDestroyed) updateVehicleOnMap(loc)
+            if (loc != null && !isFinishing && !isDestroyed) {
+                fetchWeatherIfNeeded(loc.latitude, loc.longitude)
+                updateVehicleOnMap(loc)
+            }
         }
 
         val req = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1500L)
@@ -1581,6 +1697,7 @@ class MainActivity : AppCompatActivity() {
             override fun onLocationResult(result: LocationResult) {
                 if (isFinishing || isDestroyed) return
                 val loc = result.lastLocation ?: return
+                fetchWeatherIfNeeded(loc.latitude, loc.longitude)
                 if (!TrackingService.isRunning) {
                     val spd = if (loc.hasSpeed()) (loc.speed * 3.6f).toInt() else 0
                     tvDashCurrentSpeed.text = spd.toString()
@@ -1835,6 +1952,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupClickListeners() {
+        val refreshWeatherClick = View.OnClickListener {
+            val loc = TrackingService.lastLocation ?: currentVehicleLocation
+            val lat = loc?.latitude ?: 37.962944
+            val lon = loc?.longitude ?: 32.514722
+            Toast.makeText(this, "Hava durumu güncelleniyor...", Toast.LENGTH_SHORT).show()
+            fetchWeatherIfNeeded(lat, lon, force = true)
+        }
+        tvDashWeather.setOnClickListener(refreshWeatherClick)
+        tvMapWeather.setOnClickListener(refreshWeatherClick)
+
         rowVehicleSelector.setOnClickListener {
             if (isFinishing || isDestroyed) return@setOnClickListener
             val currentIdx = vehicleKeys.indexOf(TrackingService.currentVehicleType).coerceAtLeast(0)
