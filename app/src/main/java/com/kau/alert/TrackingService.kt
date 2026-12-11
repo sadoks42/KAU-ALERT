@@ -476,6 +476,8 @@ class TrackingService : Service() {
     private var cityDistanceKm: Double = 0.0
     private var highwayDistanceKm: Double = 0.0
     private var violationCount: Int = 0
+        private var tripLpgStartLiters: Double = 26.0
+
 
     private val tripBreadcrumbs = mutableListOf<Pair<Double, Double>>()
     private var lastBreadcrumbLocation: Location? = null
