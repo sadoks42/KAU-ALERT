@@ -812,6 +812,82 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun parseFlexibleTimestamp(obj: JSONObject): Long {
+        val rawTs = obj.optLong("timestamp", 0L)
+        if (rawTs > 1_000_000_000_000L) return rawTs
+        if (rawTs in 1_000_000_000L..9_999_999_999L) return rawTs * 1000L
+
+        val dateText = obj.optString("date", obj.optString("tarih", obj.optString("createdAt", ""))).trim()
+        if (dateText.isNotBlank()) {
+            val patterns = listOf(
+                "dd.MM.yyyy HH:mm",
+                "dd.MM.yyyy",
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd'T'HH:mm:ss",
+                "yyyy-MM-dd"
+            )
+            for (pat in patterns) {
+                try {
+                    val parsed = SimpleDateFormat(pat, Locale("tr", "TR")).parse(dateText)
+                    if (parsed != null) return parsed.time
+                } catch (_: Exception) {
+                }
+            }
+        }
+        return System.currentTimeMillis()
+    }
+
+    private fun normalizeTripObject(src: JSONObject, index: Int): JSONObject {
+        val ts = parseFlexibleTimestamp(src)
+        val distKm = when {
+            src.has("distanceKm") -> src.optDouble("distanceKm", 0.0)
+            src.has("distance_km") -> src.optDouble("distance_km", 0.0)
+            src.has("distance") -> src.optDouble("distance", 0.0)
+            src.has("km") -> src.optDouble("km", 0.0)
+            else -> 0.0
+        }
+        val avgSpeed = when {
+            src.has("avgSpeed") -> src.optInt("avgSpeed", 0)
+            src.has("avg_speed") -> src.optInt("avg_speed", 0)
+            src.has("averageSpeed") -> src.optInt("averageSpeed", 0)
+            else -> 0
+        }
+        val maxSpeed = when {
+            src.has("maxSpeed") -> src.optInt("maxSpeed", avgSpeed)
+            src.has("max_speed") -> src.optInt("max_speed", avgSpeed)
+            else -> avgSpeed
+        }
+        val violations = when {
+            src.has("violations") -> src.optInt("violations", 0)
+            src.has("violationCount") -> src.optInt("violationCount", 0)
+            src.has("violation_count") -> src.optInt("violation_count", 0)
+            else -> 0
+        }
+        val lpgUsed = when {
+            src.has("lpgUsedLiters") -> src.optDouble("lpgUsedLiters", distKm / 10.8)
+            src.has("lpg_used") -> src.optDouble("lpg_used", distKm / 10.8)
+            else -> distKm / 10.8
+        }
+
+        return JSONObject().apply {
+            put("id", src.optString("id", "trip_${ts}_$index"))
+            put("timestamp", ts)
+            put("distanceKm", distKm)
+            put("cityKm", src.optDouble("cityKm", src.optDouble("city_km", 0.0)))
+            put("highwayKm", src.optDouble("highwayKm", src.optDouble("highway_km", 0.0)))
+            put("avgSpeed", avgSpeed)
+            put("maxSpeed", maxSpeed)
+            put("violations", violations)
+            put("lpgUsedLiters", lpgUsed)
+            put("durationMs", src.optLong("durationMs", src.optLong("duration_ms", 0L)))
+            put("movingMs", src.optLong("movingMs", src.optLong("moving_ms", 0L)))
+            put("stoppedMs", src.optLong("stoppedMs", src.optLong("stopped_ms", 0L)))
+            put("vehicleType", src.optString("vehicleType", TrackingService.currentVehicleType))
+            if (src.has("routeLabel")) put("routeLabel", src.optString("routeLabel"))
+            if (src.has("points")) put("points", src.optJSONArray("points"))
+        }
+    }
+
     private fun refreshHistoryScreen() {
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
         val driverName = prefs.getString("driver_name", "Sadık Uyanık") ?: "Sadık Uyanık"
@@ -819,7 +895,11 @@ class MainActivity : AppCompatActivity() {
         tvHistoryDriverName.text = driverName
 
         val raw = prefs.getString(TrackingService.KEY_TRIP_HISTORY, "[]") ?: "[]"
-        val arr = JSONArray(raw)
+        val arr = try {
+            JSONArray(raw)
+        } catch (_: Exception) {
+            JSONArray()
+        }
         tvTripHistorySub.text = "Toplam ${arr.length()} kayıtlı sürüş raporu"
 
         layoutHistoryCardsContainer.removeAllViews()
@@ -834,8 +914,8 @@ class MainActivity : AppCompatActivity() {
 
         val filteredList = mutableListOf<JSONObject>()
         for (i in 0 until arr.length()) {
-            val obj = arr.getJSONObject(i)
-            val ts = obj.optLong("timestamp", 0L)
+            val obj = normalizeTripObject(arr.getJSONObject(i), i)
+            val ts = obj.optLong("timestamp", now)
             val matches = when (historyFilterMode) {
                 "TODAY" -> ts >= calStartToday
                 "WEEK" -> (now - ts) <= 7L * 24 * 3600 * 1000L
@@ -861,11 +941,7 @@ class MainActivity : AppCompatActivity() {
             val avgSpeed = obj.optInt("avgSpeed", 0)
             val maxSpeed = obj.optInt("maxSpeed", 0)
             val violations = obj.optInt("violations", 0)
-            val lpgUsed = if (obj.has("lpgUsedLiters")) {
-                obj.optDouble("lpgUsedLiters", 0.0)
-            } else {
-                distKm / 10.8
-            }
+            val lpgUsed = obj.optDouble("lpgUsedLiters", distKm / 10.8)
             val vehicleRaw = obj.optString("vehicleType", TrackingService.currentVehicleType)
             val vehicleDisplay = if (customCarLabel.isNotBlank()) customCarLabel else getVehicleDisplayName(vehicleRaw)
             val routeLabel = obj.optString("routeLabel", "Konya Sürüşü • $timeStr (Maks $maxSpeed km/s)")
@@ -1106,8 +1182,8 @@ class MainActivity : AppCompatActivity() {
         val arr = JSONArray(prefs.getString(TrackingService.KEY_TRIP_HISTORY, "[]") ?: "[]")
         val newArr = JSONArray()
         for (i in 0 until arr.length()) {
-            val obj = arr.getJSONObject(i)
-            val id = obj.optString("id", "trip_${obj.optLong("timestamp")}")
+            val obj = normalizeTripObject(arr.getJSONObject(i), i)
+            val id = obj.optString("id", "")
             if (!selectedTripIds.contains(id)) {
                 newArr.put(obj)
             }
@@ -1161,10 +1237,10 @@ class MainActivity : AppCompatActivity() {
         var totalLpg = 0.0
         var totalViol = 0
         for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
+            val o = normalizeTripObject(arr.getJSONObject(i), i)
             val d = o.optDouble("distanceKm", 0.0)
             totalKm += d
-            totalLpg += if (o.has("lpgUsedLiters")) o.optDouble("lpgUsedLiters", 0.0) else (d / 10.8)
+            totalLpg += o.optDouble("lpgUsedLiters", d / 10.8)
             totalViol += o.optInt("violations", 0)
         }
         val summary = String.format(
@@ -1501,8 +1577,30 @@ class MainActivity : AppCompatActivity() {
         mapView.invalidate()
     }
 
+    private fun fetchOsrmJsonWithFallback(routeQueryPath: String): String? {
+        val endpoints = listOf(
+            "https://routing.openstreetmap.de/routed-car/route/v1/driving/$routeQueryPath",
+            "https://router.project-osrm.org/route/v1/driving/$routeQueryPath"
+        )
+        for (urlStr in endpoints) {
+            try {
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    setRequestProperty("User-Agent", "KAUpilot/2.1 (Android Navigation)")
+                    setRequestProperty("Accept", "application/json")
+                    connectTimeout = 10000
+                    readTimeout = 10000
+                }
+                if (conn.responseCode in 200..299) {
+                    return conn.inputStream.bufferedReader().use { it.readText() }
+                }
+            } catch (_: Exception) {
+            }
+        }
+        return null
+    }
+
     private fun getCachedCorridorRoadPoints(c: TrackingService.Corridor): List<GeoPoint>? {
-        val prefs = getSharedPreferences("corridor_road_shapes_v1", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences("corridor_road_shapes_v2", Context.MODE_PRIVATE)
         val key = String.format(
             Locale.US,
             "%s_%.5f_%.5f_%.5f_%.5f",
@@ -1554,7 +1652,7 @@ class MainActivity : AppCompatActivity() {
                         saveArr.put(pair)
                     }
                     if (saveArr.length() >= 2) {
-                        getSharedPreferences("corridor_road_shapes_v1", Context.MODE_PRIVATE)
+                        getSharedPreferences("corridor_road_shapes_v2", Context.MODE_PRIVATE)
                             .edit()
                             .putString(cacheKey, saveArr.toString())
                             .apply()
@@ -1572,28 +1670,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }.start()
-    }
-
-    private fun fetchOsrmJsonWithFallback(routeQueryPath: String): String? {
-        val endpoints = listOf(
-            "https://routing.openstreetmap.de/routed-car/route/v1/driving/$routeQueryPath",
-            "https://router.project-osrm.org/route/v1/driving/$routeQueryPath"
-        )
-        for (urlStr in endpoints) {
-            try {
-                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot/2.1 (Android Navigation)")
-                    setRequestProperty("Accept", "application/json")
-                    connectTimeout = 10000
-                    readTimeout = 10000
-                }
-                if (conn.responseCode in 200..299) {
-                    return conn.inputStream.bufferedReader().use { it.readText() }
-                }
-            } catch (_: Exception) {
-            }
-        }
-        return null
     }
 
     private fun drawCorridorsOnMap() {
@@ -1702,7 +1778,7 @@ class MainActivity : AppCompatActivity() {
                 val encoded = URLEncoder.encode(query, "UTF-8")
                 val urlStr = "https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=5&countrycodes=tr"
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot/2.0 (Android Navigation)")
+                    setRequestProperty("User-Agent", "KAUpilot/2.1 (Android Navigation)")
                     connectTimeout = 8000
                     readTimeout = 8000
                 }
@@ -1918,38 +1994,6 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     tvNavInstruction.text = "Rota çizilemedi"
                     tvNavSummary.text = e.message ?: "Bağlantı hatası"
-                }
-            }
-        }.start()
-                runOnUiThread {
-                    activeRoutePoints = points
-                    routeSteps.clear()
-                    routeSteps.addAll(parsedSteps)
-                    currentStepIndex = 0
-
-                    routeLine?.let { mapView.overlays.remove(it) }
-                    routeLine = Polyline(mapView).apply {
-                        setPoints(points)
-                        outlinePaint.color = Color.parseColor("#38BDF8")
-                        outlinePaint.strokeWidth = 14f
-                    }
-                    mapView.overlays.add(routeLine)
-                    mapView.invalidate()
-
-                    val wpSuffix = if (waypointPoints.isNotEmpty()) " (${waypointPoints.size} duraklı)" else ""
-                    tvNavInstruction.text = parsedSteps.firstOrNull()?.instruction ?: "Rota hazır"
-                    tvNavSummary.text = String.format(Locale.US, "%s%s • %.1f km • ~%d dk", currentDestinationName, wpSuffix, distKm, durMin)
-                    btnStartNavigation.visibility = if (isNavigating) View.GONE else View.VISIBLE
-                    btnSkipWaypoint.visibility = if (waypointPoints.isNotEmpty()) View.VISIBLE else View.GONE
-                    if (!isNavigating) {
-                        isMapFollowingUser = false
-                        mapView.controller.animateTo(end)
-                    }
-                }
-            } catch (_: Exception) {
-                runOnUiThread {
-                    tvNavInstruction.text = "Rota çizilemedi"
-                    tvNavSummary.text = "İnternet bağlantınızı kontrol edin"
                 }
             }
         }.start()
@@ -2371,7 +2415,7 @@ class MainActivity : AppCompatActivity() {
         val avg = obj.optInt("avgSpeed", 0)
         val maxS = obj.optInt("maxSpeed", 0)
         val viol = obj.optInt("violations", 0)
-        val lpgUsed = if (obj.has("lpgUsedLiters")) obj.optDouble("lpgUsedLiters", 0.0) else (dist / 10.8)
+        val lpgUsed = obj.optDouble("lpgUsedLiters", dist / 10.8)
         val durSec = obj.optLong("durationMs", 0L) / 1000L
         val movSec = obj.optLong("movingMs", 0L) / 1000L
         val stopSec = obj.optLong("stoppedMs", 0L) / 1000L
@@ -2755,6 +2799,23 @@ class MainActivity : AppCompatActivity() {
         }.toString(2)
     }
 
+    private fun extractFirstMatchingArray(root: JSONObject, keys: List<String>): JSONArray? {
+        for (k in keys) {
+            val direct = root.optJSONArray(k)
+            if (direct != null) return direct
+        }
+        val nestedKeys = root.keys()
+        while (nestedKeys.hasNext()) {
+            val childKey = nestedKeys.next()
+            val childObj = root.optJSONObject(childKey)
+            if (childObj != null) {
+                val found = extractFirstMatchingArray(childObj, keys)
+                if (found != null) return found
+            }
+        }
+        return null
+    }
+
     private fun restoreFromRawJsonText(rawText: String) {
         try {
             val trimmed = rawText.trim()
@@ -2764,6 +2825,7 @@ class MainActivity : AppCompatActivity() {
             val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
             val ed = prefs.edit()
             var restoredSections = 0
+            var restoredTripsCount = 0
 
             if (trimmed.startsWith("[")) {
                 val endArr = trimmed.lastIndexOf(']')
@@ -2776,8 +2838,13 @@ class MainActivity : AppCompatActivity() {
                             ed.putString(TrackingService.KEY_CUSTOM_CORRIDORS, arr.toString())
                             restoredSections++
                         }
-                        first.has("distanceKm") -> {
-                            ed.putString(TrackingService.KEY_TRIP_HISTORY, arr.toString())
+                        first.has("distanceKm") || first.has("distance") || first.has("avgSpeed") -> {
+                            val normalized = JSONArray()
+                            for (i in 0 until arr.length()) {
+                                normalized.put(normalizeTripObject(arr.getJSONObject(i), i))
+                            }
+                            ed.putString(TrackingService.KEY_TRIP_HISTORY, normalized.toString())
+                            restoredTripsCount = normalized.length()
                             restoredSections++
                         }
                         first.has("lat") && first.has("speedLimit") -> {
@@ -2798,25 +2865,40 @@ class MainActivity : AppCompatActivity() {
                 }
                 val obj = JSONObject(trimmed.substring(startIdx, endIdx + 1))
 
-                val routesArr = obj.optJSONArray("saved_routes") ?: obj.optJSONArray("routes")
+                val routesArr = extractFirstMatchingArray(obj, listOf("saved_routes", "routes", "favorites"))
                 if (routesArr != null) {
                     ed.putString("saved_routes", routesArr.toString())
                     restoredSections++
                 }
 
-                val historyArr = obj.optJSONArray("trip_history") ?: obj.optJSONArray("history")
+                val historyArr = extractFirstMatchingArray(
+                    obj,
+                    listOf("trip_history", "history", "trips", "saved_trips", "surus_gecmisi", "tripHistory")
+                )
                 if (historyArr != null) {
-                    ed.putString(TrackingService.KEY_TRIP_HISTORY, historyArr.toString())
+                    val normalized = JSONArray()
+                    for (i in 0 until historyArr.length()) {
+                        val item = historyArr.optJSONObject(i) ?: continue
+                        normalized.put(normalizeTripObject(item, i))
+                    }
+                    ed.putString(TrackingService.KEY_TRIP_HISTORY, normalized.toString())
+                    restoredTripsCount = normalized.length()
                     restoredSections++
                 }
 
-                val corridorsArr = obj.optJSONArray("custom_corridors") ?: obj.optJSONArray("corridors")
+                val corridorsArr = extractFirstMatchingArray(
+                    obj,
+                    listOf("custom_corridors", "corridors", "customCorridors", "eds_corridors")
+                )
                 if (corridorsArr != null) {
                     ed.putString(TrackingService.KEY_CUSTOM_CORRIDORS, corridorsArr.toString())
                     restoredSections++
                 }
 
-                val camerasArr = obj.optJSONArray("spot_cameras") ?: obj.optJSONArray("cameras")
+                val camerasArr = extractFirstMatchingArray(
+                    obj,
+                    listOf("spot_cameras", "cameras", "spotCameras")
+                )
                 if (camerasArr != null) {
                     ed.putString(TrackingService.KEY_SPOT_CAMERAS, camerasArr.toString())
                     restoredSections++
@@ -2859,6 +2941,9 @@ class MainActivity : AppCompatActivity() {
                 throw IllegalArgumentException("Yedek dosyasında tanınan veri bulunamadı")
             }
 
+            historyFilterMode = "ALL"
+            tvHistoryFilterLabel.text = "Tarih filtrele"
+
             ed.apply()
             sendServiceAction(TrackingService.ACTION_RELOAD_CORRIDORS)
             sendServiceAction(TrackingService.ACTION_RELOAD_LPG)
@@ -2867,7 +2952,11 @@ class MainActivity : AppCompatActivity() {
             refreshHistoryScreen()
             drawCorridorsOnMap()
             drawSpotCamerasOnMap()
-            Toast.makeText(this, "Yedek başarıyla geri yüklendi ($restoredSections bölüm)!", Toast.LENGTH_LONG).show()
+            Toast.makeText(
+                this,
+                "Yedek yüklendi ($restoredSections bölüm • $restoredTripsCount sürüş kaydı)!",
+                Toast.LENGTH_LONG
+            ).show()
         } catch (e: Exception) {
             Toast.makeText(this, "Geri yükleme hatası: ${e.message}", Toast.LENGTH_LONG).show()
         }
