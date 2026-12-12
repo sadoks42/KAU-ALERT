@@ -1535,16 +1535,12 @@ class MainActivity : AppCompatActivity() {
 
         Thread {
             try {
-                val urlStr = String.format(
+                val coordsPart = String.format(
                     Locale.US,
-                    "https://router.project-osrm.org/route/v1/driving/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson",
+                    "%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson",
                     c.startLon, c.startLat, c.endLon, c.endLat
                 )
-                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 8000
-                    readTimeout = 8000
-                }
-                val resp = conn.inputStream.bufferedReader().use { it.readText() }
+                val resp = fetchOsrmJsonWithFallback(coordsPart) ?: return@Thread
                 val routes = JSONObject(resp).optJSONArray("routes")
                 if (routes != null && routes.length() > 0) {
                     val coords = routes.getJSONObject(0).getJSONObject("geometry").getJSONArray("coordinates")
@@ -1576,6 +1572,28 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }.start()
+    }
+
+    private fun fetchOsrmJsonWithFallback(routeQueryPath: String): String? {
+        val endpoints = listOf(
+            "https://routing.openstreetmap.de/routed-car/route/v1/driving/$routeQueryPath",
+            "https://router.project-osrm.org/route/v1/driving/$routeQueryPath"
+        )
+        for (urlStr in endpoints) {
+            try {
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    setRequestProperty("User-Agent", "KAUpilot/2.1 (Android Navigation)")
+                    setRequestProperty("Accept", "application/json")
+                    connectTimeout = 10000
+                    readTimeout = 10000
+                }
+                if (conn.responseCode in 200..299) {
+                    return conn.inputStream.bufferedReader().use { it.readText() }
+                }
+            } catch (_: Exception) {
+            }
+        }
+        return null
     }
 
     private fun drawCorridorsOnMap() {
@@ -1831,12 +1849,14 @@ class MainActivity : AppCompatActivity() {
 
         Thread {
             try {
-                val urlStr = "https://router.project-osrm.org/route/v1/driving/$coordStr?overview=full&geometries=geojson&steps=true"
-                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 9000
-                    readTimeout = 9000
+                val resp = fetchOsrmJsonWithFallback("$coordStr?overview=full&geometries=geojson&steps=true")
+                if (resp == null) {
+                    runOnUiThread {
+                        tvNavInstruction.text = "Rota sunucusu yanıt vermedi"
+                        tvNavSummary.text = "Lütfen tekrar GİT tuşuna basın"
+                    }
+                    return@Thread
                 }
-                val resp = conn.inputStream.bufferedReader().use { it.readText() }
                 val root = JSONObject(resp)
                 val routes = root.getJSONArray("routes")
                 if (routes.length() == 0) return@Thread
@@ -1869,6 +1889,38 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
 
+                runOnUiThread {
+                    activeRoutePoints = points
+                    routeSteps.clear()
+                    routeSteps.addAll(parsedSteps)
+                    currentStepIndex = 0
+
+                    routeLine?.let { mapView.overlays.remove(it) }
+                    routeLine = Polyline(mapView).apply {
+                        setPoints(points)
+                        outlinePaint.color = Color.parseColor("#38BDF8")
+                        outlinePaint.strokeWidth = 14f
+                    }
+                    mapView.overlays.add(routeLine)
+                    mapView.invalidate()
+
+                    val wpSuffix = if (waypointPoints.isNotEmpty()) " (${waypointPoints.size} duraklı)" else ""
+                    tvNavInstruction.text = parsedSteps.firstOrNull()?.instruction ?: "Rota hazır"
+                    tvNavSummary.text = String.format(Locale.US, "%s%s • %.1f km • ~%d dk", currentDestinationName, wpSuffix, distKm, durMin)
+                    btnStartNavigation.visibility = if (isNavigating) View.GONE else View.VISIBLE
+                    btnSkipWaypoint.visibility = if (waypointPoints.isNotEmpty()) View.VISIBLE else View.GONE
+                    if (!isNavigating) {
+                        isMapFollowingUser = false
+                        mapView.controller.animateTo(end)
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    tvNavInstruction.text = "Rota çizilemedi"
+                    tvNavSummary.text = e.message ?: "Bağlantı hatası"
+                }
+            }
+        }.start()
                 runOnUiThread {
                     activeRoutePoints = points
                     routeSteps.clear()
