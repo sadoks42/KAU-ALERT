@@ -189,6 +189,30 @@
       filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
     }
 
+    .eds-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+      border: 1.5px solid #FFFFFF;
+      transform: translate(-50%, -50%);
+    }
+
+    .eds-pin-start {
+      background: #D97706;
+      color: #0B0F17;
+    }
+
+    .eds-pin-end {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+
     .map-top-overlay {
       position: absolute;
       top: calc(12px + env(safe-area-inset-top));
@@ -431,7 +455,7 @@
   <div class="row">
     <div>
       <div style="font-size: 22px; font-weight: 900;">KAUpilot</div>
-      <div style="font-size: 12px; color: var(--text-sub);">EDS Koridor & Akıllı Kokpit (iOS / Web)</div>
+      <div style="font-size: 12px; color: var(--text-sub);">EDS Koridor & Akıllı Kokpit</div>
     </div>
     <div class="row">
       <div id="tvDashWeather" class="pill">🌡️ --°C</div>
@@ -558,7 +582,7 @@
 
   <div class="card" style="cursor: pointer;" onclick="openCorridorsModal()">
     <div style="font-weight: 800; font-size: 15px;">📡 EDS Koridorları & Canlı Kayıt</div>
-    <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Kayıtlı koridorları gör veya yolda yeni EDS kaydet</div>
+    <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Kayıtlı koridorları gör, sil veya yolda yeni EDS kaydet</div>
   </div>
 
   <div class="card" style="cursor: pointer;" onclick="openSavedRoutesModal()">
@@ -708,10 +732,10 @@
   };
 
   const BUILTIN_CORRIDORS = [
-    { id: "k_ist_gidis", name: "Yeni İstanbul Cad. (Kampüs → Otogar)", startLat: 38.0152, startLon: 32.5135, endLat: 37.9498, endLon: 32.5112, distanceKm: 7.28, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
-    { id: "k_ist_donus", name: "Yeni İstanbul Cad. (Otogar → Kampüs)", startLat: 37.9498, startLon: 32.5115, endLat: 38.0152, endLon: 32.5138, distanceKm: 7.28, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
-    { id: "k_ank_gidis", name: "Ankara Yolu EDS (Büsan → Havaalanı)", startLat: 37.9154, startLon: 32.5361, endLat: 37.9718, endLon: 32.5642, distanceKm: 6.75, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
-    { id: "k_ank_donus", name: "Ankara Yolu EDS (Havaalanı → Büsan)", startLat: 37.9718, startLon: 32.5645, endLat: 37.9154, endLon: 32.5364, distanceKm: 6.75, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_ist_gidis", name: "Yeni İstanbul Cad. (Kampüs → Otogar)", startLat: 38.0195, startLon: 32.5122, endLat: 37.9518, endLon: 32.5124, distanceKm: 7.55, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_ist_donus", name: "Yeni İstanbul Cad. (Otogar → Kampüs)", startLat: 37.9518, startLon: 32.5127, endLat: 38.0195, endLon: 32.5125, distanceKm: 7.55, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_ank_gidis", name: "Ankara Yolu EDS (Büsan → Havaalanı)", startLat: 37.9112, startLon: 32.5335, endLat: 37.9685, endLon: 32.5628, distanceKm: 6.85, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_ank_donus", name: "Ankara Yolu EDS (Havaalanı → Büsan)", startLat: 37.9685, startLon: 32.5631, endLat: 37.9112, endLon: 32.5338, distanceKm: 6.85, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
     { id: "k_adn_gidis", name: "Adana Çevre Yolu EDS (Gidiş)", startLat: 37.8685, startLon: 32.5482, endLat: 37.8491, endLon: 32.6012, distanceKm: 5.15, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
     { id: "k_ant_gidis", name: "Antalya Çevre Yolu EDS (Gidiş)", startLat: 37.8482, startLon: 32.4735, endLat: 37.8124, endLon: 32.4291, distanceKm: 5.55, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } }
   ];
@@ -741,7 +765,6 @@
     lastTickMs: 0,
     activeCorridor: null,
     corridorStartMs: 0,
-    corridorDistKm: 0,
     tempCelsius: null,
     lastWeatherTs: 0,
     isFollowing: true,
@@ -830,12 +853,28 @@
   }
 
   function getAllCorridors() {
+    const hidden = JSON.parse(localStorage.getItem("kau_hidden_corridors") || "[]");
     const custom = JSON.parse(localStorage.getItem("kau_custom_corridors") || "[]");
-    return [...BUILTIN_CORRIDORS, ...custom];
+    return [...BUILTIN_CORRIDORS.filter(c => !hidden.includes(c.id)), ...custom];
+  }
+
+  function deleteCorridorById(id) {
+    const isBuiltIn = BUILTIN_CORRIDORS.some(c => c.id === id);
+    if (isBuiltIn) {
+      const hidden = JSON.parse(localStorage.getItem("kau_hidden_corridors") || "[]");
+      if (!hidden.includes(id)) hidden.push(id);
+      localStorage.setItem("kau_hidden_corridors", JSON.stringify(hidden));
+    } else {
+      const custom = JSON.parse(localStorage.getItem("kau_custom_corridors") || "[]").filter(c => c.id !== id);
+      localStorage.setItem("kau_custom_corridors", JSON.stringify(custom));
+    }
+    drawCorridors();
+    openCorridorsModal();
+    showToast("EDS koridoru kaldırıldı.");
   }
 
   function initMap() {
-    map = L.map("map", { zoomControl: false }).setView([37.9810, 32.5170], 15);
+    map = L.map("map", { zoomControl: false }).setView([37.9810, 32.5170], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OSM"
@@ -854,27 +893,70 @@
 
     const userIcon = L.divIcon({
       className: "",
-      html: `<div style="width:24px;height:24px;border-radius:50%;background:#D99B26;border:3px solid #FFF;box-shadow:0 0 12px #38BDF8;"></div>`,
-      iconSize: [24, 24],
-      iconAnchor: [12, 12]
+      html: `<div style="width:22px;height:22px;border-radius:50%;background:#38BDF8;border:3px solid #FFF;box-shadow:0 0 12px #38BDF8;"></div>`,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11]
     });
     userMarker = L.marker([37.9810, 32.5170], { icon: userIcon }).addTo(map);
     drawCorridors();
   }
 
-  function drawCorridors() {
+  /* GERÇEK YOL ÜZERİNE OTURTULMUŞ EDS ÇİZGİLERİ VE GİRİŞ/ÇIKIŞ TABELALARI */
+  async function getRoadSnappedGeometry(c) {
+    const cacheKey = "kau_geom_v2_" + c.id;
+    const cached = localStorage.getItem(cacheKey);
+    if (cached) {
+      try { return JSON.parse(cached); } catch (e) {}
+    }
+    try {
+      const url = `https://router.project-osrm.org/route/v1/driving/${c.startLon},${c.startLat};${c.endLon},${c.endLat}?overview=full&geometries=geojson`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.routes && data.routes[0]) {
+        const pts = data.routes[0].geometry.coordinates.map(p => [p[1], p[0]]);
+        localStorage.setItem(cacheKey, JSON.stringify(pts));
+        return pts;
+      }
+    } catch (e) {}
+    return [[c.startLat, c.startLon], [c.endLat, c.endLon]];
+  }
+
+  async function drawCorridors() {
     corridorLayers.forEach(l => map.removeLayer(l));
     corridorLayers = [];
-    getAllCorridors().forEach(c => {
+    const list = getAllCorridors();
+
+    for (const c of list) {
       const isAct = state.activeCorridor && state.activeCorridor.id === c.id;
-      const line = L.polyline([[c.startLat, c.startLon], [c.endLat, c.endLon]], {
-        color: isAct ? "#10B981" : "#D99B26",
+      const pts = await getRoadSnappedGeometry(c);
+      const lim = c.limits[state.vehicleType] || 82;
+
+      const line = L.polyline(pts, {
+        color: isAct ? "#10B981" : "#F59E0B",
         weight: isAct ? 7 : 5,
-        dashArray: isAct ? null : "10, 8"
+        opacity: 0.88
       }).addTo(map);
-      line.bindPopup(`<b>${c.name}</b><br>Mesafe: ${c.distanceKm} km`);
+      line.bindPopup(`<b>${c.name}</b><br>Limit: ${lim} km/s • Mesafe: ${c.distanceKm} km`);
       corridorLayers.push(line);
-    });
+
+      const startPt = pts[0] || [c.startLat, c.startLon];
+      const endPt = pts[pts.length - 1] || [c.endLat, c.endLon];
+
+      const startIcon = L.divIcon({
+        className: "",
+        html: `<div class="eds-pin eds-pin-start">📡 EDS ${lim}</div>`,
+        iconSize: [0, 0]
+      });
+      const endIcon = L.divIcon({
+        className: "",
+        html: `<div class="eds-pin eds-pin-end">🏁 ÇIKIŞ</div>`,
+        iconSize: [0, 0]
+      });
+
+      const m1 = L.marker(startPt, { icon: startIcon }).addTo(map).bindPopup(`<b>EDS Giriş:</b> ${c.name}`);
+      const m2 = L.marker(endPt, { icon: endIcon }).addTo(map).bindPopup(`<b>EDS Çıkış:</b> ${c.name}`);
+      corridorLayers.push(m1, m2);
+    }
   }
 
   function haversineKm(lat1, lon1, lat2, lon2) {
@@ -1022,7 +1104,6 @@
       if (!state.activeCorridor && d <= 0.06 && speedKmh > 15) {
         state.activeCorridor = c;
         state.corridorStartMs = Date.now();
-        state.corridorDistKm = 0;
         const lim = c.limits[state.vehicleType] || 82;
         speak(`${c.name} EDS koridoruna girildi. Hız sınırı ${lim} kilometre.`);
         drawCorridors();
@@ -1145,7 +1226,7 @@
       if (arr.length === 1) {
         setDestination(parseFloat(arr[0].lat), parseFloat(arr[0].lon), arr[0].display_name.split(",")[0]);
       } else {
-        const listHtml = arr.map((it, idx) =>
+        const listHtml = arr.map((it) =>
           `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="closeModal(); setDestination(${it.lat}, ${it.lon}, '${it.display_name.split(",")[0].replace(/'/g, "")}')">${it.display_name}</div>`
         ).join("");
         openModal(`<div style="font-weight:900; margin-bottom:10px;">Konum Seçin</div>${listHtml}`);
@@ -1423,7 +1504,7 @@
 
   function openVehicleModal() {
     const items = Object.keys(VEHICLE_LIMITS).map(k =>
-      `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="state.vehicleType='${k}'; localStorage.setItem('kau_vehicle','${k}'); refreshSubtitles(); closeModal();">🚘 ${VEHICLE_LIMITS[k].label}</div>`
+      `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="state.vehicleType='${k}'; localStorage.setItem('kau_vehicle','${k}'); drawCorridors(); refreshSubtitles(); closeModal();">🚘 ${VEHICLE_LIMITS[k].label}</div>`
     ).join("");
     openModal(`<div style="font-weight:900; margin-bottom:10px;">Araç Sınıfı Seçin</div>${items}`);
   }
@@ -1470,11 +1551,16 @@
 
   function openCorridorsModal() {
     const listHtml = getAllCorridors().map(c =>
-      `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="closeModal(); switchScreen('viewMapCockpit'); map.setView([${c.startLat}, ${c.startLon}], 15);">📡 <b>${c.name}</b> (${c.distanceKm} km)</div>`
+      `<div class="card row" style="margin-bottom:8px; padding:10px;">
+        <div style="flex:1; cursor:pointer;" onclick="closeModal(); switchScreen('viewMapCockpit'); map.setView([${c.startLat}, ${c.startLon}], 14);">
+          📡 <b>${c.name}</b><br><span style="font-size:11px; color:var(--text-sub);">${c.distanceKm} km</span>
+        </div>
+        <button class="btn btn-red" style="padding:6px 10px; font-size:11px;" onclick="deleteCorridorById('${c.id}')">🗑️ Sil</button>
+      </div>`
     ).join("");
     openModal(`
       <div style="font-weight:900; font-size:16px; margin-bottom:10px;">EDS Koridorları</div>
-      ${listHtml}
+      ${listHtml || '<div style="color:var(--text-sub); font-size:13px; margin-bottom:10px;">Aktif koridor bulunmuyor.</div>'}
       <button class="btn btn-amber" style="width:100%; margin-top:6px;" onclick="toggleLiveCorridorRec()">${state.liveRecStart ? "⏹ EDS Bitişini Kaydet" : "🔴 Canlı EDS Koridoru Başlat"}</button>
     `);
   }
