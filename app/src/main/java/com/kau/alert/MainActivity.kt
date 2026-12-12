@@ -45,7 +45,14 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import org.json.JSONArray
 import org.json.JSONObject
 import org.osmdroid.config.Configuration
@@ -97,6 +104,10 @@ class MainActivity : AppCompatActivity() {
     private var historyFilterMode = "ALL"
     private var isHistorySelectMode = false
     private val selectedTripIds = mutableSetOf<String>()
+
+    private lateinit var previewLocationClient: FusedLocationProviderClient
+    private var previewLocationCallback: LocationCallback? = null
+    private var hasCenteredInitialFix = false
 
     private lateinit var viewDashboard: ScrollView
     private lateinit var viewExpertMenu: ScrollView
@@ -289,6 +300,7 @@ class MainActivity : AppCompatActivity() {
     ) { permissions ->
         val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
         if (fineGranted) {
+            startScreenLocationUpdates()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
                 ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 != PackageManager.PERMISSION_GRANTED
@@ -325,6 +337,7 @@ class MainActivity : AppCompatActivity() {
             getSharedPreferences("osmdroid_prefs", Context.MODE_PRIVATE)
         )
         Configuration.getInstance().userAgentValue = packageName
+        previewLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         setContentView(R.layout.activity_main)
 
@@ -346,6 +359,7 @@ class MainActivity : AppCompatActivity() {
         refreshHistoryScreen()
         drawGaugeBitmap(0, 82, false)
         startSplashAnimation()
+        startScreenLocationUpdates()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -371,6 +385,66 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    private fun startScreenLocationUpdates() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        // İlk açılışta son bilinen konumu anında çekip haritayı hazırla
+        previewLocationClient.lastLocation.addOnSuccessListener { loc ->
+            if (loc != null) {
+                onPreviewLocationReceived(loc)
+            }
+        }
+
+        if (previewLocationCallback != null) return
+
+        val req = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1500L)
+            .setMinUpdateIntervalMillis(1000L)
+            .build()
+
+        previewLocationCallback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                val loc = result.lastLocation ?: return
+                onPreviewLocationReceived(loc)
+            }
+        }
+        previewLocationClient.requestLocationUpdates(req, previewLocationCallback!!, Looper.getMainLooper())
+    }
+
+    private fun stopScreenLocationUpdates() {
+        previewLocationCallback?.let { cb ->
+            previewLocationClient.removeLocationUpdates(cb)
+        }
+        previewLocationCallback = null
+    }
+
+    private fun onPreviewLocationReceived(loc: Location) {
+        TrackingService.lastLocation = loc
+        val gp = GeoPoint(loc.latitude, loc.longitude)
+        fetchWeatherIfNeeded(loc.latitude, loc.longitude)
+        updateUserMarker(gp, if (loc.hasBearing()) loc.bearing else 0f)
+
+        if (!hasCenteredInitialFix && ::mapView.isInitialized) {
+            hasCenteredInitialFix = true
+            mapView.controller.setCenter(gp)
+            mapView.controller.setZoom(16.0)
+        } else if (currentScreen == ScreenState.MAP_COCKPIT && isMapFollowingUser && !TrackingService.isRunning) {
+            mapView.controller.animateTo(gp)
+        }
+
+        if (!TrackingService.isRunning) {
+            val speedKmh = if (loc.hasSpeed()) (loc.speed * 3.6f).toInt() else 0
+            tvSideCurrentSpeed.text = "$speedKmh"
+            tvDashCurrentSpeed.text = "$speedKmh"
+            if (isNavigating) {
+                evaluateActiveNavigation(loc)
+            }
+        }
     }
 
     private fun startSplashAnimation() {
@@ -565,8 +639,13 @@ class MainActivity : AppCompatActivity() {
         mapView.setMultiTouchControls(true)
         mapView.controller.setZoom(15.5)
 
-        val startPoint = TrackingService.lastLocation?.let { GeoPoint(it.latitude, it.longitude) }
-            ?: GeoPoint(37.9810, 32.5170)
+        val initialLoc = TrackingService.lastLocation
+        val startPoint = if (initialLoc != null) {
+            hasCenteredInitialFix = true
+            GeoPoint(initialLoc.latitude, initialLoc.longitude)
+        } else {
+            GeoPoint(37.9810, 32.5170)
+        }
         mapView.controller.setCenter(startPoint)
 
         fetchWeatherIfNeeded(startPoint.latitude, startPoint.longitude)
@@ -593,7 +672,7 @@ class MainActivity : AppCompatActivity() {
 
         drawCorridorsOnMap()
         drawSpotCamerasOnMap()
-        updateUserMarker(startPoint, 0f)
+        updateUserMarker(startPoint, initialLoc?.let { if (it.hasBearing()) it.bearing else 0f } ?: 0f)
     }
 
     private fun fetchWeatherIfNeeded(lat: Double, lon: Double) {
@@ -721,6 +800,7 @@ class MainActivity : AppCompatActivity() {
 
         cardPlanRoute.setOnClickListener {
             switchScreen(ScreenState.MAP_COCKPIT)
+            recenterOnUser()
             etSearchDestination.requestFocus()
             val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             imm.showSoftInput(etSearchDestination, InputMethodManager.SHOW_IMPLICIT)
@@ -728,10 +808,14 @@ class MainActivity : AppCompatActivity() {
 
         cardFindStation.setOnClickListener {
             switchScreen(ScreenState.MAP_COCKPIT)
+            recenterOnUser()
             searchNearbyStations()
         }
 
         itemFreeDrive.setOnClickListener {
+            if (!TrackingService.isRunning) {
+                checkPermissionsAndStart()
+            }
             switchScreen(ScreenState.MAP_COCKPIT)
             recenterOnUser()
         }
@@ -762,6 +846,9 @@ class MainActivity : AppCompatActivity() {
         navHistShare.setOnClickListener { shareHistorySummaryReport() }
         navHistGuide.setOnClickListener { showUsageGuideDialog() }
         navHistDrive.setOnClickListener {
+            if (!TrackingService.isRunning) {
+                checkPermissionsAndStart()
+            }
             switchScreen(ScreenState.MAP_COCKPIT)
             recenterOnUser()
         }
@@ -834,7 +921,6 @@ class MainActivity : AppCompatActivity() {
                     distMeters = firstStep?.distanceMeters?.toInt() ?: 0
                 )
 
-                // Hava sıcaklığı 3°C ve altındaysa gizli buzlanma sesli uyarısı ekle
                 val temp = currentTemperatureCelsius
                 val spokenMessage = if (temp != null && temp <= 3.0) {
                     val tempInt = Math.round(temp).toInt()
@@ -945,7 +1031,6 @@ class MainActivity : AppCompatActivity() {
         viewExpertMenu.setBackgroundColor(bgMain)
         viewHistoryScreen.setBackgroundColor(bgMain)
 
-        // Dashboard metin ve kartları
         tvDashTitle.setTextColor(textPrimary)
         tvGaugeAvgSpeed.setTextColor(textPrimary)
         tvDashWeather.background = makeRoundedBg(cardFill, cardStroke, 10)
@@ -962,7 +1047,6 @@ class MainActivity : AppCompatActivity() {
         tvExpertHubTitle.setTextColor(amberTitleColor)
         btnDashOpenHistory.background = makeRoundedBg(cardFill, cardStroke, 14)
 
-        // Dashboard istatistik kartı (parent LinearLayout)
         (tvDashCurrentSpeed.parent?.parent?.parent as? View)?.background = makeRoundedBg(cardFill, cardStroke, 16)
         tvDashCurrentSpeed.setTextColor(textPrimary)
         tvDashTotalDist.setTextColor(textPrimary)
@@ -971,7 +1055,6 @@ class MainActivity : AppCompatActivity() {
         tvDashCityDist.setTextColor(textSecondary)
         tvDashHighwayDist.setTextColor(textSecondary)
 
-        // Uzman Menü kartları
         btnExpertBack.background = makeRoundedBg(cardFill, cardStroke, 12)
         btnExpertBack.setTextColor(amberTitleColor)
         cardPlanRoute.background = makeRoundedBg(cardAccentFill, cardAccentStroke, 16)
@@ -984,7 +1067,6 @@ class MainActivity : AppCompatActivity() {
         itemBackupRestore.background = makeRoundedBg(cardFill, cardStroke, 14)
         itemPreferences.background = makeRoundedBg(cardFill, cardStroke, 14)
 
-        // Sürüş geçmişi üst araçları
         btnHistorySettings.background = makeRoundedBg(cardFill, cardStroke, 10)
         btnHistoryProfile.background = makeRoundedBg(cardFill, cardStroke, 10)
         btnHistoryExit.background = makeRoundedBg(cardFill, cardStroke, 10)
@@ -994,7 +1076,6 @@ class MainActivity : AppCompatActivity() {
         btnHistorySelectMode.background = makeRoundedBg(cardFill, cardStroke, 12)
         tvHistorySelectLabel.setTextColor(amberTitleColor)
 
-        // Harita kokpiti üst arama ve sağ yüzen butonlar
         val searchBgFill = if (isNightTheme) "#F00F172A" else "#F5FFFFFF"
         val searchInputFill = if (isNightTheme) "#1E293B" else "#F1F5F9"
         layoutSearchHeader.background = makeRoundedBg(searchBgFill, cardStroke, 16)
@@ -2057,7 +2138,8 @@ class MainActivity : AppCompatActivity() {
             mapView.controller.animateTo(gp)
             mapView.controller.setZoom(16.2)
         } else {
-            Toast.makeText(this, "GPS konumu bekleniyor...", Toast.LENGTH_SHORT).show()
+            startScreenLocationUpdates()
+            Toast.makeText(this, "GPS konumu alınıyor...", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -2570,7 +2652,6 @@ class MainActivity : AppCompatActivity() {
                 longitude = center.longitude
             }
 
-            // 1. Aşama: Çoklu Overpass aynaları ile detaylı LPG/Akaryakıt taraması
             val query = String.format(
                 Locale.US,
                 "[out:json][timeout:10];(node[\"amenity\"=\"fuel\"](around:10000,%.5f,%.5f);way[\"amenity\"=\"fuel\"](around:10000,%.5f,%.5f););out center;",
@@ -2618,7 +2699,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            // 2. Aşama (Yedek): Overpass sunucuları meşgulse Nominatim üzerinden akaryakıt istasyonu ara
             if (stationList.isEmpty()) {
                 try {
                     val dLat = 0.12
@@ -3701,6 +3781,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        startScreenLocationUpdates()
         if (currentScreen == ScreenState.MAP_COCKPIT && ::mapView.isInitialized) {
             mapView.onResume()
         }
@@ -3708,6 +3789,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        stopScreenLocationUpdates()
         if (::mapView.isInitialized) {
             mapView.onPause()
         }
