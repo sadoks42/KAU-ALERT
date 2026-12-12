@@ -33,7 +33,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.sin
 
 class TrackingService : Service() {
@@ -450,6 +449,8 @@ class TrackingService : Service() {
     private var entryTimeMillis: Long = 0L
     private var lastTrackLocation: Location? = null
     private var manualTraveledKm: Double = 0.0
+    private var lastCorridorTraveledKm: Double = 0.0
+    private var lastCorridorRemainingKm: Double = 0.0
 
     // 500m ön uyarı ve sabit kamera uyarı hafızası
     private val preWarnedCorridorTimestamps = mutableMapOf<String, Long>()
@@ -476,8 +477,7 @@ class TrackingService : Service() {
     private var cityDistanceKm: Double = 0.0
     private var highwayDistanceKm: Double = 0.0
     private var violationCount: Int = 0
-        private var tripLpgStartLiters: Double = 26.0
-
+    private var tripLpgStartLiters: Double = 26.0
 
     private val tripBreadcrumbs = mutableListOf<Pair<Double, Double>>()
     private var lastBreadcrumbLocation: Location? = null
@@ -548,13 +548,27 @@ class TrackingService : Service() {
             val delta = (now - lastTimerTickMillis).coerceAtLeast(0L)
             lastTimerTickMillis = now
 
-            if (!isPaused) {
+            if (isPaused) {
+                // Mola açıkken aktif sürüş sayacı durur, mola/duraklama sayacı işler
+                stoppedMillis += delta
+            } else {
                 val speedKmh = lastLocation?.let { if (it.hasSpeed()) it.speed * 3.6f else 0f } ?: 0f
                 if (speedKmh >= 3.0f) {
                     movingMillis += delta
                 } else {
                     stoppedMillis += delta
                 }
+            }
+
+            // Aktif EDS koridoru içindeyken mola verilse bile güvenli süreyi ve düşen ortalama hızı canlı güncelle
+            if (activeCorridor != null) {
+                val curSpd = if (isPaused) 0 else (lastLocation?.let { if (it.hasSpeed()) (it.speed * 3.6f).toInt() else 0 } ?: 0)
+                val overallAvg = if (movingMillis > 3000L && totalDistanceKm > 0.02) {
+                    (totalDistanceKm / (movingMillis / 3_600_000.0)).toInt()
+                } else {
+                    curSpd
+                }
+                refreshActiveCorridorLive(now, curSpd, overallAvg)
             }
 
             sendCurrentStateBroadcast()
@@ -728,6 +742,20 @@ class TrackingService : Service() {
 
     private fun togglePauseState() {
         if (!isRunning) return
+        val now = System.currentTimeMillis()
+        val delta = (now - lastTimerTickMillis).coerceAtLeast(0L)
+        lastTimerTickMillis = now
+        if (isPaused) {
+            stoppedMillis += delta
+        } else {
+            val speedKmh = lastLocation?.let { if (it.hasSpeed()) it.speed * 3.6f else 0f } ?: 0f
+            if (speedKmh >= 3.0f) {
+                movingMillis += delta
+            } else {
+                stoppedMillis += delta
+            }
+        }
+
         isPaused = !isPaused
         lastTripLocation = null
         lastTrackLocation = lastLocation
@@ -767,7 +795,6 @@ class TrackingService : Service() {
         loadLpgState()
         tripLpgStartLiters = lpgRemainingLiters
 
-
         tripBreadcrumbs.clear()
         lastBreadcrumbLocation = null
         lastLocation?.let { loc ->
@@ -798,7 +825,7 @@ class TrackingService : Service() {
 
         if (totalDistanceKm >= 0.30) {
             val now = System.currentTimeMillis()
-            val totalMs = if (trackingStartMillis > 0L) (now - trackingStartMillis).coerceAtLeast(0L) else 0L
+            val totalMs = (movingMillis + stoppedMillis).coerceAtLeast(0L)
             val avgSpeed = if (movingMillis > 3000L && totalDistanceKm > 0.02) {
                 (totalDistanceKm / (movingMillis / 3_600_000.0)).toInt()
             } else {
@@ -826,7 +853,6 @@ class TrackingService : Service() {
                 val usedLpg = (tripLpgStartLiters - lpgRemainingLiters).coerceAtLeast(0.0)
                 put("lpgUsedLiters", String.format(Locale.US, "%.2f", usedLpg).toDouble())
                 put("vehicleType", currentVehicleType)
-
                 put("points", ptsArr)
             }
             pendingFinishedTripJson = tripObj.toString()
@@ -971,6 +997,8 @@ class TrackingService : Service() {
         entryTimeMillis = System.currentTimeMillis()
         lastTrackLocation = lastLocation
         manualTraveledKm = 0.0
+        lastCorridorTraveledKm = 0.0
+        lastCorridorRemainingKm = corridor.distanceKm
         lastWarningMillis = 0L
         wasOverSpeed = false
         pendingOverpassCrossMillis = 0L
@@ -1115,12 +1143,23 @@ class TrackingService : Service() {
     }
 
     private fun processLocation(location: Location) {
+        val now = System.currentTimeMillis()
         if (isPaused) {
+            // Mola açıkken mesafe ve LPG düşmez; koridordaysan EDS süresi canlı akmaya devam eder
+            lastTripLocation = location
+            lastTrackLocation = location
+            if (activeCorridor != null) {
+                val overallAvg = if (movingMillis > 3000L && totalDistanceKm > 0.02) {
+                    (totalDistanceKm / (movingMillis / 3_600_000.0)).toInt()
+                } else {
+                    0
+                }
+                refreshActiveCorridorLive(now, 0, overallAvg)
+            }
             sendCurrentStateBroadcast()
             return
         }
 
-        val now = System.currentTimeMillis()
         if (recentlyFinishedId != null && now - recentlyFinishedMillis > 45_000L) {
             recentlyFinishedId = null
         }
@@ -1313,6 +1352,17 @@ class TrackingService : Service() {
             remainingKm = (c.distanceKm - traveledKm).coerceAtLeast(0.0)
         }
         lastTrackLocation = location
+        lastCorridorTraveledKm = traveledKm
+        lastCorridorRemainingKm = remainingKm
+
+        refreshActiveCorridorLive(now, currentSpeedKmh, overallAvg)
+    }
+
+    private fun refreshActiveCorridorLive(now: Long, currentSpeedKmh: Int, overallAvg: Int) {
+        val c = activeCorridor ?: return
+        val elapsedSec = ((now - entryTimeMillis) / 1000.0).coerceAtLeast(0.1)
+        val traveledKm = lastCorridorTraveledKm
+        val remainingKm = lastCorridorRemainingKm
 
         val officialLimit = c.limits[currentVehicleType] ?: c.limits["otomobil"] ?: 82
         val safeLimit = (officialLimit - getSafetyMargin()).coerceAtLeast(20)
@@ -1335,10 +1385,10 @@ class TrackingService : Service() {
         currentOfficialLimit = officialLimit
         currentTargetSpeed = targetSpeed
 
-        val isOverSafe = corridorAvgSpeed > safeLimit || (targetSpeed < safeLimit && currentSpeedKmh > targetSpeed + 1)
+        val isOverSafe = corridorAvgSpeed > safeLimit || (!isPaused && targetSpeed < safeLimit && currentSpeedKmh > targetSpeed + 1)
         isCurrentDanger = isOverSafe
 
-        if (isOverSafe) {
+        if (isOverSafe && !isPaused) {
             wasOverSpeed = true
             if (now - lastWarningMillis >= 15_000L) {
                 lastWarningMillis = now
@@ -1396,8 +1446,8 @@ class TrackingService : Service() {
     }
 
     private fun sendCurrentStateBroadcast() {
-        val totalMs = if (isRunning && trackingStartMillis > 0L) {
-            (System.currentTimeMillis() - trackingStartMillis).coerceAtLeast(0L)
+        val totalMs = if (isRunning) {
+            (movingMillis + stoppedMillis).coerceAtLeast(0L)
         } else {
             0L
         }
