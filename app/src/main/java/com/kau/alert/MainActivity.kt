@@ -256,6 +256,7 @@ class MainActivity : AppCompatActivity() {
 
     private var lastWeatherFetchMillis = 0L
     private var lastWeatherText = "🌡️ --°C"
+    private var currentTemperatureCelsius: Double? = null
 
     private val exportBackupFileLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -539,23 +540,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun styleCockpitWidgets() {
-        layoutSearchHeader.background = makeRoundedBg("#F00F172A", "#263348", 16)
-        etSearchDestination.background = makeRoundedBg("#1E293B", "#334155", 10)
-        cardPrimaryTurnBox.background = makeRoundedBg("#065F46", "#10B981", 18, 2)
-        layoutNextStepPill.background = makeRoundedBg("#022C22", "#065F46", 12)
-
-        val circleToolBg = {
-            GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.parseColor("#F00F172A"))
-                setStroke(dp(1), Color.parseColor("#334155"))
-            }
-        }
-        btnMapRecenter.background = circleToolBg()
-        btnMapVoiceToggle.background = circleToolBg()
-        btnMapThemeToggle.background = circleToolBg()
-        btnMapFuelPopup.background = circleToolBg()
-        btnMapQuickReport.background = circleToolBg()
+        // KAUpilot imza Kehribar / Altın sarısı yönlendirme kartı
+        cardPrimaryTurnBox.background = makeRoundedBg("#9A5B13", "#FBBF24", 18, 2)
+        layoutNextStepPill.background = makeRoundedBg("#5C3409", "#D97706", 12, 1)
 
         badgeCircularSpeed.background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
@@ -625,12 +612,14 @@ class MainActivity : AppCompatActivity() {
                     lat, lon
                 )
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.5 (Android)")
                     connectTimeout = 6000
                     readTimeout = 6000
                 }
                 val resp = conn.inputStream.bufferedReader().use { it.readText() }
                 val cw = JSONObject(resp).getJSONObject("current_weather")
-                val temp = Math.round(cw.getDouble("temperature")).toInt()
+                val rawTemp = cw.getDouble("temperature")
+                val temp = Math.round(rawTemp).toInt()
                 val code = cw.optInt("weathercode", 0)
                 val icon = when (code) {
                     0 -> "☀️"
@@ -643,6 +632,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 val formatted = "$icon ${temp}°C"
                 runOnUiThread {
+                    currentTemperatureCelsius = rawTemp
                     lastWeatherText = formatted
                     tvDashWeather.text = formatted
                     tvMapWeather.text = formatted
@@ -843,7 +833,22 @@ class MainActivity : AppCompatActivity() {
                     nextStep = routeSteps.getOrNull(1),
                     distMeters = firstStep?.distanceMeters?.toInt() ?: 0
                 )
-                speakGuidance(firstInstr)
+
+                // Hava sıcaklığı 3°C ve altındaysa gizli buzlanma sesli uyarısı ekle
+                val temp = currentTemperatureCelsius
+                val spokenMessage = if (temp != null && temp <= 3.0) {
+                    val tempInt = Math.round(temp).toInt()
+                    Toast.makeText(
+                        this,
+                        "❄️ Dikkat: Hava ${tempInt}°C — Gizli buzlanma riski!",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    "Dikkat, hava sıcaklığı $tempInt derece. Yolda gizli buzlanma olabilir, lütfen dikkatli sürün. $firstInstr"
+                } else {
+                    firstInstr
+                }
+
+                speakGuidance(spokenMessage)
                 recenterOnUser()
             }
         }
@@ -928,18 +933,98 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyTheme() {
         val bgMain = if (isNightTheme) Color.parseColor("#0B0F17") else Color.parseColor("#F1F5F9")
+        val cardFill = if (isNightTheme) "#151C28" else "#FFFFFF"
+        val cardAccentFill = if (isNightTheme) "#192234" else "#FFFBEB"
+        val cardStroke = if (isNightTheme) "#232D3F" else "#CBD5E1"
+        val cardAccentStroke = if (isNightTheme) "#D99B26" else "#D97706"
         val textPrimary = if (isNightTheme) Color.parseColor("#F8FAFC") else Color.parseColor("#0F172A")
+        val textSecondary = if (isNightTheme) Color.parseColor("#CBD5E1") else Color.parseColor("#334155")
+        val amberTitleColor = if (isNightTheme) Color.parseColor("#D99B26") else Color.parseColor("#B45309")
 
         viewDashboard.setBackgroundColor(bgMain)
         viewExpertMenu.setBackgroundColor(bgMain)
         viewHistoryScreen.setBackgroundColor(bgMain)
+
+        // Dashboard metin ve kartları
         tvDashTitle.setTextColor(textPrimary)
         tvGaugeAvgSpeed.setTextColor(textPrimary)
+        tvDashWeather.background = makeRoundedBg(cardFill, cardStroke, 10)
+        tvDashWeather.setTextColor(textSecondary)
+
+        rowVehicleSelector.background = makeRoundedBg(cardFill, cardStroke, 12)
+        tvDashVehicleName.setTextColor(textPrimary)
+        btnThemeToggle.background = makeRoundedBg(cardFill, cardStroke, 12)
+        tvThemeLabel.setTextColor(textSecondary)
+        btnAutoStartToggle.background = makeRoundedBg(cardFill, cardStroke, 12)
+        tvAutoStartLabel.setTextColor(amberTitleColor)
+
+        btnOpenExpertHub.background = makeRoundedBg(cardAccentFill, cardAccentStroke, 14)
+        tvExpertHubTitle.setTextColor(amberTitleColor)
+        btnDashOpenHistory.background = makeRoundedBg(cardFill, cardStroke, 14)
+
+        // Dashboard istatistik kartı (parent LinearLayout)
+        (tvDashCurrentSpeed.parent?.parent?.parent as? View)?.background = makeRoundedBg(cardFill, cardStroke, 16)
+        tvDashCurrentSpeed.setTextColor(textPrimary)
+        tvDashTotalDist.setTextColor(textPrimary)
+        tvDashDuration.setTextColor(textPrimary)
+        tvDashMaxSpeed.setTextColor(textSecondary)
+        tvDashCityDist.setTextColor(textSecondary)
+        tvDashHighwayDist.setTextColor(textSecondary)
+
+        // Uzman Menü kartları
+        btnExpertBack.background = makeRoundedBg(cardFill, cardStroke, 12)
+        btnExpertBack.setTextColor(amberTitleColor)
+        cardPlanRoute.background = makeRoundedBg(cardAccentFill, cardAccentStroke, 16)
+        cardFindStation.background = makeRoundedBg(cardFill, cardStroke, 16)
+        itemFreeDrive.background = makeRoundedBg(cardFill, cardStroke, 14)
+        itemTripHistory.background = makeRoundedBg(cardFill, cardStroke, 14)
+        itemLpgTracker.background = makeRoundedBg(cardFill, cardStroke, 14)
+        itemRoutines.background = makeRoundedBg(cardFill, cardStroke, 14)
+        itemSavedPlans.background = makeRoundedBg(cardFill, cardStroke, 14)
+        itemBackupRestore.background = makeRoundedBg(cardFill, cardStroke, 14)
+        itemPreferences.background = makeRoundedBg(cardFill, cardStroke, 14)
+
+        // Sürüş geçmişi üst araçları
+        btnHistorySettings.background = makeRoundedBg(cardFill, cardStroke, 10)
+        btnHistoryProfile.background = makeRoundedBg(cardFill, cardStroke, 10)
+        btnHistoryExit.background = makeRoundedBg(cardFill, cardStroke, 10)
+        btnHistoryExit.setTextColor(textPrimary)
+        btnHistoryFilterDate.background = makeRoundedBg(cardFill, cardStroke, 12)
+        tvHistoryFilterLabel.setTextColor(textSecondary)
+        btnHistorySelectMode.background = makeRoundedBg(cardFill, cardStroke, 12)
+        tvHistorySelectLabel.setTextColor(amberTitleColor)
+
+        // Harita kokpiti üst arama ve sağ yüzen butonlar
+        val searchBgFill = if (isNightTheme) "#F00F172A" else "#F5FFFFFF"
+        val searchInputFill = if (isNightTheme) "#1E293B" else "#F1F5F9"
+        layoutSearchHeader.background = makeRoundedBg(searchBgFill, cardStroke, 16)
+        etSearchDestination.background = makeRoundedBg(searchInputFill, cardStroke, 10)
+        etSearchDestination.setTextColor(textPrimary)
+        btnMapBack.setTextColor(textPrimary)
+
+        val circleToolBg = {
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor(searchBgFill))
+                setStroke(dp(1), Color.parseColor(cardStroke))
+            }
+        }
+        btnMapRecenter.background = circleToolBg()
+        btnMapVoiceToggle.background = circleToolBg()
+        btnMapThemeToggle.background = circleToolBg()
+        btnMapFuelPopup.background = circleToolBg()
+        btnMapQuickReport.background = circleToolBg()
 
         tvThemeIcon.text = if (isNightTheme) "🌙" else "☀️"
         tvThemeLabel.text = if (isNightTheme) "Gece" else "Gündüz"
         btnMapThemeToggle.text = if (isNightTheme) "☀" else "🌙"
         btnMapVoiceToggle.text = if (isVoiceMuted) "🔇" else "🔊"
+
+        drawGaugeBitmap(
+            tvGaugeAvgSpeed.text.toString().toIntOrNull() ?: 0,
+            82,
+            false
+        )
 
         if (::mapView.isInitialized) {
             mapView.setTileSource(TileSourceFactory.MAPNIK)
@@ -950,6 +1035,7 @@ class MainActivity : AppCompatActivity() {
             }
             mapView.invalidate()
         }
+        refreshHistoryScreen()
     }
 
     private fun getVehicleDisplayName(type: String): String {
@@ -972,9 +1058,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshAutoStartDisplay() {
         tvAutoStartLabel.text = if (TrackingService.autoStartEnabled) "Oto.Açık" else "Oto.Kapalı"
-        tvAutoStartLabel.setTextColor(
-            if (TrackingService.autoStartEnabled) Color.parseColor("#D99B26") else Color.parseColor("#94A3B8")
-        )
+        val amber = if (isNightTheme) Color.parseColor("#D99B26") else Color.parseColor("#B45309")
+        val muted = if (isNightTheme) Color.parseColor("#94A3B8") else Color.parseColor("#64748B")
+        tvAutoStartLabel.setTextColor(if (TrackingService.autoStartEnabled) amber else muted)
     }
 
     private fun refreshLpgSubtitle() {
@@ -1117,6 +1203,13 @@ class MainActivity : AppCompatActivity() {
         val dateFmt = SimpleDateFormat("dd.MM.yyyy", Locale("tr", "TR"))
         val timeFmt = SimpleDateFormat("HH:mm", Locale("tr", "TR"))
 
+        val cardBgNormal = if (isNightTheme) "#151C28" else "#FFFFFF"
+        val cardBgSel = if (isNightTheme) "#262015" else "#FEF3C7"
+        val borderNormal = if (isNightTheme) "#232D3F" else "#CBD5E1"
+        val dividerHex = if (isNightTheme) "#222938" else "#E2E8F0"
+        val textMain = if (isNightTheme) Color.parseColor("#F8FAFC") else Color.parseColor("#0F172A")
+        val textSub = if (isNightTheme) Color.parseColor("#94A3B8") else Color.parseColor("#475569")
+
         for (obj in filteredList) {
             val tripId = obj.optString("id", "trip_${obj.optLong("timestamp")}")
             val ts = obj.optLong("timestamp", now)
@@ -1136,8 +1229,8 @@ class MainActivity : AppCompatActivity() {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = makeRoundedBg(
-                    fillHex = if (isSelected) "#262015" else "#151C28",
-                    strokeHex = if (isSelected) "#D99B26" else "#232D3F",
+                    fillHex = if (isSelected) cardBgSel else cardBgNormal,
+                    strokeHex = if (isSelected) "#D99B26" else borderNormal,
                     radiusDp = 16,
                     strokeDp = if (isSelected) 2 else 1
                 )
@@ -1166,7 +1259,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     dateStr
                 }
-                setTextColor(Color.parseColor("#F8FAFC"))
+                setTextColor(textMain)
                 textSize = 15f
                 setTypeface(null, Typeface.BOLD)
             }
@@ -1188,7 +1281,7 @@ class MainActivity : AppCompatActivity() {
 
             val tvBigAvg = TextView(this).apply {
                 text = "$avgSpeed"
-                setTextColor(if (violations > 0) Color.parseColor("#F87171") else Color.parseColor("#F8FAFC"))
+                setTextColor(if (violations > 0) Color.parseColor("#EF4444") else textMain)
                 textSize = 26f
                 setTypeface(null, Typeface.BOLD)
             }
@@ -1200,7 +1293,7 @@ class MainActivity : AppCompatActivity() {
 
             val tvUnit = TextView(this).apply {
                 text = "km/sa"
-                setTextColor(Color.parseColor("#CBD5E1"))
+                setTextColor(textSub)
                 textSize = 10f
                 setTypeface(null, Typeface.BOLD)
             }
@@ -1225,7 +1318,7 @@ class MainActivity : AppCompatActivity() {
                     topMargin = dp(12)
                     bottomMargin = dp(12)
                 }
-                setBackgroundColor(Color.parseColor("#222938"))
+                setBackgroundColor(Color.parseColor(dividerHex))
             }
             card.addView(divider)
 
@@ -1237,7 +1330,7 @@ class MainActivity : AppCompatActivity() {
                 buildMetricColumn(
                     label = "Mesafe",
                     value = String.format(Locale.US, "%.1f km", distKm),
-                    valueColor = Color.parseColor("#F8FAFC")
+                    valueColor = textMain
                 )
             )
 
@@ -1245,7 +1338,7 @@ class MainActivity : AppCompatActivity() {
                 buildMetricColumn(
                     label = "İhlal",
                     value = "$violations",
-                    valueColor = if (violations > 0) Color.parseColor("#F87171") else Color.parseColor("#F8FAFC")
+                    valueColor = if (violations > 0) Color.parseColor("#EF4444") else textMain
                 )
             )
 
@@ -1253,7 +1346,7 @@ class MainActivity : AppCompatActivity() {
                 buildMetricColumn(
                     label = "Tüketim",
                     value = String.format(Locale.US, "%.2f Lt", lpgUsed),
-                    valueColor = Color.parseColor("#D99B26")
+                    valueColor = Color.parseColor("#D97706")
                 )
             )
 
@@ -1267,14 +1360,14 @@ class MainActivity : AppCompatActivity() {
 
             val tvVehicleFooter = TextView(this).apply {
                 text = "🚘 Aracım  $vehicleDisplay"
-                setTextColor(Color.parseColor("#94A3B8"))
+                setTextColor(textSub)
                 textSize = 11.5f
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             }
 
             val tvReportAction = TextView(this).apply {
                 text = "Rapor ›"
-                setTextColor(Color.parseColor("#D99B26"))
+                setTextColor(Color.parseColor("#D97706"))
                 textSize = 12.5f
                 setTypeface(null, Typeface.BOLD)
             }
@@ -1787,7 +1880,7 @@ class MainActivity : AppCompatActivity() {
         for (urlStr in endpoints) {
             try {
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.4 (Android)")
+                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.5 (Android)")
                     setRequestProperty("Accept", "application/json")
                     connectTimeout = 10000
                     readTimeout = 10000
@@ -1986,7 +2079,7 @@ class MainActivity : AppCompatActivity() {
                 val encoded = URLEncoder.encode(query, "UTF-8")
                 val urlStr = "https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=5&countrycodes=tr"
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.4 (Android)")
+                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.5 (Android)")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
@@ -2365,7 +2458,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        // Kalan km, kalan dakika ve tahmini varış saati (ETA) canlı hesabı
         val remainingKm = (remainingMetersTotal / 1000.0).coerceAtLeast(0.1)
         val effectiveSpeedKmh = if (loc.hasSpeed() && loc.speed * 3.6 > 15.0) {
             (loc.speed * 3.6).coerceIn(20.0, 110.0)
@@ -2472,86 +2564,137 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, "Yakındaki LPG & Akaryakıt istasyonları aranıyor...", Toast.LENGTH_SHORT).show()
 
         Thread {
-            try {
-                val query = String.format(
-                    Locale.US,
-                    "[out:json][timeout:12];node[\"amenity\"=\"fuel\"](around:8000,%.5f,%.5f);out body;",
-                    center.latitude, center.longitude
-                )
-                val encoded = URLEncoder.encode(query, "UTF-8")
-                val conn = (URL("https://overpass-api.de/api/interpreter?data=$encoded").openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 9000
-                    readTimeout = 9000
-                }
-                val resp = conn.inputStream.bufferedReader().use { it.readText() }
-                val elements = JSONObject(resp).getJSONArray("elements")
+            val stationList = mutableListOf<Triple<String, GeoPoint, Float>>()
+            val userLoc = Location("").apply {
+                latitude = center.latitude
+                longitude = center.longitude
+            }
 
-                val stationList = mutableListOf<Triple<String, GeoPoint, Float>>()
-                val userLoc = Location("").apply {
-                    latitude = center.latitude
-                    longitude = center.longitude
-                }
+            // 1. Aşama: Çoklu Overpass aynaları ile detaylı LPG/Akaryakıt taraması
+            val query = String.format(
+                Locale.US,
+                "[out:json][timeout:10];(node[\"amenity\"=\"fuel\"](around:10000,%.5f,%.5f);way[\"amenity\"=\"fuel\"](around:10000,%.5f,%.5f););out center;",
+                center.latitude, center.longitude, center.latitude, center.longitude
+            )
+            val encoded = URLEncoder.encode(query, "UTF-8")
+            val overpassMirrors = listOf(
+                "https://overpass-api.de/api/interpreter?data=$encoded",
+                "https://overpass.kumi.systems/api/interpreter?data=$encoded",
+                "https://maps.mail.ru/osm/tools/overpass/api/interpreter?data=$encoded"
+            )
 
-                for (i in 0 until elements.length()) {
-                    val el = elements.getJSONObject(i)
-                    val lat = el.getDouble("lat")
-                    val lon = el.getDouble("lon")
-                    val tags = el.optJSONObject("tags")
-                    val brand = tags?.optString("brand", "")?.ifBlank { tags.optString("name", "Akaryakıt / LPG İstasyonu") }
-                        ?: "Akaryakıt / LPG İstasyonu"
-                    val hasLpg = tags?.optString("fuel:lpg", "") == "yes"
-                    val label = if (hasLpg) "$brand (LPG)" else brand
-                    val sLoc = Location("").apply {
-                        latitude = lat
-                        longitude = lon
+            var fetchedOverpass = false
+            for (mirrorUrl in overpassMirrors) {
+                if (fetchedOverpass) break
+                try {
+                    val conn = (URL(mirrorUrl).openConnection() as HttpURLConnection).apply {
+                        setRequestProperty("User-Agent", "KAUpilot-Navigation/2.5 (Android)")
+                        setRequestProperty("Accept", "application/json")
+                        connectTimeout = 7000
+                        readTimeout = 7000
                     }
-                    stationList.add(Triple(label, GeoPoint(lat, lon), userLoc.distanceTo(sLoc)))
-                }
-                stationList.sortBy { it.third }
-
-                runOnUiThread {
-                    poiMarkers.forEach { mapView.overlays.remove(it) }
-                    poiMarkers.clear()
-
-                    if (stationList.isEmpty()) {
-                        Toast.makeText(this, "8 km çevrede kayıtlı istasyon bulunamadı.", Toast.LENGTH_SHORT).show()
-                        return@runOnUiThread
-                    }
-
-                    for (st in stationList.take(12)) {
-                        val m = Marker(mapView).apply {
-                            position = st.second
-                            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                            icon = createPinDrawable("#D99B26", "LPG")
-                            title = st.first
-                            snippet = String.format(Locale.US, "Mesafe: %.1f km • Rota için dokunun", st.third / 1000f)
-                            setOnMarkerClickListener { marker, _ ->
-                                showStationActionDialog(marker.title ?: "İstasyon", marker.position)
-                                true
+                    if (conn.responseCode in 200..299) {
+                        val resp = conn.inputStream.bufferedReader().use { it.readText() }
+                        val elements = JSONObject(resp).optJSONArray("elements") ?: JSONArray()
+                        for (i in 0 until elements.length()) {
+                            val el = elements.getJSONObject(i)
+                            val lat = if (el.has("lat")) el.getDouble("lat") else el.optJSONObject("center")?.optDouble("lat") ?: continue
+                            val lon = if (el.has("lon")) el.getDouble("lon") else el.optJSONObject("center")?.optDouble("lon") ?: continue
+                            val tags = el.optJSONObject("tags")
+                            val brand = tags?.optString("brand", "")
+                                ?.ifBlank { tags.optString("name", "Akaryakıt / LPG İstasyonu") }
+                                ?: "Akaryakıt / LPG İstasyonu"
+                            val hasLpg = tags?.optString("fuel:lpg", "") == "yes"
+                            val label = if (hasLpg) "$brand (LPG)" else brand
+                            val sLoc = Location("").apply {
+                                latitude = lat
+                                longitude = lon
                             }
+                            stationList.add(Triple(label, GeoPoint(lat, lon), userLoc.distanceTo(sLoc)))
                         }
-                        mapView.overlays.add(m)
-                        poiMarkers.add(m)
+                        fetchedOverpass = true
                     }
-                    mapView.invalidate()
+                } catch (_: Exception) {
+                }
+            }
 
-                    val topItems = stationList.take(8).map {
-                        String.format(Locale.US, "%s (%.1f km)", it.first, it.third / 1000f)
-                    }.toTypedArray()
-
-                    AlertDialog.Builder(this)
-                        .setTitle("⛽ Yakındaki İstasyonlar")
-                        .setItems(topItems) { _, which ->
-                            val chosen = stationList[which]
-                            showStationActionDialog(chosen.first, chosen.second)
+            // 2. Aşama (Yedek): Overpass sunucuları meşgulse Nominatim üzerinden akaryakıt istasyonu ara
+            if (stationList.isEmpty()) {
+                try {
+                    val dLat = 0.12
+                    val dLon = 0.15
+                    val nomUrl = String.format(
+                        Locale.US,
+                        "https://nominatim.openstreetmap.org/search?q=%s&format=json&limit=12&bounded=1&viewbox=%.4f,%.4f,%.4f,%.4f",
+                        URLEncoder.encode("akaryakıt istasyonu", "UTF-8"),
+                        center.longitude - dLon,
+                        center.latitude + dLat,
+                        center.longitude + dLon,
+                        center.latitude - dLat
+                    )
+                    val conn = (URL(nomUrl).openConnection() as HttpURLConnection).apply {
+                        setRequestProperty("User-Agent", "KAUpilot-Navigation/2.5 (Android)")
+                        connectTimeout = 8000
+                        readTimeout = 8000
+                    }
+                    if (conn.responseCode in 200..299) {
+                        val arr = JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
+                        for (i in 0 until arr.length()) {
+                            val item = arr.getJSONObject(i)
+                            val lat = item.getDouble("lat")
+                            val lon = item.getDouble("lon")
+                            val name = item.optString("display_name", "Akaryakıt / LPG İstasyonu").substringBefore(",")
+                            val sLoc = Location("").apply {
+                                latitude = lat
+                                longitude = lon
+                            }
+                            stationList.add(Triple(name, GeoPoint(lat, lon), userLoc.distanceTo(sLoc)))
                         }
-                        .setNegativeButton("Haritada Gör", null)
-                        .show()
+                    }
+                } catch (_: Exception) {
                 }
-            } catch (_: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this, "İstasyon listesi alınamadı, interneti kontrol edin.", Toast.LENGTH_SHORT).show()
+            }
+
+            stationList.sortBy { it.third }
+
+            runOnUiThread {
+                poiMarkers.forEach { mapView.overlays.remove(it) }
+                poiMarkers.clear()
+
+                if (stationList.isEmpty()) {
+                    Toast.makeText(this, "Yakın çevrede istasyon bulunamadı veya harita servisi geçici olarak yoğun.", Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
                 }
+
+                for (st in stationList.take(15)) {
+                    val m = Marker(mapView).apply {
+                        position = st.second
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        icon = createPinDrawable("#D99B26", "LPG")
+                        title = st.first
+                        snippet = String.format(Locale.US, "Mesafe: %.1f km • Rota için dokunun", st.third / 1000f)
+                        setOnMarkerClickListener { marker, _ ->
+                            showStationActionDialog(marker.title ?: "İstasyon", marker.position)
+                            true
+                        }
+                    }
+                    mapView.overlays.add(m)
+                    poiMarkers.add(m)
+                }
+                mapView.invalidate()
+
+                val topItems = stationList.take(10).map {
+                    String.format(Locale.US, "%s (%.1f km)", it.first, it.third / 1000f)
+                }.toTypedArray()
+
+                AlertDialog.Builder(this)
+                    .setTitle("⛽ Yakındaki İstasyonlar (${stationList.size})")
+                    .setItems(topItems) { _, which ->
+                        val chosen = stationList[which]
+                        showStationActionDialog(chosen.first, chosen.second)
+                    }
+                    .setNegativeButton("Haritada Gör", null)
+                    .show()
             }
         }.start()
     }
