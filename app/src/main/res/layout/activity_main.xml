@@ -1560,11 +1560,14 @@
 
             <!-- SOL ALT KONTROL DÜĞMELERİ + HAVA DURUMU + LİMİT -->
             <LinearLayout
+                android:id="@+id/layoutFloatingBottomBar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
                 android:layout_margin="12dp"
                 android:background="@drawable/bg_floating_glass"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="6dp">
