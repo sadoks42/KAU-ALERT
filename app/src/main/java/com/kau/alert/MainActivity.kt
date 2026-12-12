@@ -20,6 +20,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.GradientDrawable
 import android.location.Location
 import android.net.Uri
 import android.os.Build
@@ -34,6 +35,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -78,6 +80,8 @@ class MainActivity : AppCompatActivity() {
 
     data class RouteStep(
         val instruction: String,
+        val streetName: String,
+        val arrowSymbol: String,
         val distanceMeters: Double,
         val maneuverLat: Double,
         val maneuverLon: Double
@@ -97,7 +101,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var viewDashboard: ScrollView
     private lateinit var viewExpertMenu: ScrollView
     private lateinit var viewHistoryScreen: LinearLayout
-    private lateinit var viewMapCockpit: LinearLayout
+    private lateinit var viewMapCockpit: FrameLayout
     private lateinit var layoutSplashOverlay: LinearLayout
     private lateinit var pbSplashProgress: ProgressBar
     private lateinit var tvSplashPercent: TextView
@@ -163,23 +167,49 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navHistDrive: LinearLayout
 
     private lateinit var mapView: MapView
+    private lateinit var layoutSearchHeader: LinearLayout
     private lateinit var etSearchDestination: EditText
     private lateinit var btnSearchHistory: TextView
     private lateinit var btnSearchRoute: Button
     private lateinit var btnClearRoute: Button
+
     private lateinit var layoutNavBanner: LinearLayout
+    private lateinit var cardPrimaryTurnBox: LinearLayout
+    private lateinit var tvNavTurnArrow: TextView
+    private lateinit var tvNavTurnDistance: TextView
     private lateinit var tvNavInstruction: TextView
     private lateinit var tvNavSummary: TextView
-    private lateinit var btnStartNavigation: Button
-    private lateinit var btnSkipWaypoint: Button
-    private lateinit var layoutFloatingBottomBar: LinearLayout
+    private lateinit var layoutNextStepPill: LinearLayout
+    private lateinit var tvNavNextArrow: TextView
+    private lateinit var tvNavNextStreet: TextView
+
     private lateinit var btnMapBack: TextView
     private lateinit var btnMapVoiceToggle: TextView
     private lateinit var btnMapThemeToggle: TextView
     private lateinit var btnMapRecenter: TextView
     private lateinit var btnMapFuelPopup: TextView
+    private lateinit var btnMapQuickReport: TextView
+
+    private lateinit var layoutFloatingBottomBar: LinearLayout
+    private lateinit var badgeCircularSpeed: LinearLayout
+    private lateinit var badgeEdsCapsule: LinearLayout
     private lateinit var tvMapWeather: TextView
     private lateinit var tvRoadLimitBadge: TextView
+
+    private lateinit var layoutRoutePreviewSheet: LinearLayout
+    private lateinit var tvPreviewTitle: TextView
+    private lateinit var tvPreviewDurationDist: TextView
+    private lateinit var tvPreviewEtaAndFuel: TextView
+    private lateinit var btnPreviewClose: TextView
+    private lateinit var btnStartNavigation: Button
+    private lateinit var btnAddWaypoint: Button
+    private lateinit var btnSavePreviewRoute: Button
+
+    private lateinit var layoutActiveNavBottomBar: LinearLayout
+    private lateinit var btnCancelActiveNav: TextView
+    private lateinit var tvNavRemainingMin: TextView
+    private lateinit var tvNavRemainingKmEta: TextView
+    private lateinit var btnSkipWaypoint: Button
 
     private lateinit var tvSideCorridorStatus: TextView
     private lateinit var tvSideCorridorHeader: TextView
@@ -216,6 +246,8 @@ class MainActivity : AppCompatActivity() {
     private var currentStepIndex = 0
     private var isNavigating = false
     private var lastRerouteMillis = 0L
+    private var totalPlannedDistanceKm = 0.0
+    private var totalPlannedDurationMin = 0
 
     private var isLiveRecordingCorridor = false
     private var liveRecordStartLat = 0.0
@@ -303,6 +335,7 @@ class MainActivity : AppCompatActivity() {
 
         restoreLiveRecordingState()
         bindViews()
+        styleCockpitWidgets()
         setupMap()
         setupListeners()
         applyTheme()
@@ -316,7 +349,15 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (currentScreen) {
-                    ScreenState.MAP_COCKPIT -> switchScreen(ScreenState.EXPERT_MENU)
+                    ScreenState.MAP_COCKPIT -> {
+                        if (isNavigating) {
+                            confirmExitActiveNavigation()
+                        } else if (currentDestination != null) {
+                            clearNavigationRoute()
+                        } else {
+                            switchScreen(ScreenState.EXPERT_MENU)
+                        }
+                    }
                     ScreenState.EXPERT_MENU -> switchScreen(ScreenState.DASHBOARD)
                     ScreenState.HISTORY -> {
                         if (isHistorySelectMode) {
@@ -341,11 +382,11 @@ class MainActivity : AppCompatActivity() {
                 pbSplashProgress.progress = progress.coerceAtMost(100)
                 tvSplashPercent.text = "%${progress.coerceAtMost(100)}"
                 if (progress < 100) {
-                    handler.postDelayed(this, 45L)
+                    handler.postDelayed(this, 40L)
                 } else {
                     layoutSplashOverlay.animate()
                         .alpha(0f)
-                        .setDuration(250L)
+                        .setDuration(220L)
                         .withEndAction {
                             layoutSplashOverlay.visibility = View.GONE
                             layoutSplashOverlay.alpha = 1f
@@ -354,7 +395,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        handler.postDelayed(runnable, 50L)
+        handler.postDelayed(runnable, 40L)
     }
 
     private fun bindViews() {
@@ -427,23 +468,49 @@ class MainActivity : AppCompatActivity() {
         navHistDrive = findViewById(R.id.navHistDrive)
 
         mapView = findViewById(R.id.mapView)
+        layoutSearchHeader = findViewById(R.id.layoutSearchHeader)
         etSearchDestination = findViewById(R.id.etSearchDestination)
         btnSearchHistory = findViewById(R.id.btnSearchHistory)
         btnSearchRoute = findViewById(R.id.btnSearchRoute)
         btnClearRoute = findViewById(R.id.btnClearRoute)
+
         layoutNavBanner = findViewById(R.id.layoutNavBanner)
+        cardPrimaryTurnBox = findViewById(R.id.cardPrimaryTurnBox)
+        tvNavTurnArrow = findViewById(R.id.tvNavTurnArrow)
+        tvNavTurnDistance = findViewById(R.id.tvNavTurnDistance)
         tvNavInstruction = findViewById(R.id.tvNavInstruction)
         tvNavSummary = findViewById(R.id.tvNavSummary)
-        btnStartNavigation = findViewById(R.id.btnStartNavigation)
-        btnSkipWaypoint = findViewById(R.id.btnSkipWaypoint)
-        layoutFloatingBottomBar = findViewById(R.id.layoutFloatingBottomBar)
+        layoutNextStepPill = findViewById(R.id.layoutNextStepPill)
+        tvNavNextArrow = findViewById(R.id.tvNavNextArrow)
+        tvNavNextStreet = findViewById(R.id.tvNavNextStreet)
+
         btnMapBack = findViewById(R.id.btnMapBack)
         btnMapVoiceToggle = findViewById(R.id.btnMapVoiceToggle)
         btnMapThemeToggle = findViewById(R.id.btnMapThemeToggle)
         btnMapRecenter = findViewById(R.id.btnMapRecenter)
         btnMapFuelPopup = findViewById(R.id.btnMapFuelPopup)
+        btnMapQuickReport = findViewById(R.id.btnMapQuickReport)
+
+        layoutFloatingBottomBar = findViewById(R.id.layoutFloatingBottomBar)
+        badgeCircularSpeed = findViewById(R.id.badgeCircularSpeed)
+        badgeEdsCapsule = findViewById(R.id.badgeEdsCapsule)
         tvMapWeather = findViewById(R.id.tvMapWeather)
         tvRoadLimitBadge = findViewById(R.id.tvRoadLimitBadge)
+
+        layoutRoutePreviewSheet = findViewById(R.id.layoutRoutePreviewSheet)
+        tvPreviewTitle = findViewById(R.id.tvPreviewTitle)
+        tvPreviewDurationDist = findViewById(R.id.tvPreviewDurationDist)
+        tvPreviewEtaAndFuel = findViewById(R.id.tvPreviewEtaAndFuel)
+        btnPreviewClose = findViewById(R.id.btnPreviewClose)
+        btnStartNavigation = findViewById(R.id.btnStartNavigation)
+        btnAddWaypoint = findViewById(R.id.btnAddWaypoint)
+        btnSavePreviewRoute = findViewById(R.id.btnSavePreviewRoute)
+
+        layoutActiveNavBottomBar = findViewById(R.id.layoutActiveNavBottomBar)
+        btnCancelActiveNav = findViewById(R.id.btnCancelActiveNav)
+        tvNavRemainingMin = findViewById(R.id.tvNavRemainingMin)
+        tvNavRemainingKmEta = findViewById(R.id.tvNavRemainingKmEta)
+        btnSkipWaypoint = findViewById(R.id.btnSkipWaypoint)
 
         tvSideCorridorStatus = findViewById(R.id.tvSideCorridorStatus)
         tvSideCorridorHeader = findViewById(R.id.tvSideCorridorHeader)
@@ -458,6 +525,51 @@ class MainActivity : AppCompatActivity() {
         tvSideStopTime = findViewById(R.id.tvSideStopTime)
         btnSidePause = findViewById(R.id.btnSidePause)
         btnSideStop = findViewById(R.id.btnSideStop)
+    }
+
+    private fun makeRoundedBg(fillHex: String, strokeHex: String, radiusDp: Int, strokeDp: Int = 1): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(radiusDp).toFloat()
+            setColor(Color.parseColor(fillHex))
+            if (strokeDp > 0) {
+                setStroke(dp(strokeDp), Color.parseColor(strokeHex))
+            }
+        }
+    }
+
+    private fun styleCockpitWidgets() {
+        layoutSearchHeader.background = makeRoundedBg("#F00F172A", "#263348", 16)
+        etSearchDestination.background = makeRoundedBg("#1E293B", "#334155", 10)
+        cardPrimaryTurnBox.background = makeRoundedBg("#065F46", "#10B981", 18, 2)
+        layoutNextStepPill.background = makeRoundedBg("#022C22", "#065F46", 12)
+
+        val circleToolBg = {
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#F00F172A"))
+                setStroke(dp(1), Color.parseColor("#334155"))
+            }
+        }
+        btnMapRecenter.background = circleToolBg()
+        btnMapVoiceToggle.background = circleToolBg()
+        btnMapThemeToggle.background = circleToolBg()
+        btnMapFuelPopup.background = circleToolBg()
+        btnMapQuickReport.background = circleToolBg()
+
+        badgeCircularSpeed.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.parseColor("#F50F172A"))
+            setStroke(dp(2), Color.parseColor("#D99B26"))
+        }
+        badgeEdsCapsule.background = makeRoundedBg("#F20F172A", "#263348", 16)
+        layoutRoutePreviewSheet.background = makeRoundedBg("#0F172A", "#D99B26", 20, 2)
+        layoutActiveNavBottomBar.background = makeRoundedBg("#0F172A", "#263348", 0, 1)
+        btnCancelActiveNav.background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.parseColor("#2D1519"))
+            setStroke(dp(1), Color.parseColor("#EF4444"))
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -694,6 +806,7 @@ class MainActivity : AppCompatActivity() {
 
         btnMapRecenter.setOnClickListener { recenterOnUser() }
         btnMapFuelPopup.setOnClickListener { showQuickFuelStopDialog() }
+        btnMapQuickReport.setOnClickListener { showAddCustomEntryDialog() }
 
         btnSearchHistory.setOnClickListener { showSearchHistoryDialog() }
 
@@ -708,20 +821,54 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnClearRoute.setOnClickListener { clearNavigationRoute() }
+        btnPreviewClose.setOnClickListener { clearNavigationRoute() }
 
         btnStartNavigation.setOnClickListener {
             if (activeRoutePoints.isNotEmpty()) {
                 isNavigating = true
                 currentStepIndex = 0
                 isMapFollowingUser = true
-                btnStartNavigation.visibility = View.GONE
+                layoutRoutePreviewSheet.visibility = View.GONE
+                layoutActiveNavBottomBar.visibility = View.VISIBLE
+                layoutSearchHeader.visibility = View.GONE
+                layoutNavBanner.visibility = View.VISIBLE
+
                 if (!TrackingService.isRunning) {
                     checkPermissionsAndStart()
                 }
-                val firstInstr = routeSteps.firstOrNull()?.instruction ?: "Rota başlatıldı"
-                tvNavInstruction.text = firstInstr
+                val firstStep = routeSteps.firstOrNull()
+                val firstInstr = firstStep?.instruction ?: "Rota başlatıldı"
+                updateTurnCardUi(
+                    step = firstStep,
+                    nextStep = routeSteps.getOrNull(1),
+                    distMeters = firstStep?.distanceMeters?.toInt() ?: 0
+                )
                 speakGuidance(firstInstr)
                 recenterOnUser()
+            }
+        }
+
+        btnAddWaypoint.setOnClickListener {
+            Toast.makeText(this, "Harita üzerinde durak eklemek istediğiniz noktaya dokunun veya arama yapın.", Toast.LENGTH_LONG).show()
+            etSearchDestination.setText("")
+            etSearchDestination.hint = "Ara durak adını yazın..."
+            etSearchDestination.requestFocus()
+        }
+
+        btnSavePreviewRoute.setOnClickListener {
+            val dest = currentDestination
+            if (dest != null) {
+                promptSavePlanWithPoint(currentDestinationName, dest)
+            }
+        }
+
+        btnCancelActiveNav.setOnClickListener {
+            if (isNavigating) {
+                confirmExitActiveNavigation()
+            } else if (currentDestination != null) {
+                clearNavigationRoute()
+            } else {
+                switchScreen(ScreenState.EXPERT_MENU)
             }
         }
 
@@ -740,6 +887,17 @@ class MainActivity : AppCompatActivity() {
         btnSideStop.setOnClickListener {
             switchScreen(ScreenState.EXPERT_MENU)
         }
+    }
+
+    private fun confirmExitActiveNavigation() {
+        AlertDialog.Builder(this)
+            .setTitle("Navigasyonu Bitir")
+            .setMessage("Aktif rota yönlendirmesi sonlandırılsın mı? (EDS koridor takibi arka planda devam eder)")
+            .setPositiveButton("Rotayı Bitir") { _, _ ->
+                clearNavigationRoute()
+            }
+            .setNegativeButton("Devam Et", null)
+            .show()
     }
 
     private fun triggerVoiceTest() {
@@ -977,7 +1135,12 @@ class MainActivity : AppCompatActivity() {
 
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setBackgroundResource(if (isSelected) R.drawable.bg_card_amber_glow else R.drawable.bg_card_soft)
+                background = makeRoundedBg(
+                    fillHex = if (isSelected) "#262015" else "#151C28",
+                    strokeHex = if (isSelected) "#D99B26" else "#232D3F",
+                    radiusDp = 16,
+                    strokeDp = if (isSelected) 2 else 1
+                )
                 setPadding(dp(16), dp(14), dp(16), dp(14))
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1429,10 +1592,9 @@ class MainActivity : AppCompatActivity() {
             tvSideCorridorStatus.setTextColor(
                 if (isDanger) Color.parseColor("#F87171") else Color.parseColor("#10B981")
             )
-            tvSideCorridorHeader.text = "AKTİF EDS KORİDORU"
             tvSideCorridorName.text = corridorName
             tvSideCorridorDist.text = "Hedef: $targetSpeed km/s"
-            tvSideAvgLabel.text = "KORİDOR ORT."
+            tvSideAvgLabel.text = "KORİDOR ORT: "
             tvSideAvgSpeed.text = "$displayAvg"
             tvSideAvgSpeed.setTextColor(
                 if (isDanger) Color.parseColor("#F87171") else Color.parseColor("#10B981")
@@ -1441,10 +1603,9 @@ class MainActivity : AppCompatActivity() {
         } else {
             tvSideCorridorStatus.text = "Koridor dışı"
             tvSideCorridorStatus.setTextColor(Color.parseColor("#D99B26"))
-            tvSideCorridorHeader.text = "YAKINDAKİ KORİDOR"
             tvSideCorridorName.text = nearestName
             tvSideCorridorDist.text = String.format(Locale.US, "%.1f km", nearestDist)
-            tvSideAvgLabel.text = "GENEL ORT."
+            tvSideAvgLabel.text = "GENEL ORT: "
             tvSideAvgSpeed.text = "$overallAvg"
             tvSideAvgSpeed.setTextColor(Color.parseColor("#10B981"))
             tvSideTargetHint.text = "Sınır: $officialLimit km/s"
@@ -1454,6 +1615,11 @@ class MainActivity : AppCompatActivity() {
         tvSideTripDist.text = String.format(Locale.US, "%.1f km", totalDist)
         tvSideTripTime.text = totalTimeText
         tvSideStopTime.text = "Mola: $stoppedTimeText"
+
+        if (!isNavigating) {
+            tvNavRemainingMin.text = "Serbest Sürüş"
+            tvNavRemainingKmEta.text = String.format(Locale.US, "%.1f km • %s", totalDist, totalTimeText)
+        }
 
         TrackingService.lastLocation?.let { loc ->
             val gp = GeoPoint(loc.latitude, loc.longitude)
@@ -1621,7 +1787,7 @@ class MainActivity : AppCompatActivity() {
         for (urlStr in endpoints) {
             try {
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.3 (Android)")
+                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.4 (Android)")
                     setRequestProperty("Accept", "application/json")
                     connectTimeout = 10000
                     readTimeout = 10000
@@ -1820,7 +1986,7 @@ class MainActivity : AppCompatActivity() {
                 val encoded = URLEncoder.encode(query, "UTF-8")
                 val urlStr = "https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=5&countrycodes=tr"
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.3 (Android)")
+                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.4 (Android)")
                     connectTimeout = 9000
                     readTimeout = 9000
                 }
@@ -1835,8 +2001,13 @@ class MainActivity : AppCompatActivity() {
                         val item = arr.getJSONObject(0)
                         val gp = GeoPoint(item.getDouble("lat"), item.getDouble("lon"))
                         val name = item.getString("display_name").substringBefore(",")
-                        clearWaypoints()
-                        setDestinationAndFetchRoute(gp, name)
+                        if (etSearchDestination.hint.toString().contains("Ara durak", ignoreCase = true) && currentDestination != null) {
+                            etSearchDestination.hint = "Nereye gitmek istiyorsunuz?"
+                            addWaypointAndRecalculate(name, gp)
+                        } else {
+                            clearWaypoints()
+                            setDestinationAndFetchRoute(gp, name)
+                        }
                     } else {
                         val names = Array(arr.length()) { idx ->
                             arr.getJSONObject(idx).getString("display_name")
@@ -1847,8 +2018,13 @@ class MainActivity : AppCompatActivity() {
                                 val item = arr.getJSONObject(which)
                                 val gp = GeoPoint(item.getDouble("lat"), item.getDouble("lon"))
                                 val name = item.getString("display_name").substringBefore(",")
-                                clearWaypoints()
-                                setDestinationAndFetchRoute(gp, name)
+                                if (etSearchDestination.hint.toString().contains("Ara durak", ignoreCase = true) && currentDestination != null) {
+                                    etSearchDestination.hint = "Nereye gitmek istiyorsunuz?"
+                                    addWaypointAndRecalculate(name, gp)
+                                } else {
+                                    clearWaypoints()
+                                    setDestinationAndFetchRoute(gp, name)
+                                }
                             }
                             .show()
                     }
@@ -1950,11 +2126,54 @@ class MainActivity : AppCompatActivity() {
         fetchOsrmRouteMultiPoint(start, waypointPoints.map { it.second }, dest)
     }
 
+    private fun formatEtaClock(durationMinutes: Int): String {
+        val cal = Calendar.getInstance().apply {
+            add(Calendar.MINUTE, durationMinutes.coerceAtLeast(1))
+        }
+        return SimpleDateFormat("HH:mm", Locale.US).format(cal.time)
+    }
+
+    private fun formatStepDistance(meters: Int): String {
+        return if (meters >= 1000) {
+            String.format(Locale("tr", "TR"), "%.1f km", meters / 1000.0)
+        } else {
+            val rounded = ((meters + 5) / 10) * 10
+            "${rounded.coerceAtLeast(10)} m"
+        }
+    }
+
+    private fun updateTurnCardUi(step: RouteStep?, nextStep: RouteStep?, distMeters: Int) {
+        if (step == null) {
+            tvNavTurnArrow.text = "⬆"
+            tvNavTurnDistance.text = ""
+            tvNavInstruction.text = "Düz devam edin"
+            layoutNextStepPill.visibility = View.GONE
+            return
+        }
+        tvNavTurnArrow.text = step.arrowSymbol
+        tvNavTurnDistance.text = formatStepDistance(distMeters)
+        tvNavInstruction.text = if (step.streetName.isNotBlank()) {
+            "${step.streetName} (${step.instruction})"
+        } else {
+            step.instruction
+        }
+
+        if (nextStep != null) {
+            layoutNextStepPill.visibility = View.VISIBLE
+            tvNavNextArrow.text = nextStep.arrowSymbol
+            tvNavNextStreet.text = nextStep.streetName.ifBlank { nextStep.instruction }
+        } else {
+            layoutNextStepPill.visibility = View.GONE
+        }
+    }
+
     private fun fetchOsrmRouteMultiPoint(start: GeoPoint, waypoints: List<GeoPoint>, end: GeoPoint) {
         layoutNavBanner.visibility = View.VISIBLE
+        tvNavTurnArrow.text = "⏳"
+        tvNavTurnDistance.text = "..."
         tvNavInstruction.text = "Rota hesaplanıyor..."
         tvNavSummary.text = currentDestinationName
-        btnStartNavigation.visibility = View.GONE
+        layoutNextStepPill.visibility = View.GONE
 
         val allPts = mutableListOf<GeoPoint>().apply {
             add(start)
@@ -1974,6 +2193,8 @@ class MainActivity : AppCompatActivity() {
                 )
                 if (resp == null) {
                     runOnUiThread {
+                        tvNavTurnArrow.text = "⚠️"
+                        tvNavTurnDistance.text = "Hata"
                         tvNavInstruction.text = "Rota sunucusu yanıt vermedi"
                         tvNavSummary.text = "Lütfen tekrar GİT tuşuna basın"
                     }
@@ -2006,8 +2227,17 @@ class MainActivity : AppCompatActivity() {
                         val modifier = maneuver.optString("modifier", "")
                         val roadName = s.optString("name", "")
                         val stepDist = s.optDouble("distance", 0.0)
-                        val instr = translateManeuverToTurkish(type, modifier, roadName)
-                        parsedSteps.add(RouteStep(instr, stepDist, mLoc.getDouble(1), mLoc.getDouble(0)))
+                        val (instr, arrow) = translateManeuverWithArrow(type, modifier, roadName)
+                        parsedSteps.add(
+                            RouteStep(
+                                instruction = instr,
+                                streetName = roadName,
+                                arrowSymbol = arrow,
+                                distanceMeters = stepDist,
+                                maneuverLat = mLoc.getDouble(1),
+                                maneuverLon = mLoc.getDouble(0)
+                            )
+                        )
                     }
                 }
 
@@ -2016,28 +2246,61 @@ class MainActivity : AppCompatActivity() {
                     routeSteps.clear()
                     routeSteps.addAll(parsedSteps)
                     currentStepIndex = 0
+                    totalPlannedDistanceKm = distKm
+                    totalPlannedDurationMin = durMin
 
                     routeLine?.let { mapView.overlays.remove(it) }
                     routeLine = Polyline(mapView).apply {
                         setPoints(points)
                         outlinePaint.color = Color.parseColor("#38BDF8")
-                        outlinePaint.strokeWidth = 14f
+                        outlinePaint.strokeWidth = 15f
                     }
                     mapView.overlays.add(routeLine)
                     mapView.invalidate()
 
+                    val etaClock = formatEtaClock(durMin)
+                    val estLpg = distKm / 11.0
                     val wpSuffix = if (waypointPoints.isNotEmpty()) " (${waypointPoints.size} duraklı)" else ""
-                    tvNavInstruction.text = parsedSteps.firstOrNull()?.instruction ?: "Rota hazır"
-                    tvNavSummary.text = String.format(Locale.US, "%s%s • %.1f km • ~%d dk", currentDestinationName, wpSuffix, distKm, durMin)
-                    btnStartNavigation.visibility = if (isNavigating) View.GONE else View.VISIBLE
-                    btnSkipWaypoint.visibility = if (waypointPoints.isNotEmpty()) View.VISIBLE else View.GONE
+
+                    updateTurnCardUi(
+                        step = parsedSteps.firstOrNull(),
+                        nextStep = parsedSteps.getOrNull(1),
+                        distMeters = parsedSteps.firstOrNull()?.distanceMeters?.toInt() ?: (distKm * 1000).toInt()
+                    )
+                    tvNavSummary.text = String.format(
+                        Locale("tr", "TR"),
+                        "%s%s • %.1f km • Varış %s",
+                        currentDestinationName, wpSuffix, distKm, etaClock
+                    )
+
+                    tvPreviewTitle.text = "$currentDestinationName$wpSuffix"
+                    tvPreviewDurationDist.text = String.format(Locale("tr", "TR"), "%d dk. (%.1f km)", durMin, distKm)
+                    tvPreviewEtaAndFuel.text = String.format(
+                        Locale("tr", "TR"),
+                        "Varış: %s • Tahmini LPG: ~%.2f Lt • En hızlı rota",
+                        etaClock, estLpg
+                    )
+
+                    tvNavRemainingMin.text = "$durMin dk."
+                    tvNavRemainingKmEta.text = String.format(Locale("tr", "TR"), "%.1f km • %s", distKm, etaClock)
+
                     if (!isNavigating) {
+                        layoutNavBanner.visibility = View.GONE
+                        layoutRoutePreviewSheet.visibility = View.VISIBLE
+                        layoutActiveNavBottomBar.visibility = View.GONE
                         isMapFollowingUser = false
                         mapView.controller.animateTo(end)
+                    } else {
+                        layoutNavBanner.visibility = View.VISIBLE
+                        layoutRoutePreviewSheet.visibility = View.GONE
+                        layoutActiveNavBottomBar.visibility = View.VISIBLE
                     }
+                    btnSkipWaypoint.visibility = if (waypointPoints.isNotEmpty()) View.VISIBLE else View.GONE
                 }
             } catch (e: Exception) {
                 runOnUiThread {
+                    tvNavTurnArrow.text = "⚠️"
+                    tvNavTurnDistance.text = "Hata"
                     tvNavInstruction.text = "Rota çizilemedi"
                     tvNavSummary.text = e.message ?: "Bağlantı hatası"
                 }
@@ -2047,25 +2310,25 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
-    private fun translateManeuverToTurkish(type: String, modifier: String, roadName: String): String {
-        val roadPart = if (roadName.isNotBlank()) " ($roadName)" else ""
+    private fun translateManeuverWithArrow(type: String, modifier: String, roadName: String): Pair<String, String> {
+        val roadPart = if (roadName.isNotBlank()) " - $roadName" else ""
         return when (type) {
-            "depart" -> "Rotaya başlayın$roadPart"
-            "arrive" -> "Hedefe ulaştınız"
-            "roundabout", "rotary" -> "Döner kavşaktan çıkın$roadPart"
+            "depart" -> ("Rotaya başlayın$roadPart" to "⬆")
+            "arrive" -> ("Hedefe ulaştınız" to "🏁")
+            "roundabout", "rotary" -> ("Döner kavşaktan çıkın$roadPart" to "🔄")
             "turn", "new name", "end of road", "fork", "on ramp", "off ramp" -> {
                 when (modifier) {
-                    "left" -> "Sola dönün$roadPart"
-                    "slight left" -> "Hafif sola yönelin$roadPart"
-                    "sharp left" -> "Keskin sola dönün$roadPart"
-                    "right" -> "Sağa dönün$roadPart"
-                    "slight right" -> "Hafif sağa yönelin$roadPart"
-                    "sharp right" -> "Keskin sağa dönün$roadPart"
-                    "uturn" -> "U dönüşü yapın$roadPart"
-                    else -> "Düz devam edin$roadPart"
+                    "left" -> ("Sola dönün$roadPart" to "↰")
+                    "slight left" -> ("Hafif sola yönelin$roadPart" to "↖")
+                    "sharp left" -> ("Keskin sola dönün$roadPart" to "↙")
+                    "right" -> ("Sağa dönün$roadPart" to "↱")
+                    "slight right" -> ("Hafif sağa yönelin$roadPart" to "↗")
+                    "sharp right" -> ("Keskin sağa dönün$roadPart" to "↘")
+                    "uturn" -> ("U dönüşü yapın$roadPart" to "↩")
+                    else -> ("Düz devam edin$roadPart" to "⬆")
                 }
             }
-            else -> "Düz devam edin$roadPart"
+            else -> ("Düz devam edin$roadPart" to "⬆")
         }
     }
 
@@ -2094,12 +2357,27 @@ class MainActivity : AppCompatActivity() {
             latitude = dest.latitude
             longitude = dest.longitude
         }
-        if (loc.distanceTo(destLoc) <= 45f) {
+        val remainingMetersTotal = loc.distanceTo(destLoc).toDouble()
+        if (remainingMetersTotal <= 45.0) {
             speakGuidance("Hedefinize ulaştınız.")
             Toast.makeText(this, "Hedefe ulaşıldı!", Toast.LENGTH_LONG).show()
             clearNavigationRoute()
             return
         }
+
+        // Kalan km, kalan dakika ve tahmini varış saati (ETA) canlı hesabı
+        val remainingKm = (remainingMetersTotal / 1000.0).coerceAtLeast(0.1)
+        val effectiveSpeedKmh = if (loc.hasSpeed() && loc.speed * 3.6 > 15.0) {
+            (loc.speed * 3.6).coerceIn(20.0, 110.0)
+        } else {
+            55.0
+        }
+        val remainingMinutes = ((remainingKm / effectiveSpeedKmh) * 60.0).toInt().coerceAtLeast(1)
+        val etaClock = formatEtaClock(remainingMinutes)
+
+        tvNavRemainingMin.text = "$remainingMinutes dk."
+        tvNavRemainingKmEta.text = String.format(Locale("tr", "TR"), "%.1f km • %s", remainingKm, etaClock)
+        tvNavSummary.text = String.format(Locale("tr", "TR"), "%s • Kalan %.1f km • Varış %s", currentDestinationName, remainingKm, etaClock)
 
         if (activeRoutePoints.size >= 2) {
             var minMeters = Float.MAX_VALUE
@@ -2130,14 +2408,21 @@ class MainActivity : AppCompatActivity() {
             if (distToManeuver <= 35 && currentStepIndex + 1 < routeSteps.size) {
                 currentStepIndex++
                 val next = routeSteps[currentStepIndex]
-                tvNavInstruction.text = next.instruction
+                updateTurnCardUi(
+                    step = next,
+                    nextStep = routeSteps.getOrNull(currentStepIndex + 1),
+                    distMeters = next.distanceMeters.toInt()
+                )
                 speakGuidance(next.instruction)
-            } else if (distToManeuver in 120..220) {
-                val hint = "$distToManeuver metre sonra ${step.instruction}"
-                tvNavInstruction.text = hint
-                speakGuidance(hint)
             } else {
-                tvNavInstruction.text = "${distToManeuver}m • ${step.instruction}"
+                updateTurnCardUi(
+                    step = step,
+                    nextStep = routeSteps.getOrNull(currentStepIndex + 1),
+                    distMeters = distToManeuver
+                )
+                if (distToManeuver in 120..220) {
+                    speakGuidance("$distToManeuver metre sonra ${step.instruction}")
+                }
             }
         }
         mapView.controller.animateTo(userGp)
@@ -2164,9 +2449,18 @@ class MainActivity : AppCompatActivity() {
         routeLine?.let { mapView.overlays.remove(it) }
         poiMarkers.forEach { mapView.overlays.remove(it) }
         poiMarkers.clear()
+
         layoutNavBanner.visibility = View.GONE
+        layoutNextStepPill.visibility = View.GONE
+        layoutRoutePreviewSheet.visibility = View.GONE
+        layoutActiveNavBottomBar.visibility = View.VISIBLE
+        layoutSearchHeader.visibility = View.VISIBLE
         btnClearRoute.visibility = View.GONE
+
         etSearchDestination.setText("")
+        etSearchDestination.hint = "Nereye gitmek istiyorsunuz?"
+        tvNavRemainingMin.text = "Serbest Sürüş"
+        tvNavRemainingKmEta.text = "0.0 km • Varış --:--"
         mapView.invalidate()
     }
 
