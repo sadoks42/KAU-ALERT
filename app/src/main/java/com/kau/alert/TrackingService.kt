@@ -469,6 +469,7 @@ class TrackingService : Service() {
     private var trackingStartMillis: Long = 0L
     private var movingMillis: Long = 0L
     private var stoppedMillis: Long = 0L
+    private var pausedMillis: Long = 0L
     private var lastTimerTickMillis: Long = 0L
     private var lastTripLocation: Location? = null
 
@@ -549,8 +550,8 @@ class TrackingService : Service() {
             lastTimerTickMillis = now
 
             if (isPaused) {
-                // Mola açıkken aktif sürüş sayacı durur, mola/duraklama sayacı işler
-                stoppedMillis += delta
+                // Mola butonuna basılıysa SADECE mola sayacı artar, aktif sürüş süresi donar
+                pausedMillis += delta
             } else {
                 val speedKmh = lastLocation?.let { if (it.hasSpeed()) it.speed * 3.6f else 0f } ?: 0f
                 if (speedKmh >= 3.0f) {
@@ -746,7 +747,7 @@ class TrackingService : Service() {
         val delta = (now - lastTimerTickMillis).coerceAtLeast(0L)
         lastTimerTickMillis = now
         if (isPaused) {
-            stoppedMillis += delta
+            pausedMillis += delta
         } else {
             val speedKmh = lastLocation?.let { if (it.hasSpeed()) it.speed * 3.6f else 0f } ?: 0f
             if (speedKmh >= 3.0f) {
@@ -784,6 +785,7 @@ class TrackingService : Service() {
         lastTimerTickMillis = now
         movingMillis = 0L
         stoppedMillis = 0L
+        pausedMillis = 0L
         lastTripLocation = lastLocation
 
         maxSpeedKmh = 0
@@ -825,7 +827,7 @@ class TrackingService : Service() {
 
         if (totalDistanceKm >= 0.30) {
             val now = System.currentTimeMillis()
-            val totalMs = (movingMillis + stoppedMillis).coerceAtLeast(0L)
+            val totalTripDurationMs = (movingMillis + stoppedMillis + pausedMillis).coerceAtLeast(0L)
             val avgSpeed = if (movingMillis > 3000L && totalDistanceKm > 0.02) {
                 (totalDistanceKm / (movingMillis / 3_600_000.0)).toInt()
             } else {
@@ -844,9 +846,9 @@ class TrackingService : Service() {
                 put("distanceKm", String.format(Locale.US, "%.2f", totalDistanceKm).toDouble())
                 put("cityKm", String.format(Locale.US, "%.2f", cityDistanceKm).toDouble())
                 put("highwayKm", String.format(Locale.US, "%.2f", highwayDistanceKm).toDouble())
-                put("durationMs", totalMs)
+                put("durationMs", totalTripDurationMs)
                 put("movingMs", movingMillis)
-                put("stoppedMs", stoppedMillis)
+                put("stoppedMs", pausedMillis)
                 put("avgSpeed", avgSpeed)
                 put("maxSpeed", maxSpeedKmh)
                 put("violations", violationCount)
@@ -1446,8 +1448,13 @@ class TrackingService : Service() {
     }
 
     private fun sendCurrentStateBroadcast() {
-        val totalMs = if (isRunning) {
+        val activeDriveMs = if (isRunning) {
             (movingMillis + stoppedMillis).coerceAtLeast(0L)
+        } else {
+            0L
+        }
+        val activeMolaMs = if (isRunning) {
+            pausedMillis.coerceAtLeast(0L)
         } else {
             0L
         }
@@ -1477,10 +1484,10 @@ class TrackingService : Service() {
             putExtra("nearestCorridorName", nearestCorridorName)
             putExtra("nearestCorridorDistKm", nearestCorridorDistKm)
 
-            putExtra("totalTimeText", formatShortDuration(totalMs))
-            putExtra("clockTimeText", formatClockDuration(totalMs))
+            putExtra("totalTimeText", formatShortDuration(activeDriveMs))
+            putExtra("clockTimeText", formatClockDuration(activeDriveMs))
             putExtra("movingTimeText", formatClockDuration(if (isRunning) movingMillis else 0L))
-            putExtra("stoppedTimeText", formatClockDuration(if (isRunning) stoppedMillis else 0L))
+            putExtra("stoppedTimeText", formatClockDuration(activeMolaMs))
 
             putExtra("lpgRemainingLiters", lpgRemainingLiters)
             putExtra("lpgCityKm", (lpgRemainingLiters * LPG_CITY_KM_PER_LITER).toInt())
