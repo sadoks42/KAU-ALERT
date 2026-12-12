@@ -62,6 +62,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -203,7 +204,10 @@ class MainActivity : AppCompatActivity() {
     private val poiMarkers = mutableListOf<Marker>()
     private val waypointMarkers = mutableListOf<Marker>()
     private val waypointPoints = mutableListOf<Pair<String, GeoPoint>>()
+
     private val corridorSnapInFlight = mutableSetOf<String>()
+    private val corridorSnapExecutor = Executors.newSingleThreadExecutor()
+    @Volatile private var isUserRoutePriorityActive = false
 
     private var currentDestination: GeoPoint? = null
     private var currentDestinationName: String = ""
@@ -671,9 +675,14 @@ class MainActivity : AppCompatActivity() {
             btnMapVoiceToggle.text = if (isVoiceMuted) "🔇" else "🔊"
             Toast.makeText(
                 this,
-                if (isVoiceMuted) "Sesli uyarılar kapatıldı" else "Sesli uyarılar açıldı",
+                if (isVoiceMuted) "Sesli uyarılar kapatıldı (Uzun basarak test edebilirsiniz)" else "Sesli uyarılar açıldı",
                 Toast.LENGTH_SHORT
             ).show()
+        }
+
+        btnMapVoiceToggle.setOnLongClickListener {
+            triggerVoiceTest()
+            true
         }
 
         btnMapThemeToggle.setOnClickListener {
@@ -731,6 +740,16 @@ class MainActivity : AppCompatActivity() {
         btnSideStop.setOnClickListener {
             switchScreen(ScreenState.EXPERT_MENU)
         }
+    }
+
+    private fun triggerVoiceTest() {
+        val sampleText = "KAUpilot sesli uyarı testi başarılı. EDS koridoruna giriş yapıldı, hedef ortalama hız 78 kilometre."
+        val intent = Intent(this, TrackingService::class.java).apply {
+            action = TrackingService.ACTION_SPEAK
+            putExtra("text", sampleText)
+        }
+        startService(intent)
+        Toast.makeText(this, "🔊 Ses testi gönderildi...", Toast.LENGTH_SHORT).show()
     }
 
     private fun switchScreen(target: ScreenState) {
@@ -813,15 +832,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun parseFlexibleTimestamp(obj: JSONObject): Long {
-        val rawTs = obj.optLong("timestamp", 0L)
+        val rawTs = obj.optLong("timestamp", obj.optLong("time", obj.optLong("ts", 0L)))
         if (rawTs > 1_000_000_000_000L) return rawTs
         if (rawTs in 1_000_000_000L..9_999_999_999L) return rawTs * 1000L
 
-        val dateText = obj.optString("date", obj.optString("tarih", obj.optString("createdAt", ""))).trim()
+        val dateText = obj.optString("date", obj.optString("tarih", obj.optString("createdAt", obj.optString("startTime", "")))).trim()
         if (dateText.isNotBlank()) {
             val patterns = listOf(
+                "dd.MM.yyyy HH:mm:ss",
                 "dd.MM.yyyy HH:mm",
                 "dd.MM.yyyy",
+                "dd/MM/yyyy HH:mm",
+                "dd/MM/yyyy",
                 "yyyy-MM-dd HH:mm:ss",
                 "yyyy-MM-dd'T'HH:mm:ss",
                 "yyyy-MM-dd"
@@ -842,6 +864,7 @@ class MainActivity : AppCompatActivity() {
         val distKm = when {
             src.has("distanceKm") -> src.optDouble("distanceKm", 0.0)
             src.has("distance_km") -> src.optDouble("distance_km", 0.0)
+            src.has("totalDistanceKm") -> src.optDouble("totalDistanceKm", 0.0)
             src.has("distance") -> src.optDouble("distance", 0.0)
             src.has("km") -> src.optDouble("km", 0.0)
             else -> 0.0
@@ -850,6 +873,7 @@ class MainActivity : AppCompatActivity() {
             src.has("avgSpeed") -> src.optInt("avgSpeed", 0)
             src.has("avg_speed") -> src.optInt("avg_speed", 0)
             src.has("averageSpeed") -> src.optInt("averageSpeed", 0)
+            src.has("overallAvgSpeed") -> src.optInt("overallAvgSpeed", 0)
             else -> 0
         }
         val maxSpeed = when {
@@ -866,6 +890,7 @@ class MainActivity : AppCompatActivity() {
         val lpgUsed = when {
             src.has("lpgUsedLiters") -> src.optDouble("lpgUsedLiters", distKm / 10.8)
             src.has("lpg_used") -> src.optDouble("lpg_used", distKm / 10.8)
+            src.has("fuelUsed") -> src.optDouble("fuelUsed", distKm / 10.8)
             else -> distKm / 10.8
         }
 
@@ -884,6 +909,7 @@ class MainActivity : AppCompatActivity() {
             put("stoppedMs", src.optLong("stoppedMs", src.optLong("stopped_ms", 0L)))
             put("vehicleType", src.optString("vehicleType", TrackingService.currentVehicleType))
             if (src.has("routeLabel")) put("routeLabel", src.optString("routeLabel"))
+            else if (src.has("corridorName")) put("routeLabel", src.optString("corridorName"))
             if (src.has("points")) put("points", src.optJSONArray("points"))
         }
     }
@@ -914,7 +940,8 @@ class MainActivity : AppCompatActivity() {
 
         val filteredList = mutableListOf<JSONObject>()
         for (i in 0 until arr.length()) {
-            val obj = normalizeTripObject(arr.getJSONObject(i), i)
+            val item = arr.optJSONObject(i) ?: continue
+            val obj = normalizeTripObject(item, i)
             val ts = obj.optLong("timestamp", now)
             val matches = when (historyFilterMode) {
                 "TODAY" -> ts >= calStartToday
@@ -1182,7 +1209,8 @@ class MainActivity : AppCompatActivity() {
         val arr = JSONArray(prefs.getString(TrackingService.KEY_TRIP_HISTORY, "[]") ?: "[]")
         val newArr = JSONArray()
         for (i in 0 until arr.length()) {
-            val obj = normalizeTripObject(arr.getJSONObject(i), i)
+            val item = arr.optJSONObject(i) ?: continue
+            val obj = normalizeTripObject(item, i)
             val id = obj.optString("id", "")
             if (!selectedTripIds.contains(id)) {
                 newArr.put(obj)
@@ -1237,7 +1265,8 @@ class MainActivity : AppCompatActivity() {
         var totalLpg = 0.0
         var totalViol = 0
         for (i in 0 until arr.length()) {
-            val o = normalizeTripObject(arr.getJSONObject(i), i)
+            val item = arr.optJSONObject(i) ?: continue
+            val o = normalizeTripObject(item, i)
             val d = o.optDouble("distanceKm", 0.0)
             totalKm += d
             totalLpg += o.optDouble("lpgUsedLiters", d / 10.8)
@@ -1577,15 +1606,22 @@ class MainActivity : AppCompatActivity() {
         mapView.invalidate()
     }
 
-    private fun fetchOsrmJsonWithFallback(routeQueryPath: String): String? {
-        val endpoints = listOf(
-            "https://routing.openstreetmap.de/routed-car/route/v1/driving/$routeQueryPath",
-            "https://router.project-osrm.org/route/v1/driving/$routeQueryPath"
-        )
+    private fun fetchOsrmJsonWithFallback(routeQueryPath: String, isUserPriority: Boolean): String? {
+        val endpoints = if (isUserPriority) {
+            listOf(
+                "https://router.project-osrm.org/route/v1/driving/$routeQueryPath",
+                "https://routing.openstreetmap.de/routed-car/route/v1/driving/$routeQueryPath"
+            )
+        } else {
+            listOf(
+                "https://routing.openstreetmap.de/routed-car/route/v1/driving/$routeQueryPath",
+                "https://router.project-osrm.org/route/v1/driving/$routeQueryPath"
+            )
+        }
         for (urlStr in endpoints) {
             try {
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot/2.1 (Android Navigation)")
+                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.3 (Android)")
                     setRequestProperty("Accept", "application/json")
                     connectTimeout = 10000
                     readTimeout = 10000
@@ -1600,7 +1636,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun getCachedCorridorRoadPoints(c: TrackingService.Corridor): List<GeoPoint>? {
-        val prefs = getSharedPreferences("corridor_road_shapes_v2", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences("corridor_road_shapes_v3", Context.MODE_PRIVATE)
         val key = String.format(
             Locale.US,
             "%s_%.5f_%.5f_%.5f_%.5f",
@@ -1631,14 +1667,20 @@ class MainActivity : AppCompatActivity() {
             corridorSnapInFlight.add(cacheKey)
         }
 
-        Thread {
+        corridorSnapExecutor.execute {
             try {
+                while (isUserRoutePriorityActive) {
+                    Thread.sleep(500L)
+                }
+                Thread.sleep(750L)
+                if (getCachedCorridorRoadPoints(c) != null) return@execute
+
                 val coordsPart = String.format(
                     Locale.US,
                     "%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson",
                     c.startLon, c.startLat, c.endLon, c.endLat
                 )
-                val resp = fetchOsrmJsonWithFallback(coordsPart) ?: return@Thread
+                val resp = fetchOsrmJsonWithFallback(coordsPart, isUserPriority = false) ?: return@execute
                 val routes = JSONObject(resp).optJSONArray("routes")
                 if (routes != null && routes.length() > 0) {
                     val coords = routes.getJSONObject(0).getJSONObject("geometry").getJSONArray("coordinates")
@@ -1652,7 +1694,7 @@ class MainActivity : AppCompatActivity() {
                         saveArr.put(pair)
                     }
                     if (saveArr.length() >= 2) {
-                        getSharedPreferences("corridor_road_shapes_v2", Context.MODE_PRIVATE)
+                        getSharedPreferences("corridor_road_shapes_v3", Context.MODE_PRIVATE)
                             .edit()
                             .putString(cacheKey, saveArr.toString())
                             .apply()
@@ -1669,7 +1711,7 @@ class MainActivity : AppCompatActivity() {
                     corridorSnapInFlight.remove(cacheKey)
                 }
             }
-        }.start()
+        }
     }
 
     private fun drawCorridorsOnMap() {
@@ -1778,9 +1820,9 @@ class MainActivity : AppCompatActivity() {
                 val encoded = URLEncoder.encode(query, "UTF-8")
                 val urlStr = "https://nominatim.openstreetmap.org/search?q=$encoded&format=json&limit=5&countrycodes=tr"
                 val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
-                    setRequestProperty("User-Agent", "KAUpilot/2.1 (Android Navigation)")
-                    connectTimeout = 8000
-                    readTimeout = 8000
+                    setRequestProperty("User-Agent", "KAUpilot-Navigation/2.3 (Android)")
+                    connectTimeout = 9000
+                    readTimeout = 9000
                 }
                 val response = conn.inputStream.bufferedReader().use { it.readText() }
                 val arr = JSONArray(response)
@@ -1924,8 +1966,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         Thread {
+            isUserRoutePriorityActive = true
             try {
-                val resp = fetchOsrmJsonWithFallback("$coordStr?overview=full&geometries=geojson&steps=true")
+                val resp = fetchOsrmJsonWithFallback(
+                    "$coordStr?overview=full&geometries=geojson&steps=true",
+                    isUserPriority = true
+                )
                 if (resp == null) {
                     runOnUiThread {
                         tvNavInstruction.text = "Rota sunucusu yanıt vermedi"
@@ -1995,6 +2041,8 @@ class MainActivity : AppCompatActivity() {
                     tvNavInstruction.text = "Rota çizilemedi"
                     tvNavSummary.text = e.message ?: "Bağlantı hatası"
                 }
+            } finally {
+                isUserRoutePriorityActive = false
             }
         }.start()
     }
@@ -2841,7 +2889,8 @@ class MainActivity : AppCompatActivity() {
                         first.has("distanceKm") || first.has("distance") || first.has("avgSpeed") -> {
                             val normalized = JSONArray()
                             for (i in 0 until arr.length()) {
-                                normalized.put(normalizeTripObject(arr.getJSONObject(i), i))
+                                val item = arr.optJSONObject(i) ?: continue
+                                normalized.put(normalizeTripObject(item, i))
                             }
                             ed.putString(TrackingService.KEY_TRIP_HISTORY, normalized.toString())
                             restoredTripsCount = normalized.length()
@@ -2873,7 +2922,7 @@ class MainActivity : AppCompatActivity() {
 
                 val historyArr = extractFirstMatchingArray(
                     obj,
-                    listOf("trip_history", "history", "trips", "saved_trips", "surus_gecmisi", "tripHistory")
+                    listOf("trip_history", "history", "trips", "saved_trips", "surus_gecmisi", "tripHistory", "logs")
                 )
                 if (historyArr != null) {
                     val normalized = JSONArray()
@@ -3055,6 +3104,7 @@ class MainActivity : AppCompatActivity() {
             "👤 Sürücü & Araç Profili Düzenle",
             "🛡️ Hız Emniyet Payı: $currentMargin km/s",
             "🔊 Sesli Uyarılar: ${if (isVoiceMuted) "Kapalı" else "Açık"}",
+            "🗣️ Sesli Uyarıyı Test Et (Deneme)",
             "📻 Oto Teyp Bluetooth Otomatik Başlat: $btStatus",
             "🚘 Araç Sınıfını Değiştir (${getVehicleDisplayName(TrackingService.currentVehicleType)})"
         )
@@ -3081,8 +3131,9 @@ class MainActivity : AppCompatActivity() {
                         btnMapVoiceToggle.text = if (isVoiceMuted) "🔇" else "🔊"
                         Toast.makeText(this, if (isVoiceMuted) "Ses kapatıldı" else "Ses açıldı", Toast.LENGTH_SHORT).show()
                     }
-                    3 -> showBluetoothAutoStartDialog()
-                    4 -> showVehiclePickerDialog()
+                    3 -> triggerVoiceTest()
+                    4 -> showBluetoothAutoStartDialog()
+                    5 -> showVehiclePickerDialog()
                 }
             }
             .setNegativeButton("Kapat", null)
