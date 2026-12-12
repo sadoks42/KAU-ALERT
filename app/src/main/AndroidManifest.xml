@@ -25,7 +25,7 @@
         android:icon="@drawable/ic_kaupilot_logo"
         android:label="KAUpilot"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
+        android:theme="@style/Theme.KAUpilot">
 
         <activity
             android:name=".MainActivity"
