@@ -5,6 +5,8 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -18,8 +20,8 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.GradientDrawable
 import android.location.Location
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -32,7 +34,6 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -47,14 +48,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
-import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
-import org.osmdroid.util.MapTileIndex
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
+import org.osmdroid.views.overlay.TilesOverlay
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -63,10 +63,8 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
 class MainActivity : AppCompatActivity() {
 
@@ -91,12 +89,10 @@ class MainActivity : AppCompatActivity() {
     private var lastVoiceHintText = ""
     private var lastAutoZoomUpdateMillis = 0L
 
-    // Geçmiş ekranı durumları
-    private var historyFilterMode = "ALL" // ALL, TODAY, WEEK, MONTH
+    private var historyFilterMode = "ALL"
     private var isHistorySelectMode = false
     private val selectedTripIds = mutableSetOf<String>()
 
-    // Görünümler
     private lateinit var viewDashboard: ScrollView
     private lateinit var viewExpertMenu: ScrollView
     private lateinit var viewHistoryScreen: LinearLayout
@@ -105,7 +101,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var pbSplashProgress: ProgressBar
     private lateinit var tvSplashPercent: TextView
 
-    // Dashboard Elemanları
     private lateinit var tvDashTitle: TextView
     private lateinit var tvDashSubtitle: TextView
     private lateinit var tvDashWeather: TextView
@@ -134,7 +129,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnDashToggleTracking: Button
     private lateinit var btnDashPause: Button
 
-    // Uzman Menü Elemanları
     private lateinit var btnExpertBack: TextView
     private lateinit var cardPlanRoute: LinearLayout
     private lateinit var cardFindStation: LinearLayout
@@ -149,7 +143,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var itemBackupRestore: LinearLayout
     private lateinit var itemPreferences: LinearLayout
 
-    // Tam Ekran Geçmiş Elemanları
     private lateinit var tvHistoryDriverName: TextView
     private lateinit var btnHistorySettings: TextView
     private lateinit var btnHistoryProfile: TextView
@@ -168,7 +161,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navHistGuide: LinearLayout
     private lateinit var navHistDrive: LinearLayout
 
-    // Harita Kokpit Elemanları
     private lateinit var mapView: MapView
     private lateinit var etSearchDestination: EditText
     private lateinit var btnSearchHistory: TextView
@@ -179,6 +171,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvNavSummary: TextView
     private lateinit var btnStartNavigation: Button
     private lateinit var btnSkipWaypoint: Button
+    private lateinit var layoutFloatingBottomBar: LinearLayout
     private lateinit var btnMapBack: TextView
     private lateinit var btnMapVoiceToggle: TextView
     private lateinit var btnMapThemeToggle: TextView
@@ -201,7 +194,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnSidePause: Button
     private lateinit var btnSideStop: Button
 
-    // Harita Katmanları
     private var userMarker: Marker? = null
     private var destinationMarker: Marker? = null
     private var routeLine: Polyline? = null
@@ -211,8 +203,8 @@ class MainActivity : AppCompatActivity() {
     private val poiMarkers = mutableListOf<Marker>()
     private val waypointMarkers = mutableListOf<Marker>()
     private val waypointPoints = mutableListOf<Pair<String, GeoPoint>>()
+    private val corridorSnapInFlight = mutableSetOf<String>()
 
-    // Navigasyon Durumu
     private var currentDestination: GeoPoint? = null
     private var currentDestinationName: String = ""
     private var activeRoutePoints: List<GeoPoint> = emptyList()
@@ -221,30 +213,37 @@ class MainActivity : AppCompatActivity() {
     private var isNavigating = false
     private var lastRerouteMillis = 0L
 
-    // Canlı EDS Kayıt Durumu
     private var isLiveRecordingCorridor = false
     private var liveRecordStartLat = 0.0
     private var liveRecordStartLon = 0.0
     private var liveRecordStartTime = 0L
 
-    // Hava Durumu Durumu
     private var lastWeatherFetchMillis = 0L
     private var lastWeatherText = "🌡️ --°C"
 
-    private val darkCartoTileSource = object : OnlineTileSourceBase(
-        "CartoDarkMatter",
-        1, 19, 256, ".png",
-        arrayOf(
-            "https://a.basemaps.cartocdn.com/dark_all/",
-            "https://b.basemaps.cartocdn.com/dark_all/",
-            "https://c.basemaps.cartocdn.com/dark_all/"
-        )
-    ) {
-        override fun getTileURLString(pMapTileIndex: Long): String {
-            return baseUrl +
-                MapTileIndex.getZoom(pMapTileIndex) + "/" +
-                MapTileIndex.getX(pMapTileIndex) + "/" +
-                MapTileIndex.getY(pMapTileIndex) + mImageFilenameEnding
+    private val exportBackupFileLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        uri ?: return@registerForActivityResult
+        try {
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(buildBackupJsonString().toByteArray(Charsets.UTF_8))
+            }
+            Toast.makeText(this, "Yedek dosyası başarıyla kaydedildi!", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Dosya yazma hatası: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private val importBackupFileLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        uri ?: return@registerForActivityResult
+        try {
+            val content = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            restoreFromRawJsonText(content)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Dosya okuma hatası: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -433,6 +432,7 @@ class MainActivity : AppCompatActivity() {
         tvNavSummary = findViewById(R.id.tvNavSummary)
         btnStartNavigation = findViewById(R.id.btnStartNavigation)
         btnSkipWaypoint = findViewById(R.id.btnSkipWaypoint)
+        layoutFloatingBottomBar = findViewById(R.id.layoutFloatingBottomBar)
         btnMapBack = findViewById(R.id.btnMapBack)
         btnMapVoiceToggle = findViewById(R.id.btnMapVoiceToggle)
         btnMapThemeToggle = findViewById(R.id.btnMapThemeToggle)
@@ -458,7 +458,7 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupMap() {
-        mapView.setTileSource(if (isNightTheme) darkCartoTileSource else TileSourceFactory.MAPNIK)
+        mapView.setTileSource(TileSourceFactory.MAPNIK)
         mapView.setMultiTouchControls(true)
         mapView.controller.setZoom(15.5)
 
@@ -641,7 +641,6 @@ class MainActivity : AppCompatActivity() {
         itemBackupRestore.setOnClickListener { showBackupRestoreDialog() }
         itemPreferences.setOnClickListener { showPreferencesDialog() }
 
-        // Tam Ekran Geçmiş Dinleyicileri
         btnHistorySettings.setOnClickListener { showPreferencesDialog() }
         btnHistoryProfile.setOnClickListener { showDriverProfileDialog() }
         btnHistoryExit.setOnClickListener {
@@ -661,7 +660,8 @@ class MainActivity : AppCompatActivity() {
             recenterOnUser()
         }
 
-        // Harita Dinleyicileri
+        layoutFloatingBottomBar.setOnClickListener { }
+
         btnMapBack.setOnClickListener { switchScreen(ScreenState.EXPERT_MENU) }
 
         btnMapVoiceToggle.setOnClickListener {
@@ -765,7 +765,12 @@ class MainActivity : AppCompatActivity() {
         btnMapVoiceToggle.text = if (isVoiceMuted) "🔇" else "🔊"
 
         if (::mapView.isInitialized) {
-            mapView.setTileSource(if (isNightTheme) darkCartoTileSource else TileSourceFactory.MAPNIK)
+            mapView.setTileSource(TileSourceFactory.MAPNIK)
+            if (isNightTheme) {
+                mapView.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
+            } else {
+                mapView.overlayManager.tilesOverlay.setColorFilter(null)
+            }
             mapView.invalidate()
         }
     }
@@ -806,10 +811,6 @@ class MainActivity : AppCompatActivity() {
             remLiters, cityKm, highwayKm
         )
     }
-
-    // =========================================================
-    // SOFİSTİKE GEÇMİŞ & RAPORLAR EKRANI YÖNETİMİ
-    // =========================================================
 
     private fun refreshHistoryScreen() {
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
@@ -883,7 +884,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            // ÜST SATIR: Tarih + Sağda Büyük Ortalama Hız
             val topRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -915,7 +915,6 @@ class MainActivity : AppCompatActivity() {
             leftTop.addView(tvDate)
             leftTop.addView(tvRoute)
 
-            // Sağ üst hız bloğu
             val rightSpeedBox = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -955,7 +954,6 @@ class MainActivity : AppCompatActivity() {
             topRow.addView(rightSpeedBox)
             card.addView(topRow)
 
-            // İNCE AYIRICI ÇİZGİ
             val divider = View(this).apply {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply {
                     topMargin = dp(12)
@@ -965,7 +963,6 @@ class MainActivity : AppCompatActivity() {
             }
             card.addView(divider)
 
-            // ORTA 3 SÜTUN: Mesafe | İhlal | Tüketim
             val metricsRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
             }
@@ -996,7 +993,6 @@ class MainActivity : AppCompatActivity() {
 
             card.addView(metricsRow)
 
-            // ALT SATIR: Araç Adı + Rapor >
             val bottomRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -1201,10 +1197,6 @@ class MainActivity : AppCompatActivity() {
     private fun dp(value: Int): Int {
         return (value * resources.displayMetrics.density).toInt()
     }
-
-    // =========================================================
-    // HIZ KADRANI & BROADCAST GÜNCELLEMELERİ
-    // =========================================================
 
     private fun drawGaugeBitmap(avgSpeed: Int, limitSpeed: Int, isDanger: Boolean) {
         val size = 380
@@ -1509,6 +1501,83 @@ class MainActivity : AppCompatActivity() {
         mapView.invalidate()
     }
 
+    private fun getCachedCorridorRoadPoints(c: TrackingService.Corridor): List<GeoPoint>? {
+        val prefs = getSharedPreferences("corridor_road_shapes_v1", Context.MODE_PRIVATE)
+        val key = String.format(
+            Locale.US,
+            "%s_%.5f_%.5f_%.5f_%.5f",
+            c.id, c.startLat, c.startLon, c.endLat, c.endLon
+        )
+        val raw = prefs.getString(key, null) ?: return null
+        return try {
+            val arr = JSONArray(raw)
+            val pts = mutableListOf<GeoPoint>()
+            for (i in 0 until arr.length()) {
+                val p = arr.getJSONArray(i)
+                pts.add(GeoPoint(p.getDouble(0), p.getDouble(1)))
+            }
+            if (pts.size >= 2) pts else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun fetchAndCacheCorridorRoadShape(c: TrackingService.Corridor) {
+        val cacheKey = String.format(
+            Locale.US,
+            "%s_%.5f_%.5f_%.5f_%.5f",
+            c.id, c.startLat, c.startLon, c.endLat, c.endLon
+        )
+        synchronized(corridorSnapInFlight) {
+            if (corridorSnapInFlight.contains(cacheKey)) return
+            corridorSnapInFlight.add(cacheKey)
+        }
+
+        Thread {
+            try {
+                val urlStr = String.format(
+                    Locale.US,
+                    "https://router.project-osrm.org/route/v1/driving/%.6f,%.6f;%.6f,%.6f?overview=full&geometries=geojson",
+                    c.startLon, c.startLat, c.endLon, c.endLat
+                )
+                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                }
+                val resp = conn.inputStream.bufferedReader().use { it.readText() }
+                val routes = JSONObject(resp).optJSONArray("routes")
+                if (routes != null && routes.length() > 0) {
+                    val coords = routes.getJSONObject(0).getJSONObject("geometry").getJSONArray("coordinates")
+                    val saveArr = JSONArray()
+                    for (i in 0 until coords.length()) {
+                        val pt = coords.getJSONArray(i)
+                        val pair = JSONArray().apply {
+                            put(pt.getDouble(1))
+                            put(pt.getDouble(0))
+                        }
+                        saveArr.put(pair)
+                    }
+                    if (saveArr.length() >= 2) {
+                        getSharedPreferences("corridor_road_shapes_v1", Context.MODE_PRIVATE)
+                            .edit()
+                            .putString(cacheKey, saveArr.toString())
+                            .apply()
+                        runOnUiThread {
+                            if (currentScreen == ScreenState.MAP_COCKPIT && ::mapView.isInitialized) {
+                                drawCorridorsOnMap()
+                            }
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            } finally {
+                synchronized(corridorSnapInFlight) {
+                    corridorSnapInFlight.remove(cacheKey)
+                }
+            }
+        }.start()
+    }
+
     private fun drawCorridorsOnMap() {
         if (!::mapView.isInitialized) return
         corridorOverlays.forEach { mapView.overlays.remove(it) }
@@ -1525,14 +1594,23 @@ class MainActivity : AppCompatActivity() {
         for (c in list) {
             if (c.isManual || c.isOverpassBranch) continue
             val isThisActive = c.id == TrackingService.currentActiveCorridorId
+            val roadPoints = getCachedCorridorRoadPoints(c)
+            if (roadPoints == null) {
+                fetchAndCacheCorridorRoadShape(c)
+            }
+            val displayPoints = roadPoints ?: listOf(
+                GeoPoint(c.startLat, c.startLon),
+                GeoPoint(c.endLat, c.endLon)
+            )
+
             val line = Polyline(mapView).apply {
-                setPoints(listOf(GeoPoint(c.startLat, c.startLon), GeoPoint(c.endLat, c.endLon)))
+                setPoints(displayPoints)
                 outlinePaint.color = when {
                     isThisActive && TrackingService.isCurrentDanger -> Color.parseColor("#EF4444")
                     isThisActive -> Color.parseColor("#10B981")
                     else -> Color.parseColor("#D99B26")
                 }
-                outlinePaint.strokeWidth = if (isThisActive) 13f else 7f
+                outlinePaint.strokeWidth = if (isThisActive) 13f else 8f
                 if (!isThisActive) {
                     outlinePaint.pathEffect = DashPathEffect(floatArrayOf(18f, 12f), 0f)
                 }
@@ -2608,63 +2686,217 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showBackupRestoreDialog() {
+    private fun buildBackupJsonString(): String {
         val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+        return JSONObject().apply {
+            put("app", "KAUpilot")
+            put("saved_routes", JSONArray(prefs.getString("saved_routes", "[]") ?: "[]"))
+            put("trip_history", JSONArray(prefs.getString(TrackingService.KEY_TRIP_HISTORY, "[]") ?: "[]"))
+            put("custom_corridors", JSONArray(prefs.getString(TrackingService.KEY_CUSTOM_CORRIDORS, "[]") ?: "[]"))
+            put("spot_cameras", JSONArray(prefs.getString(TrackingService.KEY_SPOT_CAMERAS, "[]") ?: "[]"))
+            put("safety_margin", prefs.getInt(TrackingService.KEY_SAFETY_MARGIN, 4))
+            put("vehicle_type", prefs.getString(TrackingService.KEY_VEHICLE_TYPE, "otomobil"))
+            put("lpg_tank", prefs.getFloat(TrackingService.KEY_LPG_TANK_LITERS, 32.0f).toDouble())
+            put("lpg_rem", prefs.getFloat(TrackingService.KEY_LPG_REMAINING_LITERS, 26.0f).toDouble())
+            put("driver_name", prefs.getString("driver_name", "Sadık Uyanık"))
+            put("driver_vehicle_label", prefs.getString("driver_vehicle_label", "Fiat Tempra 1.6 SX"))
+        }.toString(2)
+    }
+
+    private fun restoreFromRawJsonText(rawText: String) {
+        try {
+            val trimmed = rawText.trim()
+            if (trimmed.isEmpty()) {
+                throw IllegalArgumentException("Boş metin girildi")
+            }
+            val prefs = getSharedPreferences(TrackingService.PREFS_NAME, Context.MODE_PRIVATE)
+            val ed = prefs.edit()
+            var restoredSections = 0
+
+            if (trimmed.startsWith("[")) {
+                val endArr = trimmed.lastIndexOf(']')
+                if (endArr <= 0) throw IllegalArgumentException("Geçersiz JSON dizisi")
+                val arr = JSONArray(trimmed.substring(0, endArr + 1))
+                if (arr.length() > 0) {
+                    val first = arr.getJSONObject(0)
+                    when {
+                        first.has("startLat") -> {
+                            ed.putString(TrackingService.KEY_CUSTOM_CORRIDORS, arr.toString())
+                            restoredSections++
+                        }
+                        first.has("distanceKm") -> {
+                            ed.putString(TrackingService.KEY_TRIP_HISTORY, arr.toString())
+                            restoredSections++
+                        }
+                        first.has("lat") && first.has("speedLimit") -> {
+                            ed.putString(TrackingService.KEY_SPOT_CAMERAS, arr.toString())
+                            restoredSections++
+                        }
+                        first.has("lat") -> {
+                            ed.putString("saved_routes", arr.toString())
+                            restoredSections++
+                        }
+                    }
+                }
+            } else {
+                val startIdx = trimmed.indexOf('{')
+                val endIdx = trimmed.lastIndexOf('}')
+                if (startIdx == -1 || endIdx == -1 || endIdx <= startIdx) {
+                    throw IllegalArgumentException("JSON süslü parantezleri bulunamadı")
+                }
+                val obj = JSONObject(trimmed.substring(startIdx, endIdx + 1))
+
+                val routesArr = obj.optJSONArray("saved_routes") ?: obj.optJSONArray("routes")
+                if (routesArr != null) {
+                    ed.putString("saved_routes", routesArr.toString())
+                    restoredSections++
+                }
+
+                val historyArr = obj.optJSONArray("trip_history") ?: obj.optJSONArray("history")
+                if (historyArr != null) {
+                    ed.putString(TrackingService.KEY_TRIP_HISTORY, historyArr.toString())
+                    restoredSections++
+                }
+
+                val corridorsArr = obj.optJSONArray("custom_corridors") ?: obj.optJSONArray("corridors")
+                if (corridorsArr != null) {
+                    ed.putString(TrackingService.KEY_CUSTOM_CORRIDORS, corridorsArr.toString())
+                    restoredSections++
+                }
+
+                val camerasArr = obj.optJSONArray("spot_cameras") ?: obj.optJSONArray("cameras")
+                if (camerasArr != null) {
+                    ed.putString(TrackingService.KEY_SPOT_CAMERAS, camerasArr.toString())
+                    restoredSections++
+                }
+
+                if (obj.has("safety_margin") || obj.has("safetyMargin")) {
+                    val m = obj.optInt("safety_margin", obj.optInt("safetyMargin", 4))
+                    ed.putInt(TrackingService.KEY_SAFETY_MARGIN, m)
+                    restoredSections++
+                }
+
+                val vt = obj.optString("vehicle_type", obj.optString("vehicleType", ""))
+                if (vt.isNotBlank()) {
+                    ed.putString(TrackingService.KEY_VEHICLE_TYPE, vt)
+                    TrackingService.currentVehicleType = vt
+                    restoredSections++
+                }
+
+                if (obj.has("lpg_tank") || obj.has("lpgTank")) {
+                    val t = obj.optDouble("lpg_tank", obj.optDouble("lpgTank", 32.0)).toFloat()
+                    ed.putFloat(TrackingService.KEY_LPG_TANK_LITERS, t)
+                    restoredSections++
+                }
+
+                if (obj.has("lpg_rem") || obj.has("lpgRemaining")) {
+                    val r = obj.optDouble("lpg_rem", obj.optDouble("lpgRemaining", 26.0)).toFloat()
+                    ed.putFloat(TrackingService.KEY_LPG_REMAINING_LITERS, r)
+                    restoredSections++
+                }
+
+                if (obj.has("driver_name")) {
+                    ed.putString("driver_name", obj.optString("driver_name", "Sadık Uyanık"))
+                }
+                if (obj.has("driver_vehicle_label")) {
+                    ed.putString("driver_vehicle_label", obj.optString("driver_vehicle_label", "Fiat Tempra 1.6 SX"))
+                }
+            }
+
+            if (restoredSections == 0) {
+                throw IllegalArgumentException("Yedek dosyasında tanınan veri bulunamadı")
+            }
+
+            ed.apply()
+            sendServiceAction(TrackingService.ACTION_RELOAD_CORRIDORS)
+            sendServiceAction(TrackingService.ACTION_RELOAD_LPG)
+            refreshVehicleDisplay()
+            refreshLpgSubtitle()
+            refreshHistoryScreen()
+            drawCorridorsOnMap()
+            drawSpotCamerasOnMap()
+            Toast.makeText(this, "Yedek başarıyla geri yüklendi ($restoredSections bölüm)!", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Geri yükleme hatası: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showBackupRestoreDialog() {
         val options = arrayOf(
-            "📤 Yedek Oluştur ve Paylaş (JSON)",
-            "📥 Yedek Verisini Yapıştır ve Geri Yükle"
+            "💾 .json Dosyası Olarak Kaydet",
+            "📂 .json Dosyasından Geri Yükle",
+            "📋 Yedek JSON'u Panoya Kopyala",
+            "📤 Yedek Oluştur ve Paylaş (WhatsApp / Drive)",
+            "📝 Yedek Metnini Yapıştır ve Geri Yükle"
         )
         AlertDialog.Builder(this)
             .setTitle("Yedekleme ve Geri Yükleme")
             .setItems(options) { _, which ->
-                if (which == 0) {
-                    val backup = JSONObject().apply {
-                        put("saved_routes", JSONArray(prefs.getString("saved_routes", "[]") ?: "[]"))
-                        put("trip_history", JSONArray(prefs.getString(TrackingService.KEY_TRIP_HISTORY, "[]") ?: "[]"))
-                        put("custom_corridors", JSONArray(prefs.getString(TrackingService.KEY_CUSTOM_CORRIDORS, "[]") ?: "[]"))
-                        put("spot_cameras", JSONArray(prefs.getString(TrackingService.KEY_SPOT_CAMERAS, "[]") ?: "[]"))
-                        put("safety_margin", prefs.getInt(TrackingService.KEY_SAFETY_MARGIN, 4))
-                        put("vehicle_type", prefs.getString(TrackingService.KEY_VEHICLE_TYPE, "otomobil"))
-                        put("lpg_tank", prefs.getFloat(TrackingService.KEY_LPG_TANK_LITERS, 32.0f).toDouble())
-                        put("lpg_rem", prefs.getFloat(TrackingService.KEY_LPG_REMAINING_LITERS, 26.0f).toDouble())
-                    }.toString()
-
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "KAUpilot Yedek Dosyası")
-                        putExtra(Intent.EXTRA_TEXT, backup)
+                when (which) {
+                    0 -> {
+                        val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
+                        exportBackupFileLauncher.launch("KAUpilot_yedek_$stamp.json")
                     }
-                    startActivity(Intent.createChooser(shareIntent, "KAUpilot Yedeğini Paylaş"))
-                } else {
-                    val input = EditText(this).apply { hint = "Yedek JSON metnini buraya yapıştırın" }
-                    AlertDialog.Builder(this)
-                        .setTitle("Yedeği Geri Yükle")
-                        .setView(input)
-                        .setPositiveButton("Yükle") { _, _ ->
-                            try {
-                                val obj = JSONObject(input.text.toString().trim())
-                                val ed = prefs.edit()
-                                if (obj.has("saved_routes")) ed.putString("saved_routes", obj.getJSONArray("saved_routes").toString())
-                                if (obj.has("trip_history")) ed.putString(TrackingService.KEY_TRIP_HISTORY, obj.getJSONArray("trip_history").toString())
-                                if (obj.has("custom_corridors")) ed.putString(TrackingService.KEY_CUSTOM_CORRIDORS, obj.getJSONArray("custom_corridors").toString())
-                                if (obj.has("spot_cameras")) ed.putString(TrackingService.KEY_SPOT_CAMERAS, obj.getJSONArray("spot_cameras").toString())
-                                if (obj.has("safety_margin")) ed.putInt(TrackingService.KEY_SAFETY_MARGIN, obj.getInt("safety_margin"))
-                                if (obj.has("lpg_tank")) ed.putFloat(TrackingService.KEY_LPG_TANK_LITERS, obj.getDouble("lpg_tank").toFloat())
-                                if (obj.has("lpg_rem")) ed.putFloat(TrackingService.KEY_LPG_REMAINING_LITERS, obj.getDouble("lpg_rem").toFloat())
-                                ed.apply()
-                                sendServiceAction(TrackingService.ACTION_RELOAD_CORRIDORS)
-                                sendServiceAction(TrackingService.ACTION_RELOAD_LPG)
-                                refreshLpgSubtitle()
-                                refreshHistoryScreen()
-                                drawCorridorsOnMap()
-                                drawSpotCamerasOnMap()
-                                Toast.makeText(this, "Yedek başarıyla geri yüklendi.", Toast.LENGTH_SHORT).show()
-                            } catch (_: Exception) {
-                                Toast.makeText(this, "Geçersiz yedek formatı.", Toast.LENGTH_SHORT).show()
+                    1 -> {
+                        importBackupFileLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                    }
+                    2 -> {
+                        val backup = buildBackupJsonString()
+                        val cb = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cb.setPrimaryClip(ClipData.newPlainText("KAUpilot Backup", backup))
+                        Toast.makeText(this, "Yedek JSON panoya kopyalandı (${backup.length} karakter).", Toast.LENGTH_LONG).show()
+                    }
+                    3 -> {
+                        val backup = buildBackupJsonString()
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "KAUpilot Yedek Dosyası")
+                            putExtra(Intent.EXTRA_TEXT, backup)
+                        }
+                        startActivity(Intent.createChooser(shareIntent, "KAUpilot Yedeğini Paylaş"))
+                    }
+                    4 -> {
+                        val container = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            setPadding(40, 20, 40, 10)
+                        }
+                        val input = EditText(this).apply {
+                            hint = "Yedek JSON metnini buraya yapıştırın..."
+                            isSingleLine = false
+                            minLines = 6
+                            maxLines = 12
+                            gravity = Gravity.TOP or Gravity.START
+                            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                        }
+                        val btnPaste = TextView(this).apply {
+                            text = "📋 Panodan Otomatik Yapıştır"
+                            setTextColor(Color.parseColor("#D99B26"))
+                            textSize = 13f
+                            setTypeface(null, Typeface.BOLD)
+                            setPadding(0, 12, 0, 16)
+                            setOnClickListener {
+                                val cb = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                val pasted = cb.primaryClip?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: ""
+                                if (pasted.isNotBlank()) {
+                                    input.setText(pasted)
+                                    Toast.makeText(this@MainActivity, "Panodan yapıştırıldı.", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    Toast.makeText(this@MainActivity, "Panoda metin bulunamadı.", Toast.LENGTH_SHORT).show()
+                                }
                             }
                         }
-                        .setNegativeButton("İptal", null)
-                        .show()
+                        container.addView(btnPaste)
+                        container.addView(input)
+
+                        AlertDialog.Builder(this)
+                            .setTitle("Yedeği Geri Yükle")
+                            .setView(container)
+                            .setPositiveButton("Yükle") { _, _ ->
+                                restoreFromRawJsonText(input.text.toString())
+                            }
+                            .setNegativeButton("İptal", null)
+                            .show()
+                    }
                 }
             }
             .setNegativeButton("Kapat", null)
