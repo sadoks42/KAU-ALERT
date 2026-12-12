@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KAUpilot" />
+  <meta name="theme-color" content="#0B0F17" />
+  <title>KAUpilot — EDS Koridor & Akıllı Kokpit</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #0B0F17;
+      --bg-card: #151C28;
+      --bg-accent: #192234;
+      --border: #232D3F;
+      --amber: #D99B26;
+      --amber-strong: #F59E0B;
+      --text-main: #F8FAFC;
+      --text-sub: #94A3B8;
+      --green: #10B981;
+      --red: #EF4444;
+      --blue: #38BDF8;
+    }
+
+    body.day-mode {
+      --bg-main: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-accent: #FFFBEB;
+      --border: #CBD5E1;
+      --amber: #B45309;
+      --amber-strong: #D97706;
+      --text-main: #0F172A;
+      --text-sub: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    #viewMapCockpit {
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-accent {
+      background: var(--bg-accent);
+      border: 1px solid var(--amber);
+    }
+
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active {
+      opacity: 0.8;
+    }
+
+    .btn-amber {
+      background: #D99B26;
+      color: #0B0F17;
+    }
+
+    .btn-red {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .btn-dark {
+      background: #1E293B;
+      color: #F8FAFC;
+    }
+
+    body.day-mode .btn-dark {
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      margin: 10px auto 4px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-center {
+      position: absolute;
+      text-align: center;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--text-sub);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* HARİTA KOKPİTİ */
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    body:not(.day-mode) .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
+
+    .map-top-overlay {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .map-top-overlay > * {
+      pointer-events: auto;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    body.day-mode .search-bar {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #CBD5E1;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #1E293B;
+      color: #F8FAFC;
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    body.day-mode .search-input {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+
+    /* KEHRİBAR YÖNLENDİRME KARTI */
+    .turn-banner {
+      background: #9A5B13;
+      border: 2px solid #FBBF24;
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .turn-arrow {
+      font-size: 38px;
+      font-weight: 900;
+      width: 54px;
+      text-align: center;
+    }
+
+    .next-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #5C3409;
+      border: 1px solid #D97706;
+      color: #FEF3C7;
+      border-radius: 0 0 12px 12px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 14px;
+    }
+
+    .floating-tools {
+      position: absolute;
+      right: 12px;
+      top: 46%;
+      transform: translateY(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tool-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid #334155;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    body.day-mode .tool-circle {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+
+    .map-bottom-stack {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .map-bottom-stack > * {
+      pointer-events: auto;
+    }
+
+    .speed-eds-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 0 12px 8px 12px;
+    }
+
+    .speed-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #D99B26;
+      color: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .eds-capsule {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #263348;
+      border-radius: 16px;
+      padding: 8px 12px;
+      color: #F8FAFC;
+    }
+
+    .preview-sheet {
+      background: #0F172A;
+      border-top: 2px solid #D99B26;
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(18px + env(safe-area-inset-bottom)) 16px;
+      color: #F8FAFC;
+    }
+
+    .active-nav-bar {
+      background: #0F172A;
+      border-top: 1px solid #263348;
+      padding: 12px 14px calc(14px + env(safe-area-inset-bottom)) 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #F8FAFC;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      color: var(--text-main);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 14px;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(18px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid #D99B26;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 3000;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ==================== 1. ANA GÖSTERGE PANELİ ==================== -->
+<div id="viewDashboard" class="screen active">
+  <div class="row">
+    <div>
+      <div style="font-size: 22px; font-weight: 900;">KAUpilot</div>
+      <div style="font-size: 12px; color: var(--text-sub);">EDS Koridor & Akıllı Kokpit (iOS / Web)</div>
+    </div>
+    <div class="row">
+      <div id="tvDashWeather" class="pill">🌡️ --°C</div>
+      <div id="btnStatusPill" class="pill" style="color: var(--amber);" onclick="toggleTracking()">BEKLEMEDE</div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top: 12px;">
+    <div class="pill" style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" onclick="openVehicleModal()">
+      🚘 <span id="tvVehicleLabel">• Fiat Tempra 1.6 SX</span>
+    </div>
+    <div class="pill" onclick="toggleTheme()">
+      <span id="tvThemeIcon">🌙</span> <span id="tvThemeText">Gece</span>
+    </div>
+    <div class="pill" style="color: var(--amber);" onclick="toggleWakeLock()">
+      <span id="tvWakeText">Ekran Açık</span>
+    </div>
+  </div>
+
+  <div class="gauge-wrap">
+    <svg width="210" height="210" viewBox="0 0 210 210">
+      <path d="M 38 165 A 85 85 0 1 1 172 165" fill="none" stroke="#1E2636" stroke-width="14" stroke-linecap="round" />
+      <path id="gaugeArc" d="M 38 165 A 85 85 0 1 1 172 165" fill="none" stroke="#38BDF8" stroke-width="14" stroke-linecap="round" stroke-dasharray="395" stroke-dashoffset="395" />
+    </svg>
+    <div class="gauge-center">
+      <div class="stat-lbl">ORTALAMA HIZ</div>
+      <div id="tvGaugeAvg" style="font-size: 46px; font-weight: 900; line-height: 1.1;">0</div>
+      <div style="font-size: 12px; color: var(--text-sub);">km/sa</div>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-bottom: 12px;">
+    <span id="tvLimitBadge" class="pill" style="color: var(--green);">✓ Limit dahilinde</span>
+  </div>
+
+  <div class="row" style="margin-bottom: 12px;">
+    <div class="card card-accent" style="flex: 1; margin: 0; cursor: pointer;" onclick="switchScreen('viewExpertMenu')">
+      <div style="font-weight: 800; color: var(--amber); font-size: 14px;">🧭 Kokpit & Menü</div>
+      <div style="font-size: 11px; color: var(--text-sub); margin-top: 3px;">Harita, Rota, LPG & EDS</div>
+    </div>
+    <div class="card" style="flex: 1; margin: 0; cursor: pointer;" onclick="openHistoryScreen()">
+      <div style="font-weight: 800; font-size: 14px;">📊 Sürüş Geçmişi</div>
+      <div style="font-size: 11px; color: var(--text-sub); margin-top: 3px;">Kayıtlı raporlar & tüketim</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stat-grid">
+      <div>
+        <div class="stat-lbl">ANLIK HIZ</div>
+        <div id="tvCurSpeed" class="stat-val">0</div>
+      </div>
+      <div>
+        <div class="stat-lbl">MESAFE</div>
+        <div id="tvTotDist" class="stat-val">0.0 km</div>
+      </div>
+      <div>
+        <div class="stat-lbl">SÜRE</div>
+        <div id="tvDuration" class="stat-val" style="font-size: 15px;">0 dk 0 sn</div>
+      </div>
+    </div>
+    <hr style="border: 0; border-top: 1px solid var(--border); margin: 12px 0;" />
+    <div class="stat-grid-4">
+      <div>
+        <div class="stat-lbl">MAKS HIZ</div>
+        <div id="tvMaxSpeed" style="font-weight: 800; font-size: 14px;">0</div>
+      </div>
+      <div>
+        <div class="stat-lbl">ŞEHİR İÇİ</div>
+        <div id="tvCityDist" style="font-weight: 800; font-size: 14px;">0.0 km</div>
+      </div>
+      <div>
+        <div class="stat-lbl">ŞEHİR DIŞI</div>
+        <div id="tvHighDist" style="font-weight: 800; font-size: 14px;">0.0 km</div>
+      </div>
+      <div>
+        <div class="stat-lbl">İHLAL</div>
+        <div id="tvViolations" style="font-weight: 800; font-size: 14px; color: var(--red);">0</div>
+      </div>
+    </div>
+    <div id="tvMoveStop" style="font-size: 11px; color: var(--text-sub); margin-top: 10px;">
+      Aktif Sürüş: 00:00:00 • Duraklama: 00:00:00
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="btnStartStop" class="btn btn-amber" style="flex: 1;" onclick="toggleTracking()">SÜRÜŞÜ BAŞLAT</button>
+    <button id="btnPause" class="btn btn-dark" style="display: none;" onclick="togglePause()">MOLA</button>
+  </div>
+</div>
+
+<!-- ==================== 2. UZMAN MENÜ ==================== -->
+<div id="viewExpertMenu" class="screen">
+  <div class="row" style="justify-content: flex-start; margin-bottom: 14px;">
+    <div class="pill" style="color: var(--amber);" onclick="switchScreen('viewDashboard')">← Geri</div>
+    <div style="font-size: 18px; font-weight: 900; margin-left: 8px;">Navigasyon & Sürüş Merkezi</div>
+  </div>
+
+  <div class="row" style="margin-bottom: 12px;">
+    <div class="card card-accent" style="flex: 1; margin: 0; cursor: pointer;" onclick="openMapAndFocusSearch()">
+      <div style="font-weight: 800; color: var(--amber); font-size: 15px;">🗺️ Rota Planla</div>
+      <div style="font-size: 11px; color: var(--text-sub); margin-top: 4px;">Adım adım navigasyon</div>
+    </div>
+    <div class="card" style="flex: 1; margin: 0; cursor: pointer;" onclick="openMapAndFindStations()">
+      <div style="font-weight: 800; color: var(--green); font-size: 15px;">⛽ İstasyon Bul</div>
+      <div style="font-size: 11px; color: var(--text-sub); margin-top: 4px;">Yakındaki LPG & yakıt</div>
+    </div>
+  </div>
+
+  <div class="card" style="cursor: pointer;" onclick="openMapFreeDrive()">
+    <div style="font-weight: 800; font-size: 15px;">🧭 Serbest Sürüş Haritası</div>
+    <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Canlı harita, hız limiti ve EDS koridor görünümü</div>
+  </div>
+
+  <div class="card" style="cursor: pointer;" onclick="openHistoryScreen()">
+    <div style="font-weight: 800; font-size: 15px;">📜 Sürüş Geçmişi & Raporlar</div>
+    <div id="tvHistorySub" style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Toplam 0 kayıtlı sürüş raporu</div>
+  </div>
+
+  <div class="card" style="cursor: pointer;" onclick="openLpgModal()">
+    <div style="font-weight: 800; font-size: 15px;">🔥 LPG Depo & Menzil Hesabı</div>
+    <div id="tvLpgSub" style="font-size: 12px; color: var(--amber); margin-top: 2px;">Kalan: 26.0 Lt • Ş.İçi: ~260 km</div>
+  </div>
+
+  <div class="card" style="cursor: pointer;" onclick="openCorridorsModal()">
+    <div style="font-weight: 800; font-size: 15px;">📡 EDS Koridorları & Canlı Kayıt</div>
+    <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Kayıtlı koridorları gör veya yolda yeni EDS kaydet</div>
+  </div>
+
+  <div class="card" style="cursor: pointer;" onclick="openSavedRoutesModal()">
+    <div style="font-weight: 800; font-size: 15px;">📌 Kayıtlı Favori Rotalar</div>
+    <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Tek dokunuşla kayıtlı hedeflere rota çiz</div>
+  </div>
+
+  <div class="card" style="cursor: pointer;" onclick="openBackupModal()">
+    <div style="font-weight: 800; font-size: 15px;">💾 Yedekleme ve Geri Yükleme (.json)</div>
+    <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Android / iOS arası verileri dışa/içe aktar</div>
+  </div>
+
+  <div class="card" style="cursor: pointer;" onclick="openPreferencesModal()">
+    <div style="font-weight: 800; font-size: 15px;">⚙️ Tercihler & Ses Testi</div>
+    <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px;">Emniyet payı, sesli uyarı denemesi ve sürücü profili</div>
+  </div>
+</div>
+
+<!-- ==================== 3. SÜRÜŞ GEÇMİŞİ ==================== -->
+<div id="viewHistoryScreen" class="screen">
+  <div class="row" style="margin-bottom: 12px;">
+    <div>
+      <div style="font-size: 20px; font-weight: 900;">Sürüş Geçmişi</div>
+      <div id="tvHistDriver" style="font-size: 12px; color: var(--amber);">Sadık Uyanık</div>
+    </div>
+    <div class="row">
+      <div class="pill" onclick="openProfileModal()">👤</div>
+      <div class="pill" onclick="shareHistorySummary()">📤</div>
+      <div class="pill" onclick="switchScreen('viewDashboard')">✕</div>
+    </div>
+  </div>
+
+  <div id="historyListContainer"></div>
+</div>
+
+<!-- ==================== 4. HARİTA NAVİGASYON KOKPİTİ ==================== -->
+<div id="viewMapCockpit" class="screen">
+  <div id="map"></div>
+
+  <!-- ÜST ARAMA & KEHRİBAR YÖNLENDİRME KARTI -->
+  <div class="map-top-overlay">
+    <div id="searchHeaderBox" class="search-bar">
+      <div style="padding: 6px 10px; font-weight: 900; cursor: pointer;" onclick="switchScreen('viewExpertMenu')">←</div>
+      <input id="etDest" class="search-input" type="text" placeholder="Nereye gitmek istiyorsunuz?" onkeydown="if(event.key==='Enter') searchDestination()" />
+      <button class="btn btn-amber" style="padding: 8px 12px; font-size: 12px;" onclick="searchDestination()">GİT</button>
+      <button id="btnClearMapRoute" class="btn btn-dark" style="padding: 8px 10px; font-size: 12px; display: none;" onclick="clearRoute()">✕</button>
+    </div>
+
+    <div id="navTurnContainer" style="display: none;">
+      <div class="turn-banner">
+        <div id="tvTurnArrow" class="turn-arrow">↱</div>
+        <div style="flex: 1;">
+          <div id="tvTurnDist" style="font-size: 26px; font-weight: 900; color: #FEF08A;">150 m</div>
+          <div id="tvTurnInstr" style="font-size: 15px; font-weight: 800;">Sağa dönün</div>
+          <div id="tvTurnSummary" style="font-size: 11px; color: #FDE68A; margin-top: 2px;">Rota aktif</div>
+        </div>
+      </div>
+      <div id="nextStepPill" class="next-step-pill" style="display: none;">
+        <span>Ardından</span>
+        <span id="tvNextArrow">⬆</span>
+        <span id="tvNextStreet">Düz devam</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAĞ YÜZEN ARAÇLAR -->
+  <div class="floating-tools">
+    <div class="tool-circle" onclick="recenterMap()" title="Konuma Odakla">🧭</div>
+    <div id="btnMapVoice" class="tool-circle" onclick="toggleVoice()" title="Ses Aç/Kapat">🔊</div>
+    <div id="btnMapTheme" class="tool-circle" onclick="toggleTheme()" title="Gece/Gündüz">☀</div>
+    <div class="tool-circle" onclick="openQuickFuelModal()" title="Yakıt / İstasyon">⛽</div>
+    <div class="tool-circle" onclick="openCorridorsModal()" title="EDS Kaydet">⚠️</div>
+  </div>
+
+  <!-- ALT HIZ / EDS / ÖNİZLEME / VARIŞ ÇUBUĞU -->
+  <div class="map-bottom-stack">
+    <div class="speed-eds-row">
+      <div class="speed-circle">
+        <div id="tvMapSpeed" style="font-size: 22px; font-weight: 900; line-height: 1;">0</div>
+        <div style="font-size: 9px; color: #94A3B8;">km/sa</div>
+      </div>
+
+      <div class="eds-capsule">
+        <div class="row" style="font-size: 11px;">
+          <span id="tvMapCorridorStatus" style="color: #D99B26; font-weight: 800;">Koridor dışı</span>
+          <span id="tvMapCorridorDist" style="color: #94A3B8;">0.0 km</span>
+          <span id="tvMapWeather" style="color: #CBD5E1;">--°C</span>
+          <span id="tvMapLimitBadge" style="background: #DC2626; padding: 2px 6px; border-radius: 6px; font-weight: 800; font-size: 10px;">EDS 82</span>
+        </div>
+        <div class="row" style="margin-top: 3px;">
+          <div>
+            <span style="font-size: 11px; color: #94A3B8;">ORT: </span>
+            <span id="tvMapAvgSpeed" style="font-size: 15px; font-weight: 900; color: #10B981;">0</span>
+          </div>
+          <div id="tvMapCorridorName" style="flex: 1; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 8px;">Yeni İstanbul Cad.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AŞAMA 1: ROTA ÖNİZLEME PANELİ -->
+    <div id="routePreviewSheet" class="preview-sheet" style="display: none;">
+      <div class="row">
+        <div style="flex: 1;">
+          <div id="tvPrevTitle" style="font-size: 12px; color: #94A3B8; font-weight: 700;">Hedef Rotası</div>
+          <div id="tvPrevDurDist" style="font-size: 22px; font-weight: 900; color: #10B981; margin: 2px 0;">8 dk. (3,7 km)</div>
+          <div id="tvPrevEtaFuel" style="font-size: 12px; color: #CBD5E1;">Varış: --:-- • Tahmini LPG: -- Lt</div>
+        </div>
+        <div class="pill" style="background: #1E293B; color: #F8FAFC;" onclick="clearRoute()">✕</div>
+      </div>
+      <div class="row" style="margin-top: 12px;">
+        <button class="btn btn-amber" style="flex: 1.4;" onclick="startActiveNavigation()">🧭 BAŞLA</button>
+        <button class="btn btn-dark" style="flex: 1;" onclick="promptAddWaypoint()">➕ Durak Ekle</button>
+        <button class="btn btn-dark" onclick="saveCurrentDestination()">📌</button>
+      </div>
+    </div>
+
+    <!-- AŞAMA 2: AKTİF NAVİGASYON VARIŞ PANELİ -->
+    <div id="activeNavBar" class="active-nav-bar">
+      <div style="width: 42px; height: 42px; border-radius: 50%; background: #2D1519; border: 1px solid #EF4444; color: #F87171; display: flex; align-items: center; justify-content: center; font-weight: 900; cursor: pointer;" onclick="confirmStopNavigation()">✕</div>
+
+      <div style="flex: 1; text-align: center;">
+        <div id="tvNavRemMin" style="font-size: 20px; font-weight: 900; color: #10B981;">Serbest Sürüş</div>
+        <div id="tvNavRemKmEta" style="font-size: 12px; font-weight: 700; color: #CBD5E1;">0.0 km • Varış --:--</div>
+        <div id="tvNavTripMini" style="font-size: 10px; color: #64748B; margin-top: 2px;">0.0 km • 0 dk 0 sn</div>
+      </div>
+
+      <div class="row" style="gap: 6px;">
+        <button id="btnMapPause" class="btn btn-dark" style="padding: 10px 10px; font-size: 11px;" onclick="togglePause()">MOLA</button>
+        <button class="btn btn-amber" style="padding: 10px 10px; font-size: 11px;" onclick="switchScreen('viewExpertMenu')">MENÜ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GENEL MODAL -->
+<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div id="modalContent" class="modal-box"></div>
+</div>
+
+<script>
+  const VEHICLE_LIMITS = {
+    otomobil: { label: "Otomobil (82 / 110 km/s)", city: 82, highway: 110 },
+    kamyonet: { label: "Kamyonet / Panelvan (70 / 90 km/s)", city: 70, highway: 90 },
+    otobus: { label: "Otobüs / Minibüs (70 / 90 km/s)", city: 70, highway: 90 },
+    kamyon: { label: "Kamyon / Çekici (60 / 85 km/s)", city: 60, highway: 85 },
+    motosiklet: { label: "Motosiklet (82 / 100 km/s)", city: 82, highway: 100 }
+  };
+
+  const BUILTIN_CORRIDORS = [
+    { id: "k_ist_gidis", name: "Yeni İstanbul Cad. (Kampüs → Otogar)", startLat: 38.0152, startLon: 32.5135, endLat: 37.9498, endLon: 32.5112, distanceKm: 7.28, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_ist_donus", name: "Yeni İstanbul Cad. (Otogar → Kampüs)", startLat: 37.9498, startLon: 32.5115, endLat: 38.0152, endLon: 32.5138, distanceKm: 7.28, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_ank_gidis", name: "Ankara Yolu EDS (Büsan → Havaalanı)", startLat: 37.9154, startLon: 32.5361, endLat: 37.9718, endLon: 32.5642, distanceKm: 6.75, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_ank_donus", name: "Ankara Yolu EDS (Havaalanı → Büsan)", startLat: 37.9718, startLon: 32.5645, endLat: 37.9154, endLon: 32.5364, distanceKm: 6.75, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_adn_gidis", name: "Adana Çevre Yolu EDS (Gidiş)", startLat: 37.8685, startLon: 32.5482, endLat: 37.8491, endLon: 32.6012, distanceKm: 5.15, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } },
+    { id: "k_ant_gidis", name: "Antalya Çevre Yolu EDS (Gidiş)", startLat: 37.8482, startLon: 32.4735, endLat: 37.8124, endLon: 32.4291, distanceKm: 5.55, limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 } }
+  ];
+
+  let state = {
+    isNight: localStorage.getItem("kau_night") !== "false",
+    isVoiceMuted: localStorage.getItem("kau_muted") === "true",
+    vehicleType: localStorage.getItem("kau_vehicle") || "otomobil",
+    driverName: localStorage.getItem("kau_driver") || "Sadık Uyanık",
+    carLabel: localStorage.getItem("kau_car") || "Fiat Tempra 1.6 SX",
+    safetyMargin: parseInt(localStorage.getItem("kau_margin") || "4", 10),
+    lpgTank: parseFloat(localStorage.getItem("kau_lpg_tank") || "32"),
+    lpgRem: parseFloat(localStorage.getItem("kau_lpg_rem") || "26"),
+    isTracking: false,
+    isPaused: false,
+    watchId: null,
+    wakeLock: null,
+    lastPos: null,
+    totalDistKm: 0,
+    cityDistKm: 0,
+    highDistKm: 0,
+    maxSpeed: 0,
+    violations: 0,
+    startTime: 0,
+    movingMs: 0,
+    stoppedMs: 0,
+    lastTickMs: 0,
+    activeCorridor: null,
+    corridorStartMs: 0,
+    corridorDistKm: 0,
+    tempCelsius: null,
+    lastWeatherTs: 0,
+    isFollowing: true,
+    isNavigating: false,
+    destPoint: null,
+    destName: "",
+    waypoints: [],
+    routeCoords: [],
+    routeSteps: [],
+    stepIdx: 0,
+    liveRecStart: null
+  };
+
+  let map, userMarker, destMarker, routePoly;
+  let corridorLayers = [];
+  let poiLayers = [];
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = "none"; }, 3400);
+  }
+
+  function speak(text) {
+    if (state.isVoiceMuted || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "tr-TR";
+      u.rate = 1.02;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function switchScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    if (id === "viewMapCockpit") {
+      setTimeout(() => { map.invalidateSize(); }, 120);
+    }
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle("day-mode", !state.isNight);
+    document.getElementById("tvThemeIcon").textContent = state.isNight ? "🌙" : "☀️";
+    document.getElementById("tvThemeText").textContent = state.isNight ? "Gece" : "Gündüz";
+    document.getElementById("btnMapTheme").textContent = state.isNight ? "☀" : "🌙";
+    document.getElementById("btnMapVoice").textContent = state.isVoiceMuted ? "🔇" : "🔊";
+  }
+
+  function toggleTheme() {
+    state.isNight = !state.isNight;
+    localStorage.setItem("kau_night", state.isNight);
+    applyTheme();
+  }
+
+  function toggleVoice() {
+    state.isVoiceMuted = !state.isVoiceMuted;
+    localStorage.setItem("kau_muted", state.isVoiceMuted);
+    applyTheme();
+    showToast(state.isVoiceMuted ? "Sesli uyarılar kapatıldı" : "Sesli uyarılar açıldı");
+    if (!state.isVoiceMuted) speak("Sesli uyarılar aktif.");
+  }
+
+  async function toggleWakeLock() {
+    if (!("wakeLock" in navigator)) {
+      showToast("Tarayıcı ekran kilidi önlemeyi desteklemiyor.");
+      return;
+    }
+    try {
+      if (state.wakeLock) {
+        await state.wakeLock.release();
+        state.wakeLock = null;
+        document.getElementById("tvWakeText").textContent = "Ekran Normal";
+        showToast("Ekran kilidi önleme kapatıldı.");
+      } else {
+        state.wakeLock = await navigator.wakeLock.request("screen");
+        document.getElementById("tvWakeText").textContent = "Ekran Açık";
+        showToast("Sürüş boyunca ekran açık tutulacak.");
+      }
+    } catch (e) {
+      showToast("Ekran kilidi izni alınamadı.");
+    }
+  }
+
+  function getAllCorridors() {
+    const custom = JSON.parse(localStorage.getItem("kau_custom_corridors") || "[]");
+    return [...BUILTIN_CORRIDORS, ...custom];
+  }
+
+  function initMap() {
+    map = L.map("map", { zoomControl: false }).setView([37.9810, 32.5170], 15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© OSM"
+    }).addTo(map);
+
+    map.on("dragstart", () => { state.isFollowing = false; });
+
+    map.on("click", (e) => {
+      openModal(`
+        <div style="font-weight:900; font-size:16px; margin-bottom:10px;">Harita Noktası</div>
+        <button class="btn btn-amber" style="width:100%; margin-bottom:8px;" onclick="closeModal(); setDestination(${e.latlng.lat}, ${e.latlng.lng}, 'Seçilen Nokta')">🎯 Hedef Olarak Ayarla</button>
+        <button class="btn btn-dark" style="width:100%; margin-bottom:8px;" onclick="closeModal(); addWaypoint(${e.latlng.lat}, ${e.latlng.lng}, 'Ara Durak')">➕ Mevcut Rotaya Durak Ekle</button>
+        <button class="btn btn-dark" style="width:100%;" onclick="closeModal(); saveFavoritePoint(${e.latlng.lat}, ${e.latlng.lng}, 'Favori Konum')">📌 Favori Rotalara Kaydet</button>
+      `);
+    });
+
+    const userIcon = L.divIcon({
+      className: "",
+      html: `<div style="width:24px;height:24px;border-radius:50%;background:#D99B26;border:3px solid #FFF;box-shadow:0 0 12px #38BDF8;"></div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12]
+    });
+    userMarker = L.marker([37.9810, 32.5170], { icon: userIcon }).addTo(map);
+    drawCorridors();
+  }
+
+  function drawCorridors() {
+    corridorLayers.forEach(l => map.removeLayer(l));
+    corridorLayers = [];
+    getAllCorridors().forEach(c => {
+      const isAct = state.activeCorridor && state.activeCorridor.id === c.id;
+      const line = L.polyline([[c.startLat, c.startLon], [c.endLat, c.endLon]], {
+        color: isAct ? "#10B981" : "#D99B26",
+        weight: isAct ? 7 : 5,
+        dashArray: isAct ? null : "10, 8"
+      }).addTo(map);
+      line.bindPopup(`<b>${c.name}</b><br>Mesafe: ${c.distanceKm} km`);
+      corridorLayers.push(line);
+    });
+  }
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  async function fetchWeather(lat, lon) {
+    if (Date.now() - state.lastWeatherTs < 900000 && state.tempCelsius !== null) return;
+    state.lastWeatherTs = Date.now();
+    try {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current_weather=true`);
+      const data = await res.json();
+      const temp = data.current_weather.temperature;
+      const code = data.current_weather.weathercode;
+      const icon = code === 0 ? "☀️" : (code <= 3 ? "⛅" : (code >= 71 ? "❄️" : "🌧️"));
+      state.tempCelsius = temp;
+      const txt = `${icon} ${Math.round(temp)}°C`;
+      document.getElementById("tvDashWeather").textContent = txt;
+      document.getElementById("tvMapWeather").textContent = txt;
+    } catch (e) {}
+  }
+
+  function toggleTracking() {
+    if (!state.isTracking) {
+      if (!("geolocation" in navigator)) {
+        showToast("Cihazda GPS konumu desteklenmiyor.");
+        return;
+      }
+      state.isTracking = true;
+      state.isPaused = false;
+      state.totalDistKm = 0;
+      state.cityDistKm = 0;
+      state.highDistKm = 0;
+      state.maxSpeed = 0;
+      state.violations = 0;
+      state.startTime = Date.now();
+      state.lastTickMs = Date.now();
+      state.movingMs = 0;
+      state.stoppedMs = 0;
+      state.activeCorridor = null;
+
+      toggleWakeLock();
+      speak("Sürüş takibi başlatıldı.");
+      updateTrackingButtons();
+
+      state.watchId = navigator.geolocation.watchPosition(onGpsUpdate, (err) => {
+        showToast("Konum izni bekleniyor: " + err.message);
+      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 });
+    } else {
+      finishAndSaveTrip();
+    }
+  }
+
+  function togglePause() {
+    if (!state.isTracking) return;
+    state.isPaused = !state.isPaused;
+    updateTrackingButtons();
+    showToast(state.isPaused ? "Mola verildi" : "Sürüş devam ediyor");
+  }
+
+  function updateTrackingButtons() {
+    const pill = document.getElementById("btnStatusPill");
+    const btn = document.getElementById("btnStartStop");
+    const pauseBtn = document.getElementById("btnPause");
+    const mapPause = document.getElementById("btnMapPause");
+
+    if (!state.isTracking) {
+      pill.textContent = "BEKLEMEDE";
+      pill.style.color = "var(--amber)";
+      btn.textContent = "SÜRÜŞÜ BAŞLAT";
+      btn.className = "btn btn-amber";
+      pauseBtn.style.display = "none";
+    } else if (state.isPaused) {
+      pill.textContent = "MOLADA";
+      pill.style.color = "#F59E0B";
+      btn.textContent = "SÜRÜŞÜ BİTİR";
+      btn.className = "btn btn-red";
+      pauseBtn.style.display = "block";
+      pauseBtn.textContent = "DEVAM";
+      mapPause.textContent = "DEVAM";
+    } else {
+      pill.textContent = "AKTİF";
+      pill.style.color = "var(--green)";
+      btn.textContent = "SÜRÜŞÜ BİTİR";
+      btn.className = "btn btn-red";
+      pauseBtn.style.display = "block";
+      pauseBtn.textContent = "MOLA";
+      mapPause.textContent = "MOLA";
+    }
+  }
+
+  function onGpsUpdate(pos) {
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+    const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
+
+    fetchWeather(lat, lon);
+    userMarker.setLatLng([lat, lon]);
+    if (state.isFollowing) {
+      map.panTo([lat, lon]);
+    }
+
+    const now = Date.now();
+    const dt = state.lastTickMs ? (now - state.lastTickMs) : 0;
+    state.lastTickMs = now;
+
+    if (state.isTracking && !state.isPaused) {
+      if (speedKmh > 3) state.movingMs += dt;
+      else state.stoppedMs += dt;
+
+      if (state.lastPos) {
+        const segKm = haversineKm(state.lastPos.lat, state.lastPos.lon, lat, lon);
+        if (segKm > 0.002 && segKm < 0.5) {
+          state.totalDistKm += segKm;
+          if (speedKmh > 85) state.highDistKm += segKm;
+          else state.cityDistKm += segKm;
+
+          const lpgUsed = segKm / (speedKmh > 85 ? 12.0 : 10.0);
+          state.lpgRem = Math.max(0, state.lpgRem - lpgUsed);
+          localStorage.setItem("kau_lpg_rem", state.lpgRem.toFixed(2));
+        }
+      }
+      if (speedKmh > state.maxSpeed) state.maxSpeed = speedKmh;
+    }
+
+    state.lastPos = { lat, lon };
+    evaluateCorridors(lat, lon, speedKmh);
+    if (state.isNavigating) evaluateNavigation(lat, lon, speedKmh);
+    updateUiNumbers(speedKmh);
+  }
+
+  function evaluateCorridors(lat, lon, speedKmh) {
+    const all = getAllCorridors();
+    let nearest = all[0];
+    let minD = 999;
+
+    all.forEach(c => {
+      const d = haversineKm(lat, lon, c.startLat, c.startLon);
+      if (d < minD) { minD = d; nearest = c; }
+
+      if (!state.activeCorridor && d <= 0.06 && speedKmh > 15) {
+        state.activeCorridor = c;
+        state.corridorStartMs = Date.now();
+        state.corridorDistKm = 0;
+        const lim = c.limits[state.vehicleType] || 82;
+        speak(`${c.name} EDS koridoruna girildi. Hız sınırı ${lim} kilometre.`);
+        drawCorridors();
+      }
+    });
+
+    if (state.activeCorridor) {
+      const c = state.activeCorridor;
+      const dEnd = haversineKm(lat, lon, c.endLat, c.endLon);
+      const elapsedHr = Math.max((Date.now() - state.corridorStartMs) / 3600000, 0.001);
+      const passedKm = Math.max(0.05, c.distanceKm - dEnd);
+      const avg = Math.round(passedKm / elapsedHr);
+      const lim = c.limits[state.vehicleType] || 82;
+      const target = lim - state.safetyMargin;
+      const danger = avg > target;
+
+      document.getElementById("tvMapCorridorStatus").textContent = danger ? "LİMİT AŞILDI" : "KORİDORDA";
+      document.getElementById("tvMapCorridorStatus").style.color = danger ? "#F87171" : "#10B981";
+      document.getElementById("tvMapCorridorName").textContent = c.name;
+      document.getElementById("tvMapCorridorDist").textContent = `Hedef: ${target} km/s`;
+      document.getElementById("tvMapAvgSpeed").textContent = avg;
+      document.getElementById("tvMapAvgSpeed").style.color = danger ? "#F87171" : "#10B981";
+      document.getElementById("tvMapLimitBadge").textContent = `EDS ${lim}`;
+
+      if (dEnd <= 0.06) {
+        if (avg > lim) state.violations++;
+        speak(`${c.name} koridorundan çıkıldı. Ortalama hızınız ${avg} kilometre.`);
+        state.activeCorridor = null;
+        drawCorridors();
+      }
+    } else if (nearest) {
+      document.getElementById("tvMapCorridorStatus").textContent = "Koridor dışı";
+      document.getElementById("tvMapCorridorStatus").style.color = "#D99B26";
+      document.getElementById("tvMapCorridorName").textContent = nearest.name;
+      document.getElementById("tvMapCorridorDist").textContent = `${minD.toFixed(1)} km`;
+    }
+  }
+
+  function updateUiNumbers(speedKmh) {
+    const elapsedSec = state.isTracking ? Math.floor((Date.now() - state.startTime) / 1000) : 0;
+    const avgOverall = elapsedSec > 5 ? Math.round(state.totalDistKm / (elapsedSec / 3600)) : 0;
+
+    document.getElementById("tvGaugeAvg").textContent = avgOverall;
+    document.getElementById("tvCurSpeed").textContent = speedKmh;
+    document.getElementById("tvMapSpeed").textContent = speedKmh;
+    if (!state.activeCorridor) {
+      document.getElementById("tvMapAvgSpeed").textContent = avgOverall;
+    }
+
+    const ratio = Math.min(avgOverall / 90, 1);
+    document.getElementById("gaugeArc").style.strokeDashoffset = 395 - (395 * ratio);
+
+    document.getElementById("tvTotDist").textContent = `${state.totalDistKm.toFixed(1)} km`;
+    document.getElementById("tvDuration").textContent = `${Math.floor(elapsedSec / 60)} dk ${elapsedSec % 60} sn`;
+    document.getElementById("tvMaxSpeed").textContent = state.maxSpeed;
+    document.getElementById("tvCityDist").textContent = `${state.cityDistKm.toFixed(1)} km`;
+    document.getElementById("tvHighDist").textContent = `${state.highDistKm.toFixed(1)} km`;
+    document.getElementById("tvViolations").textContent = state.violations;
+
+    const movS = Math.floor(state.movingMs / 1000);
+    const stpS = Math.floor(state.stoppedMs / 1000);
+    document.getElementById("tvMoveStop").textContent = `Aktif Sürüş: ${fmtHms(movS)} • Duraklama: ${fmtHms(stpS)}`;
+
+    if (!state.isNavigating) {
+      document.getElementById("tvNavRemMin").textContent = "Serbest Sürüş";
+      document.getElementById("tvNavRemKmEta").textContent = `${state.totalDistKm.toFixed(1)} km • ${Math.floor(elapsedSec / 60)} dk`;
+    }
+    document.getElementById("tvNavTripMini").textContent = `${state.totalDistKm.toFixed(1)} km • ${Math.floor(elapsedSec / 60)} dk ${elapsedSec % 60} sn`;
+  }
+
+  function fmtHms(sec) {
+    const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+  }
+
+  function finishAndSaveTrip() {
+    if (state.watchId) navigator.geolocation.clearWatch(state.watchId);
+    const durMs = Date.now() - state.startTime;
+    const avg = durMs > 5000 ? Math.round(state.totalDistKm / (durMs / 3600000)) : 0;
+
+    if (state.totalDistKm >= 0.1) {
+      const hist = JSON.parse(localStorage.getItem("kau_trip_history") || "[]");
+      hist.unshift({
+        id: "trip_" + Date.now(),
+        timestamp: Date.now(),
+        distanceKm: Number(state.totalDistKm.toFixed(2)),
+        cityKm: Number(state.cityDistKm.toFixed(2)),
+        highwayKm: Number(state.highDistKm.toFixed(2)),
+        avgSpeed: avg,
+        maxSpeed: state.maxSpeed,
+        violations: state.violations,
+        lpgUsedLiters: Number((state.totalDistKm / 10.8).toFixed(2)),
+        durationMs: durMs,
+        vehicleType: state.vehicleType
+      });
+      localStorage.setItem("kau_trip_history", JSON.stringify(hist.slice(0, 50)));
+      showToast("Sürüş raporu Geçmiş menüsüne kaydedildi.");
+    }
+
+    state.isTracking = false;
+    state.isPaused = false;
+    updateTrackingButtons();
+    refreshSubtitles();
+  }
+
+  /* ROTA & NAVİGASYON */
+  async function searchDestination() {
+    const q = document.getElementById("etDest").value.trim();
+    if (!q) return;
+    showToast("Konum aranıyor...");
+    try {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=5&countrycodes=tr`);
+      const arr = await res.json();
+      if (!arr.length) {
+        showToast("Konum bulunamadı.");
+        return;
+      }
+      if (arr.length === 1) {
+        setDestination(parseFloat(arr[0].lat), parseFloat(arr[0].lon), arr[0].display_name.split(",")[0]);
+      } else {
+        const listHtml = arr.map((it, idx) =>
+          `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="closeModal(); setDestination(${it.lat}, ${it.lon}, '${it.display_name.split(",")[0].replace(/'/g, "")}')">${it.display_name}</div>`
+        ).join("");
+        openModal(`<div style="font-weight:900; margin-bottom:10px;">Konum Seçin</div>${listHtml}`);
+      }
+    } catch (e) {
+      showToast("Arama bağlantı hatası.");
+    }
+  }
+
+  function setDestination(lat, lon, name) {
+    state.destPoint = { lat, lon };
+    state.destName = name;
+    document.getElementById("etDest").value = name;
+    document.getElementById("btnClearMapRoute").style.display = "block";
+
+    if (destMarker) map.removeLayer(destMarker);
+    destMarker = L.marker([lat, lon]).addTo(map).bindPopup(name);
+    calculateRoute();
+  }
+
+  function addWaypoint(lat, lon, name) {
+    if (!state.destPoint) {
+      setDestination(lat, lon, name);
+      return;
+    }
+    state.waypoints.push({ lat, lon, name });
+    showToast(`${name} durak olarak eklendi.`);
+    calculateRoute();
+  }
+
+  function promptAddWaypoint() {
+    showToast("Haritada durak eklemek istediğiniz noktaya dokunun veya yukarıdan arama yapın.");
+  }
+
+  async function calculateRoute() {
+    if (!state.destPoint) return;
+    const start = state.lastPos || { lat: 37.9810, lon: 32.5170 };
+    const pts = [start, ...state.waypoints, state.destPoint];
+    const coordStr = pts.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(";");
+
+    try {
+      const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson&steps=true`);
+      const data = await res.json();
+      if (!data.routes || !data.routes.length) return;
+
+      const r0 = data.routes[0];
+      const distKm = r0.distance / 1000;
+      const durMin = Math.max(1, Math.round(r0.duration / 60));
+      state.routeCoords = r0.geometry.coordinates.map(c => [c[1], c[0]]);
+
+      if (routePoly) map.removeLayer(routePoly);
+      routePoly = L.polyline(state.routeCoords, { color: "#38BDF8", weight: 7 }).addTo(map);
+      map.fitBounds(routePoly.getBounds(), { padding: [50, 140] });
+
+      state.routeSteps = [];
+      r0.legs.forEach(leg => {
+        leg.steps.forEach(s => {
+          const mod = s.maneuver.modifier || "";
+          const arrow = mod.includes("left") ? "↰" : (mod.includes("right") ? "↱" : (s.maneuver.type === "roundabout" ? "🔄" : "⬆"));
+          const trText = mod.includes("left") ? "Sola dönün" : (mod.includes("right") ? "Sağa dönün" : "Düz devam edin");
+          state.routeSteps.push({
+            arrow,
+            instr: s.name ? `${s.name} (${trText})` : trText,
+            street: s.name || trText,
+            dist: Math.round(s.distance),
+            lat: s.maneuver.location[1],
+            lon: s.maneuver.location[0]
+          });
+        });
+      });
+
+      const etaDate = new Date(Date.now() + durMin * 60000);
+      const etaStr = etaDate.toTimeString().slice(0, 5);
+      const estLpg = (distKm / 11.0).toFixed(2);
+
+      document.getElementById("tvPrevTitle").textContent = state.destName;
+      document.getElementById("tvPrevDurDist").textContent = `${durMin} dk. (${distKm.toFixed(1)} km)`;
+      document.getElementById("tvPrevEtaFuel").textContent = `Varış: ${etaStr} • Tahmini LPG: ~${estLpg} Lt`;
+      document.getElementById("tvNavRemMin").textContent = `${durMin} dk.`;
+      document.getElementById("tvNavRemKmEta").textContent = `${distKm.toFixed(1)} km • ${etaStr}`;
+
+      if (!state.isNavigating) {
+        document.getElementById("routePreviewSheet").style.display = "block";
+        document.getElementById("activeNavBar").style.display = "none";
+      }
+    } catch (e) {
+      showToast("Rota hesaplanamadı.");
+    }
+  }
+
+  function startActiveNavigation() {
+    if (!state.routeCoords.length) return;
+    state.isNavigating = true;
+    state.stepIdx = 0;
+    state.isFollowing = true;
+
+    document.getElementById("routePreviewSheet").style.display = "none";
+    document.getElementById("activeNavBar").style.display = "flex";
+    document.getElementById("searchHeaderBox").style.display = "none";
+    document.getElementById("navTurnContainer").style.display = "block";
+
+    updateTurnBanner();
+    if (!state.isTracking) toggleTracking();
+
+    const firstInstr = state.routeSteps[0] ? state.routeSteps[0].instr : "Rota başlatıldı";
+    if (state.tempCelsius !== null && state.tempCelsius <= 3.0) {
+      const tInt = Math.round(state.tempCelsius);
+      showToast(`❄️ Dikkat: Hava ${tInt}°C — Gizli buzlanma olabilir!`);
+      speak(`Dikkat, hava sıcaklığı ${tInt} derece. Yolda gizli buzlanma olabilir, lütfen dikkatli sürün. ${firstInstr}`);
+    } else {
+      speak(firstInstr);
+    }
+    recenterMap();
+  }
+
+  function updateTurnBanner() {
+    const cur = state.routeSteps[state.stepIdx];
+    const nxt = state.routeSteps[state.stepIdx + 1];
+    if (!cur) return;
+    document.getElementById("tvTurnArrow").textContent = cur.arrow;
+    document.getElementById("tvTurnDist").textContent = cur.dist >= 1000 ? `${(cur.dist / 1000).toFixed(1)} km` : `${Math.max(10, cur.dist)} m`;
+    document.getElementById("tvTurnInstr").textContent = cur.instr;
+    if (nxt) {
+      document.getElementById("nextStepPill").style.display = "inline-flex";
+      document.getElementById("tvNextArrow").textContent = nxt.arrow;
+      document.getElementById("tvNextStreet").textContent = nxt.street;
+    } else {
+      document.getElementById("nextStepPill").style.display = "none";
+    }
+  }
+
+  function evaluateNavigation(lat, lon, speedKmh) {
+    if (!state.destPoint) return;
+    const remKm = haversineKm(lat, lon, state.destPoint.lat, state.destPoint.lon);
+    if (remKm <= 0.045) {
+      speak("Hedefinize ulaştınız.");
+      showToast("Hedefe ulaşıldı!");
+      clearRoute();
+      return;
+    }
+    const effSpeed = speedKmh > 15 ? speedKmh : 55;
+    const remMin = Math.max(1, Math.round((remKm / effSpeed) * 60));
+    const etaStr = new Date(Date.now() + remMin * 60000).toTimeString().slice(0, 5);
+    document.getElementById("tvNavRemMin").textContent = `${remMin} dk.`;
+    document.getElementById("tvNavRemKmEta").textContent = `${remKm.toFixed(1)} km • ${etaStr}`;
+
+    if (state.stepIdx < state.routeSteps.length) {
+      const st = state.routeSteps[state.stepIdx];
+      const dMeters = Math.round(haversineKm(lat, lon, st.lat, st.lon) * 1000);
+      document.getElementById("tvTurnDist").textContent = dMeters >= 1000 ? `${(dMeters / 1000).toFixed(1)} km` : `${Math.max(10, dMeters)} m`;
+      if (dMeters <= 35 && state.stepIdx + 1 < state.routeSteps.length) {
+        state.stepIdx++;
+        updateTurnBanner();
+        speak(state.routeSteps[state.stepIdx].instr);
+      }
+    }
+  }
+
+  function confirmStopNavigation() {
+    if (state.isNavigating) {
+      openModal(`
+        <div style="font-weight:900; font-size:16px; margin-bottom:8px;">Navigasyonu Bitir</div>
+        <div style="font-size:13px; color:var(--text-sub); margin-bottom:14px;">Aktif rota yönlendirmesi sonlandırılsın mı?</div>
+        <button class="btn btn-red" style="width:100%; margin-bottom:8px;" onclick="closeModal(); clearRoute()">Rotayı Bitir</button>
+        <button class="btn btn-dark" style="width:100%;" onclick="closeModal()">Devam Et</button>
+      `);
+    } else if (state.destPoint) {
+      clearRoute();
+    } else {
+      switchScreen("viewExpertMenu");
+    }
+  }
+
+  function clearRoute() {
+    state.isNavigating = false;
+    state.destPoint = null;
+    state.waypoints = [];
+    state.routeCoords = [];
+    state.routeSteps = [];
+    if (destMarker) map.removeLayer(destMarker);
+    if (routePoly) map.removeLayer(routePoly);
+    poiLayers.forEach(l => map.removeLayer(l));
+    poiLayers = [];
+
+    document.getElementById("navTurnContainer").style.display = "none";
+    document.getElementById("routePreviewSheet").style.display = "none";
+    document.getElementById("activeNavBar").style.display = "flex";
+    document.getElementById("searchHeaderBox").style.display = "flex";
+    document.getElementById("btnClearMapRoute").style.display = "none";
+    document.getElementById("etDest").value = "";
+  }
+
+  function recenterMap() {
+    state.isFollowing = true;
+    const p = state.lastPos || { lat: 37.9810, lon: 32.5170 };
+    map.setView([p.lat, p.lon], 16);
+  }
+
+  /* İSTASYON BULUCU (ÇOKLU SUNUCU YEDEKLİ) */
+  async function searchNearbyStations() {
+    const c = state.lastPos || { lat: 37.9810, lon: 32.5170 };
+    showToast("Yakındaki LPG & Akaryakıt istasyonları aranıyor...");
+    const q = `[out:json][timeout:10];(node["amenity"="fuel"](around:10000,${c.lat.toFixed(5)},${c.lon.toFixed(5)});way["amenity"="fuel"](around:10000,${c.lat.toFixed(5)},${c.lon.toFixed(5)}););out center;`;
+    const enc = encodeURIComponent(q);
+    const mirrors = [
+      `https://overpass-api.de/api/interpreter?data=${enc}`,
+      `https://overpass.kumi.systems/api/interpreter?data=${enc}`,
+      `https://maps.mail.ru/osm/tools/overpass/api/interpreter?data=${enc}`
+    ];
+
+    let stations = [];
+    for (const url of mirrors) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        (data.elements || []).forEach(el => {
+          const lat = el.lat || (el.center && el.center.lat);
+          const lon = el.lon || (el.center && el.center.lon);
+          if (!lat || !lon) return;
+          const tags = el.tags || {};
+          const brand = tags.brand || tags.name || "Akaryakıt / LPG İstasyonu";
+          const label = tags["fuel:lpg"] === "yes" ? `${brand} (LPG)` : brand;
+          stations.push({ name: label, lat, lon, dist: haversineKm(c.lat, c.lon, lat, lon) });
+        });
+        if (stations.length) break;
+      } catch (e) {}
+    }
+
+    stations.sort((a, b) => a.dist - b.dist);
+    poiLayers.forEach(l => map.removeLayer(l));
+    poiLayers = [];
+
+    if (!stations.length) {
+      showToast("Yakın çevrede istasyon bulunamadı.");
+      return;
+    }
+
+    stations.slice(0, 12).forEach(st => {
+      const m = L.marker([st.lat, st.lon]).addTo(map);
+      m.bindPopup(`<b>${st.name}</b><br>${st.dist.toFixed(1)} km`);
+      poiLayers.push(m);
+    });
+
+    const html = stations.slice(0, 8).map(st =>
+      `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="closeModal(); setDestination(${st.lat}, ${st.lon}, '${st.name.replace(/'/g, "")}')">⛽ <b>${st.name}</b> (${st.dist.toFixed(1)} km)</div>`
+    ).join("");
+    openModal(`<div style="font-weight:900; margin-bottom:10px;">Yakındaki İstasyonlar</div>${html}`);
+  }
+
+  /* MENÜ KISAYOLLARI & MODALLAR */
+  function openMapAndFocusSearch() {
+    switchScreen("viewMapCockpit");
+    setTimeout(() => document.getElementById("etDest").focus(), 150);
+  }
+
+  function openMapAndFindStations() {
+    switchScreen("viewMapCockpit");
+    searchNearbyStations();
+  }
+
+  function openMapFreeDrive() {
+    switchScreen("viewMapCockpit");
+    recenterMap();
+  }
+
+  function openModal(html) {
+    document.getElementById("modalContent").innerHTML = html;
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.remove("open");
+  }
+
+  function openVehicleModal() {
+    const items = Object.keys(VEHICLE_LIMITS).map(k =>
+      `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="state.vehicleType='${k}'; localStorage.setItem('kau_vehicle','${k}'); refreshSubtitles(); closeModal();">🚘 ${VEHICLE_LIMITS[k].label}</div>`
+    ).join("");
+    openModal(`<div style="font-weight:900; margin-bottom:10px;">Araç Sınıfı Seçin</div>${items}`);
+  }
+
+  function openLpgModal() {
+    const cityKm = Math.round(state.lpgRem * 10);
+    const highKm = Math.round(state.lpgRem * 12);
+    openModal(`
+      <div style="font-weight:900; font-size:16px; margin-bottom:8px;">🔥 LPG Depo & Menzil</div>
+      <div style="font-size:13px; color:var(--text-sub); margin-bottom:12px;">
+        Kalan: <b>${state.lpgRem.toFixed(1)} / ${state.lpgTank.toFixed(1)} Lt</b><br>
+        Şehir İçi: ~${cityKm} km • Şehir Dışı: ~${highKm} km
+      </div>
+      <label class="stat-lbl">Depo Hacmi (Lt)</label>
+      <input id="inTank" class="field-input" type="number" step="0.5" value="${state.lpgTank}" />
+      <label class="stat-lbl">Kalan LPG (Lt)</label>
+      <input id="inRem" class="field-input" type="number" step="0.5" value="${state.lpgRem.toFixed(1)}" />
+      <div class="row">
+        <button class="btn btn-amber" style="flex:1;" onclick="saveLpgValues(false)">Kaydet</button>
+        <button class="btn btn-dark" style="flex:1;" onclick="saveLpgValues(true)">Depoyu Fulle</button>
+      </div>
+    `);
+  }
+
+  function saveLpgValues(full) {
+    const t = parseFloat(document.getElementById("inTank").value) || 32;
+    const r = full ? t : (parseFloat(document.getElementById("inRem").value) || 0);
+    state.lpgTank = t;
+    state.lpgRem = Math.min(t, Math.max(0, r));
+    localStorage.setItem("kau_lpg_tank", state.lpgTank);
+    localStorage.setItem("kau_lpg_rem", state.lpgRem);
+    refreshSubtitles();
+    closeModal();
+    showToast(full ? `Depo fullendi (${t} Lt)` : "LPG bilgisi güncellendi");
+  }
+
+  function openQuickFuelModal() {
+    openModal(`
+      <div style="font-weight:900; font-size:16px; margin-bottom:10px;">⛽ LPG Yakıt (Kalan: ${state.lpgRem.toFixed(1)} Lt)</div>
+      <button class="btn btn-amber" style="width:100%; margin-bottom:8px;" onclick="state.lpgRem=state.lpgTank; localStorage.setItem('kau_lpg_rem', state.lpgRem); refreshSubtitles(); closeModal(); showToast('Depo fullendi!')">⛽ Depoyu Fulledim (${state.lpgTank} Lt)</button>
+      <button class="btn btn-dark" style="width:100%;" onclick="closeModal(); searchNearbyStations()">🔍 Yakındaki LPG İstasyonlarını Bul</button>
+    `);
+  }
+
+  function openCorridorsModal() {
+    const listHtml = getAllCorridors().map(c =>
+      `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="closeModal(); switchScreen('viewMapCockpit'); map.setView([${c.startLat}, ${c.startLon}], 15);">📡 <b>${c.name}</b> (${c.distanceKm} km)</div>`
+    ).join("");
+    openModal(`
+      <div style="font-weight:900; font-size:16px; margin-bottom:10px;">EDS Koridorları</div>
+      ${listHtml}
+      <button class="btn btn-amber" style="width:100%; margin-top:6px;" onclick="toggleLiveCorridorRec()">${state.liveRecStart ? "⏹ EDS Bitişini Kaydet" : "🔴 Canlı EDS Koridoru Başlat"}</button>
+    `);
+  }
+
+  function toggleLiveCorridorRec() {
+    if (!state.lastPos) {
+      showToast("Önce konum alınmalı.");
+      return;
+    }
+    if (!state.liveRecStart) {
+      state.liveRecStart = { ...state.lastPos };
+      closeModal();
+      showToast("EDS giriş noktası işaretlendi! Bitişe gelince tekrar dokunun.");
+    } else {
+      const d = Math.max(0.15, haversineKm(state.liveRecStart.lat, state.liveRecStart.lon, state.lastPos.lat, state.lastPos.lon));
+      const custom = JSON.parse(localStorage.getItem("kau_custom_corridors") || "[]");
+      custom.push({
+        id: "live_" + Date.now(),
+        name: "Canlı Kayıt EDS (" + new Date().toLocaleTimeString("tr-TR").slice(0, 5) + ")",
+        startLat: state.liveRecStart.lat,
+        startLon: state.liveRecStart.lon,
+        endLat: state.lastPos.lat,
+        endLon: state.lastPos.lon,
+        distanceKm: Number(d.toFixed(2)),
+        limits: { otomobil: 82, kamyonet: 70, otobus: 70, kamyon: 60, motosiklet: 82 }
+      });
+      localStorage.setItem("kau_custom_corridors", JSON.stringify(custom));
+      state.liveRecStart = null;
+      drawCorridors();
+      closeModal();
+      showToast("Yeni EDS koridoru kaydedildi!");
+    }
+  }
+
+  function saveCurrentDestination() {
+    if (!state.destPoint) return;
+    saveFavoritePoint(state.destPoint.lat, state.destPoint.lon, state.destName);
+  }
+
+  function saveFavoritePoint(lat, lon, name) {
+    const arr = JSON.parse(localStorage.getItem("kau_saved_routes") || "[]");
+    arr.push({ name, lat, lon });
+    localStorage.setItem("kau_saved_routes", JSON.stringify(arr));
+    showToast(`${name} favorilere kaydedildi.`);
+  }
+
+  function openSavedRoutesModal() {
+    const arr = JSON.parse(localStorage.getItem("kau_saved_routes") || "[]");
+    const html = arr.length ? arr.map(r =>
+      `<div class="card" style="cursor:pointer; margin-bottom:8px;" onclick="closeModal(); switchScreen('viewMapCockpit'); setDestination(${r.lat}, ${r.lon}, '${r.name.replace(/'/g, "")}')">📌 ${r.name}</div>`
+    ).join("") : `<div style="color:var(--text-sub); font-size:13px;">Henüz kayıtlı rota yok.</div>`;
+    openModal(`<div style="font-weight:900; font-size:16px; margin-bottom:10px;">Kayıtlı Favori Rotalar</div>${html}`);
+  }
+
+  function openHistoryScreen() {
+    switchScreen("viewHistoryScreen");
+    document.getElementById("tvHistDriver").textContent = state.driverName;
+    const hist = JSON.parse(localStorage.getItem("kau_trip_history") || "[]");
+    const cont = document.getElementById("historyListContainer");
+    if (!hist.length) {
+      cont.innerHTML = `<div class="card" style="text-align:center; color:var(--text-sub);">Henüz kayıtlı sürüş bulunmuyor.</div>`;
+      return;
+    }
+    cont.innerHTML = hist.map(t => {
+      const d = new Date(t.timestamp || Date.now()).toLocaleDateString("tr-TR");
+      const dist = Number(t.distanceKm || 0).toFixed(1);
+      const lpg = Number(t.lpgUsedLiters || (dist / 10.8)).toFixed(2);
+      return `
+        <div class="card">
+          <div class="row">
+            <div>
+              <div style="font-weight:800; font-size:15px;">${d}</div>
+              <div style="font-size:11px; color:var(--text-sub);">${state.carLabel}</div>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:24px; font-weight:900;">${t.avgSpeed || 0}</span>
+              <span style="font-size:10px; color:var(--text-sub);">km/sa ORT</span>
+            </div>
+          </div>
+          <hr style="border:0; border-top:1px solid var(--border); margin:10px 0;" />
+          <div class="stat-grid">
+            <div><div class="stat-lbl">MESAFE</div><div style="font-weight:800;">${dist} km</div></div>
+            <div><div class="stat-lbl">İHLAL</div><div style="font-weight:800; color:${(t.violations || 0) > 0 ? 'var(--red)' : 'inherit'};">${t.violations || 0}</div></div>
+            <div><div class="stat-lbl">TÜKETİM</div><div style="font-weight:800; color:var(--amber);">${lpg} Lt</div></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function shareHistorySummary() {
+    const hist = JSON.parse(localStorage.getItem("kau_trip_history") || "[]");
+    const totKm = hist.reduce((s, x) => s + (x.distanceKm || 0), 0);
+    const txt = `KAUpilot Sürüş Özeti\nToplam Kayıt: ${hist.length}\nToplam Mesafe: ${totKm.toFixed(1)} km`;
+    if (navigator.share) {
+      navigator.share({ title: "KAUpilot Rapor", text: txt });
+    } else {
+      navigator.clipboard.writeText(txt);
+      showToast("Özet rapor panoya kopyalandı.");
+    }
+  }
+
+  function openProfileModal() {
+    openModal(`
+      <div style="font-weight:900; font-size:16px; margin-bottom:10px;">👤 Sürücü & Araç Profili</div>
+      <label class="stat-lbl">Sürücü Adı</label>
+      <input id="inDrv" class="field-input" value="${state.driverName}" />
+      <label class="stat-lbl">Araç Modeli</label>
+      <input id="inCar" class="field-input" value="${state.carLabel}" />
+      <button class="btn btn-amber" style="width:100%;" onclick="state.driverName=document.getElementById('inDrv').value; state.carLabel=document.getElementById('inCar').value; localStorage.setItem('kau_driver', state.driverName); localStorage.setItem('kau_car', state.carLabel); refreshSubtitles(); closeModal(); showToast('Profil güncellendi.');">Kaydet</button>
+    `);
+  }
+
+  function openPreferencesModal() {
+    openModal(`
+      <div style="font-weight:900; font-size:16px; margin-bottom:10px;">⚙️ Tercihler</div>
+      <label class="stat-lbl">Hız Emniyet Payı (km/s)</label>
+      <input id="inMarg" class="field-input" type="number" value="${state.safetyMargin}" />
+      <button class="btn btn-amber" style="width:100%; margin-bottom:8px;" onclick="state.safetyMargin=parseInt(document.getElementById('inMarg').value)||4; localStorage.setItem('kau_margin', state.safetyMargin); closeModal(); showToast('Ayarlar kaydedildi.');">Kaydet</button>
+      <button class="btn btn-dark" style="width:100%;" onclick="speak('KAUpilot sesli uyarı testi başarılı. EDS koridor takibi hazır.')">🗣️ Sesli Uyarıyı Test Et</button>
+    `);
+  }
+
+  function openBackupModal() {
+    openModal(`
+      <div style="font-weight:900; font-size:16px; margin-bottom:10px;">💾 Yedekleme & Geri Yükleme</div>
+      <button class="btn btn-amber" style="width:100%; margin-bottom:8px;" onclick="downloadJsonBackup()">📥 .json Yedeği İndir</button>
+      <label class="stat-lbl">Veya Android/iOS Yedek JSON Metnini Yapıştırın:</label>
+      <textarea id="inBackupJson" class="field-input" rows="5" placeholder='{"trip_history": [...]}'></textarea>
+      <button class="btn btn-dark" style="width:100%;" onclick="restoreJsonBackup()">📤 Yedeği Geri Yükle</button>
+    `);
+  }
+
+  function downloadJsonBackup() {
+    const payload = JSON.stringify({
+      app: "KAUpilot",
+      trip_history: JSON.parse(localStorage.getItem("kau_trip_history") || "[]"),
+      saved_routes: JSON.parse(localStorage.getItem("kau_saved_routes") || "[]"),
+      custom_corridors: JSON.parse(localStorage.getItem("kau_custom_corridors") || "[]"),
+      lpg_tank: state.lpgTank,
+      lpg_rem: state.lpgRem
+    }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `KAUpilot_iOS_yedek_${Date.now()}.json`;
+    a.click();
+  }
+
+  function restoreJsonBackup() {
+    try {
+      const obj = JSON.parse(document.getElementById("inBackupJson").value);
+      if (obj.trip_history) localStorage.setItem("kau_trip_history", JSON.stringify(obj.trip_history));
+      if (obj.saved_routes) localStorage.setItem("kau_saved_routes", JSON.stringify(obj.saved_routes));
+      if (obj.custom_corridors) localStorage.setItem("kau_custom_corridors", JSON.stringify(obj.custom_corridors));
+      if (obj.lpg_tank) { state.lpgTank = obj.lpg_tank; localStorage.setItem("kau_lpg_tank", state.lpgTank); }
+      if (obj.lpg_rem) { state.lpgRem = obj.lpg_rem; localStorage.setItem("kau_lpg_rem", state.lpgRem); }
+      drawCorridors();
+      refreshSubtitles();
+      closeModal();
+      showToast("Yedek başarıyla geri yüklendi!");
+    } catch (e) {
+      showToast("Geçersiz JSON formatı!");
+    }
+  }
+
+  function refreshSubtitles() {
+    document.getElementById("tvVehicleLabel").textContent = "• " + state.carLabel;
+    const hist = JSON.parse(localStorage.getItem("kau_trip_history") || "[]");
+    document.getElementById("tvHistorySub").textContent = `Toplam ${hist.length} kayıtlı sürüş raporu`;
+    document.getElementById("tvLpgSub").textContent = `Kalan: ${state.lpgRem.toFixed(1)} Lt • Ş.İçi: ~${Math.round(state.lpgRem * 10)} km • Ş.Dışı: ~${Math.round(state.lpgRem * 12)} km`;
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    applyTheme();
+    refreshSubtitles();
+    initMap();
+    fetchWeather(37.9810, 32.5170);
+  });
+</script>
+</body>
+</html>
